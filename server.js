@@ -13,6 +13,7 @@ import { existsSync }       from 'fs';
 import fs                   from 'fs/promises';
 import path                 from 'path';
 import { fileURLToPath }    from 'url';
+import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -66,14 +67,9 @@ const app = express();
 // 50 MB limit to accommodate base64-encoded photos embedded in HTML.
 app.use(express.json({ limit: '50mb' }));
 
-// CORS — allow any origin (tighten to your Shopify domain in production)
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin',  '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
-});
+// CORS — tylko domeny sklepu (lista w security.js / ALLOWED_ORIGINS)
+app.set('trust proxy', true);
+app.use(cors);
 
 // ── GET /health ───────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
@@ -85,7 +81,7 @@ app.get('/health', (_req, res) => {
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 // ── POST /api/generate-pdf ────────────────────────────────────────────────────
-app.post('/api/generate-pdf', async (req, res) => {
+app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {
   // ── Validate input ──────────────────────────────────────────────────────────
   const { html } = req.body ?? {};
 
@@ -138,6 +134,7 @@ app.post('/api/generate-pdf', async (req, res) => {
     });
 
     const page = await browser.newPage();
+    await guardPageRequests(page);
     page.setDefaultNavigationTimeout(30_000);
 
     // Load the HTML directly — base64 images are inline so no network needed

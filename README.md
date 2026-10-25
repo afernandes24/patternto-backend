@@ -21,7 +21,7 @@ Railway Volume /files/album_….pdf ──▶ link w zamówieniu Shopify ──�
 - 🖨️ **PDF gotowy do druku** – `preferCSSPageSize` pozwala mieć w jednym pliku okładkę i strony w różnych formatach (reguły `@page` z edytora)
 - 🖼️ **Ciężkie dane** – zdjęcia osadzone jako base64, żądania do 50 MB, czekanie na dekodowanie obrazów przed renderem
 - 🧹 **Automatyczne sprzątanie** – PDF-y starsze niż N dni są usuwane, żeby dysk się nie zapychał
-- 🛡️ **Ochrona przed path traversal** przy serwowaniu plików
+- 🛡️ **Bezpieczeństwo** – generowanie PDF tylko z domeny sklepu (Origin/CORS), limit zapytań na IP, blokada SSRF w Chromium (`file://`, localhost, sieć wewnętrzna), ochrona przed path traversal (`security.js`)
 - 🔁 **Migracja z Vercel na Railway** – z funkcji serverless na stały serwer Express (limity czasu i pamięci przy dużych albumach)
 - 🗄️ **PostgreSQL** – schemat i migracje pod zapis roboczych wersji albumów klienta (`migrations/`)
 - 🎨 **300+ naklejek** do edytora serwowanych jako statyczne pliki
@@ -49,3 +49,11 @@ npm run migrate      # migracje bazy (wymaga DATABASE_URL)
 ```
 
 Zmienne środowiskowe: `PDF_STORAGE_DIR`, `PUBLIC_BASE_URL`, `PDF_RETENTION_DAYS`, `DATABASE_URL` (opcjonalnie `CHROMIUM_PATH`).
+
+Bezpieczeństwo (opcjonalne):
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `ALLOWED_ORIGINS` | patternto.com, www, *.myshopify.com | Lista domen po przecinku; `*` wyłącza sprawdzanie |
+| `PDF_API_KEY` | – | Klucz w nagłówku `X-API-Key` dla wywołań spoza przeglądarki |
+| `PDF_RATE_LIMIT` / `PDF_RATE_WINDOW_MIN` | 30 / 15 | Maks. liczba PDF-ów z jednego IP w oknie czasu |
