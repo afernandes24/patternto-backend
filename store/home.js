@@ -29,7 +29,7 @@ async function loadMap() {
 }
 function paintMap() {
   document.querySelectorAll('#miniMap path[data-code]').forEach((p) => {
-    p.setAttribute('fill', p.dataset.code === st.dest ? '#8E665A' : '#E9D8CF');
+    p.setAttribute('fill', p.dataset.code === st.dest ? '#EBA7B8' : '#E9D8CF');
   });
   $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }

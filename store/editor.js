@@ -52,8 +52,12 @@ const COUNTRIES = {
   MK: 'Macedonia Północna', NL: 'Holandia', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RO: 'Rumunia',
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
 };
-const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#E8C3B6', '#D9C2B6'];
-const PALETTE = ['#FFFFFF', '#EEE8E3', '#EEDCD3', '#F0E1DA', '#E8C3B6', '#E3A9A4', '#E6C29C', '#B9C7AE', '#A9BFD4', '#CDB3D6', '#8E665A', '#45332E'];
+const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
+const PALETTE = ['#FFFFFF', '#FBF6EF', '#F6D1DA', '#F2C4C4', '#F8D5BE', '#F7EBB5', '#D3EBD5', '#CFE0C8', '#CFE4F2', '#D6D8F2', '#E3D3EE', '#E9DCCB', '#8A7F7A', '#45332E'];
+// Pełna paleta: 12 odcieni × 5 jasności + szarości
+const hsl = (h, s, l) => { s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l); const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return `#${f(0)}${f(8)}${f(4)}`.toUpperCase(); };
+const FULL_PALETTE = [[94, 70], [88, 65], [78, 55], [62, 50], [42, 45]].flatMap(([l, sat]) => [350, 15, 30, 45, 60, 90, 140, 175, 200, 225, 260, 290].map((h) => hsl(h, sat, l)))
+  .concat(['#FFFFFF', '#F2F0EE', '#D9D4D0', '#B3ACA7', '#8A7F7A', '#6E5A53', '#5A4A44', '#45332E', '#2E2220', '#1E1716', '#111111', '#000000']);
 const FONTS = { sans: { name: 'Zwykła', css: "'DM Sans', sans-serif" }, display: { name: 'Nagłówkowa', css: 'Anton, sans-serif' } };
 
 const SHAPES = {
@@ -221,7 +225,7 @@ function makeEl(spec) {
   const e = { id: uid(), rot: 0, ...spec };
   if (e.type === 'photo') Object.assign(e, { photo: null, graphic: null, zoom: 1, ox: 0, oy: 0, border: 0, borderColor: '#FFFFFF', shape: e.shape || 'rect' });
   if (e.type === 'text') Object.assign(e, { text: e.text || '', font: e.font || 'sans', color: e.color || '#45332E', align: e.align || 'center', bold: !!e.bold, size: e.size || 4.6 });
-  if (e.type === 'shape') Object.assign(e, { shape: e.shape || 'rect', color: e.color || '#E8C3B6', opacity: e.opacity ?? 100 });
+  if (e.type === 'shape') Object.assign(e, { shape: e.shape || 'rect', color: e.color || '#F6D1DA', opacity: e.opacity ?? 100 });
   return e;
 }
 
@@ -344,7 +348,7 @@ function buildEl(e, opts) {
   const edit = opts.mode === 'edit';
   const print = opts.mode === 'print';
   const box = el('div', {
-    class: `el el-${e.type}` + (edit && e.id === cropMode ? ' cropping' : ''),
+    class: `el el-${e.type}` + (edit && e.type === 'photo' && e.photo ? ' can-pan' : ''),
     'data-id': e.id,
     style: { left: mm(e.x), top: mm(e.y), width: mm(e.w), height: mm(e.h), transform: e.rot ? `rotate(${e.rot}deg)` : '' },
   });
@@ -461,15 +465,16 @@ function renderStage() {
   $('#nextBtn').disabled = current !== 'cover' && current >= state.pages.length - 1;
   $('#stageHint').textContent = cropMode
     ? 'Kadrowanie: przeciągnij zdjęcie, żeby wybrać kadr. Kliknij obok albo naciśnij Esc, żeby skończyć.'
-    : 'Kliknij element, żeby go zaznaczyć. Przeciągnij, żeby przesunąć, a uchwytami zmień rozmiar i kształt. Kliknij zaznaczony tekst, żeby go zmienić. Dwuklik na zdjęciu – kadrowanie.';
+    : 'Kliknij element, żeby go zaznaczyć, przeciągnij, żeby przesunąć, a kropkami zmień rozmiar. Przeciągnięcie zdjęcia przesuwa je w ramce – ramkę przesuniesz różowym uchwytem nad nią.';
 }
 
 function drawSelection() {
   if (!selected || !stagePage) return;
   const e = findEl(selected);
   if (!e) { selected = null; return; }
-  const sel = el('div', { class: 'sel-box' + (cropMode ? ' crop' : ''), style: { left: mm(e.x), top: mm(e.y), width: mm(e.w), height: mm(e.h), transform: e.rot ? `rotate(${e.rot}deg)` : '' } });
-  if (!cropMode && editingText !== e.id) {
+  const sel = el('div', { class: 'sel-box', style: { left: mm(e.x), top: mm(e.y), width: mm(e.w), height: mm(e.h), transform: e.rot ? `rotate(${e.rot}deg)` : '' } });
+  if (editingText !== e.id) {
+    if (e.type === 'photo' && e.photo) sel.append(el('span', { class: 'h h-move', 'data-handle': 'move', title: 'Przesuń ramkę', 'aria-hidden': 'true' }));
     ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach((d) => sel.append(el('span', { class: `h h-${d}`, 'data-handle': d, 'aria-hidden': 'true' })));
   }
   stagePage.append(sel);
@@ -498,6 +503,11 @@ function onPointerDown(ev) {
   if (editingText && node?.dataset.id === editingText) return; // klik w edytowany tekst – zaznaczanie liter
   if (editingText) finishTextEdit();
 
+  if (handle && selected && handle.dataset.handle === 'move') {
+    const e = findEl(selected);
+    drag = { type: 'move', id: e.id, x0: ev.clientX, y0: ev.clientY, s0: { x: e.x, y: e.y }, before: JSON.stringify(state), wasSelected: true, moved: false };
+    return startDrag(ev);
+  }
   if (handle && selected) {
     const e = findEl(selected);
     drag = { type: 'resize', dir: handle.dataset.handle, id: e.id, x0: ev.clientX, y0: ev.clientY, s0: { x: e.x, y: e.y, w: e.w, h: e.h }, before: JSON.stringify(state), keep: e.type === 'sticker' || ev.shiftKey };
@@ -510,8 +520,10 @@ function onPointerDown(ev) {
   const e = findEl(node.dataset.id);
   if (cropMode && cropMode !== e.id) cropMode = null;
 
-  if (cropMode === e.id) {
-    drag = { type: 'pan', id: e.id, x0: ev.clientX, y0: ev.clientY, ox0: e.ox || 0, oy0: e.oy || 0, before: JSON.stringify(state) };
+  // Klik w samo zdjęcie: przesuwanie zdjęcia w środku ramki (kadr). Ramkę przesuwa uchwyt nad nią.
+  if (e.type === 'photo' && e.photo) {
+    if (selected !== e.id) { selected = e.id; photoTarget = null; showTab('page'); renderStage(); renderPanel(); }
+    drag = { type: 'pan', moved: false, id: e.id, x0: ev.clientX, y0: ev.clientY, ox0: e.ox || 0, oy0: e.oy || 0, before: JSON.stringify(state) };
     return startDrag(ev);
   }
   const wasSelected = selected === e.id;
@@ -524,7 +536,6 @@ function onDblClick(ev) {
   const node = ev.target.closest('.el');
   if (!node) return;
   const e = findEl(node.dataset.id);
-  if (e.type === 'photo' && e.photo) { cropMode = e.id; selected = e.id; renderStage(); renderPanel(); }
   if (e.type === 'text' && editingText !== e.id) startTextEdit(e.id);
 }
 
@@ -752,9 +763,16 @@ function swatches(value, onPick, label, colors = PALETTE) {
     type: 'button', class: 'swatch', style: { background: c }, 'aria-pressed': String((value || '').toLowerCase() === c.toLowerCase()),
     'aria-label': `Kolor ${c}`, onClick: () => onPick(c),
   })));
-  const custom = el('input', { type: 'color', value: value || '#ffffff', 'aria-label': `${label} – własny kolor` });
+  // „Pokaż paletę kolorów” – pełna siatka + dowolny kolor
+  const more = el('details', { class: 'palette-more' });
+  if (value && !colors.some((c) => c.toLowerCase() === value.toLowerCase())) more.open = true;
+  more.append(el('summary', { text: 'Pokaż paletę kolorów' }));
+  const grid = el('div', { class: 'palette-grid', role: 'group', 'aria-label': `${label} – paleta` });
+  FULL_PALETTE.forEach((c) => grid.append(el('button', { type: 'button', class: 'swatch', style: { background: c }, 'aria-pressed': String((value || '').toLowerCase() === c.toLowerCase()), 'aria-label': `Kolor ${c}`, title: c, onClick: () => onPick(c) })));
+  const custom = el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#ffffff', 'aria-label': `${label} – dowolny kolor` });
   custom.addEventListener('change', () => onPick(custom.value));
-  row.append(custom);
+  more.append(grid, el('label', { class: 'palette-custom' }, custom, el('span', { text: 'Dowolny kolor' })));
+  row.append(more);
   return row;
 }
 
@@ -834,7 +852,7 @@ function renderElementPanel(body, e) {
       body.append(group('Wybierz grafikę', grid));
     } else if (e.photo) {
       body.append(group('Kadr',
-        el('button', { type: 'button', class: 'btn btn-small' + (cropMode === e.id ? ' btn-primary' : ''), text: cropMode === e.id ? 'Zakończ kadrowanie' : 'Kadruj – przesuń zdjęcie w ramce', onClick: () => { cropMode = cropMode === e.id ? null : e.id; renderStage(); renderPanel(); } }),
+        el('p', { class: 'hint', text: 'Przeciągnij zdjęcie, żeby ustawić kadr. Ramkę przesuniesz różowym uchwytem nad nią.' }),
         ...liveRange('Powiększenie zdjęcia', { min: '1', max: '3', step: '0.05' }, () => e.zoom || 1, (v) => { e.zoom = v; }),
         el('div', { class: 'row' },
           el('button', { type: 'button', class: 'btn btn-small', text: 'Zamień zdjęcie', onClick: () => choosePhotoFor(e.id) }),
@@ -991,7 +1009,7 @@ function renderExtras() {
   shapes.innerHTML = '';
   Object.entries(SHAPES).forEach(([id, s]) => {
     const icon = el('span', { 'aria-hidden': 'true' });
-    icon.innerHTML = id === 'line' ? "<svg viewBox='0 0 100 100' style='width:100%;height:100%'><rect y='46' width='100' height='8' fill='#E3A9A4'/></svg>" : shapeSvg(id, '#E3A9A4');
+    icon.innerHTML = id === 'line' ? "<svg viewBox='0 0 100 100' style='width:100%;height:100%'><rect y='46' width='100' height='8' fill='#F2BCC9'/></svg>" : shapeSvg(id, '#F2BCC9');
     shapes.append(el('button', { type: 'button', class: 'shape-btn', 'aria-label': `Dodaj kształt: ${s.name}`, onClick: () => addElement('shape', { shape: id }) }, icon, s.name));
   });
   const grid = $('#stickerGrid');

@@ -77,10 +77,10 @@ function layout({ eyebrow, title, body, button, footer }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
   <tr><td style="padding:0 4px 16px;">${siteUrl() ? `<img src="${siteUrl()}/store/img/logo.png" alt="${SITE_NAME}" width="170" style="display:block;width:170px;height:auto;border:0">` : `<span style="font-family:Impact,Arial,sans-serif;font-size:24px;color:#AF8476">${SITE_NAME}</span>`}</td></tr>
   <tr><td style="background:#FFFFFF;border:1px solid #E0D3CB;border-radius:14px;padding:30px 28px;font-family:Arial,Helvetica,sans-serif;color:#45332E;">
-    ${eyebrow ? `<p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#8E665A;">${esc(eyebrow)}</p>` : ''}
+    ${eyebrow ? `<p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#C47A8E;">${esc(eyebrow)}</p>` : ''}
     ${title ? `<h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#45332E;">${esc(title)}</h1>` : ''}
     ${body}
-    ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#8E665A;border-radius:24px;"><a href="${esc(button.href)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">${esc(button.label)}</a></td></tr></table>` : ''}
+    ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#F2BCC9;border-radius:24px;"><a href="${esc(button.href)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#45332E;text-decoration:none;">${esc(button.label)}</a></td></tr></table>` : ''}
   </td></tr>
   <tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#6E5A53;text-align:center;">${footer || `${SITE_NAME} · albumy z podróży w twardej oprawie${siteUrl() ? ` · <a href="${siteUrl()}" style="color:#6E5A53">${esc(siteUrl().replace(/^https?:\/\//, ''))}</a>` : ''}`}</td></tr>
 </table></td></tr></table></body></html>`;

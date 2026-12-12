@@ -12,7 +12,7 @@ const COUNTRIES = {
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
 };
 // Ta sama kolejność i kolory co w edytorze – okładka w podglądzie wygląda tak samo
-const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#E8C3B6', '#D9C2B6'];
+const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
 const coverColor = (code) => COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(code)) % COVER_COLORS.length];
 
 // Cennik – domyślny, nadpisywany z panelu admina (/api/ustawienia)
@@ -45,7 +45,7 @@ const hasSession = () => { try { return Object.keys(localStorage).some((k) => /^
 
 // Stempel pocztowy (SVG) – motyw podróży używany na stronie
 let pmSeq = 0;
-function postmark(top, bottom, { size = 132, color = '#8E665A', rotate = -12, waves = true } = {}) {
+function postmark(top, bottom, { size = 132, color = '#C47A8E', rotate = -12, waves = true } = {}) {
   const id = `pm${++pmSeq}`;
   const t = esc(String(top).toUpperCase()), b = esc(String(bottom).toUpperCase());
   return `<svg class="postmark" width="${size * (waves ? 1.9 : 1)}" height="${size}" viewBox="0 0 ${waves ? 250 : 132} 132" aria-hidden="true" style="transform:rotate(${rotate}deg)">
