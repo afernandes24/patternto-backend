@@ -83,6 +83,7 @@ const F = (x, y, w, h, shape = 'rect') => ({ type: 'photo', x, y, w, h, shape })
 const T = (x, y, w, h, size = 4.6, extra = {}) => ({ type: 'text', x, y, w, h, size, ...extra });
 const CAP = () => T(M, M + BH + 5, FW, 16, 4.6);
 const LAYOUTS = [
+  { id: 'blank',    name: 'Pusta',            els: () => [] },
   { id: 'one',      name: 'Jedno',            els: () => [F(M, M, FW, BH), CAP()] },
   { id: 'full',     name: 'Na całą stronę',   els: () => [F(0, 0, PAGE_W, PAGE_H)] },
   { id: 'fullText', name: 'Całe + napis',     els: () => [F(0, 0, PAGE_W, PAGE_H), T(18, 236, 180, 30, 8, { font: 'display', color: '#FFFFFF' })] },
@@ -224,7 +225,7 @@ function makeEl(spec) {
   return e;
 }
 
-function newPage(layoutId = 'one') {
+function newPage(layoutId = 'blank') {
   const L = LAYOUTS.find((l) => l.id === layoutId) || LAYOUTS[0];
   return { id: uid(), layout: L.id, bg: '#FFFFFF', elements: L.els().map(makeEl) };
 }
@@ -238,21 +239,21 @@ function coverGeom(pages) {
 function newCover(dest, pages) {
   const g = coverGeom(pages);
   const name = COUNTRIES[dest];
-  const tSize = name.length <= 7 ? 30 : name.length <= 10 ? 24 : name.length <= 14 ? 18 : 14;
-  const maxW = g.visW - 32;
+  const tSize = name.length <= 7 ? 40 : name.length <= 10 ? 32 : name.length <= 14 ? 24 : 18;
+  const maxW = g.visW - 24;
   const estW = name.length * tSize * 0.56 + 6;
   const tW = Math.min(maxW, estW);
   const tH = tSize * 1.25 * Math.ceil(estW / maxW);
   const x = g.frontX + 16, y = COVER_WRAP + 22;
-  const ySize = Math.max(9, Math.round(tSize * 0.42));
+  const ySize = Math.max(10, Math.round(tSize * 0.5));
   const S = 130;
   return {
     bg: COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(dest)) % COVER_COLORS.length],
     pattern: null, patternSize: 40, patternOpacity: 100,
     elements: [
-      makeEl({ type: 'title', x, y, w: r1(tW), h: r1(tH), size: tSize, color: '#3B2A2E', align: 'left' }),
-      makeEl({ type: 'text', role: 'year', x, y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#3B2A2E' }),
-      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.6 - S / 2), w: S, h: S, shape: 'circle' }),
+      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#3B2A2E', align: 'center' }),
+      makeEl({ type: 'text', role: 'year', x: r1(g.frontX + (g.visW - tW) / 2), y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#3B2A2E' }),
+      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.64 - S / 2), w: S, h: S, shape: 'circle' }),
     ],
   };
 }
@@ -260,7 +261,7 @@ function newCover(dest, pages) {
 function newAlbum(dest, pages) {
   const code = COUNTRIES[dest] ? dest : 'GR';
   const n = clamp(pages - (pages % 2), MIN_PAGES, MAX_PAGES);
-  return { v: 2, id: uid(), dest: code, cover: newCover(code, n), photos: [], pages: Array.from({ length: n }, () => newPage('one')), updatedAt: Date.now() };
+  return { v: 2, id: uid(), dest: code, cover: newCover(code, n), photos: [], pages: Array.from({ length: n }, () => newPage('blank')), updatedAt: Date.now() };
 }
 
 function writeNow() {
@@ -399,11 +400,11 @@ function buildEl(e, opts) {
 function decorateCover(root, opts) {
   const g = coverGeom(state.pages.length);
   const color = state.cover.elements.find((e) => e.type === 'title')?.color || '#3B2A2E';
-  if (g.sp >= 8) {
+  {
     const len = COVER_H - 2 * COVER_WRAP - 40;
     root.append(el('div', {
       class: 'spine-text',
-      style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(g.sp * 0.5), color },
+      style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(Math.max(2.8, g.sp * 0.55)), letterSpacing: '.04em', color },
       text: `${COUNTRIES[state.dest]}  ${yearText()}`,
     }));
   }
@@ -841,9 +842,11 @@ function renderElementPanel(body, e) {
     } else {
       body.append(group('', el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Wstaw zdjęcie', onClick: () => choosePhotoFor(e.id) })));
     }
-    body.append(group('Kształt ramki', seg(Object.entries(FRAME_SHAPES), e.shape, (k) => mutate(() => { e.shape = k; }), 'Kształt ramki')));
-    body.append(group('Obramowanie', seg([[0, 'Brak'], [1.2, 'Cienkie'], [3.5, 'Grube']], e.border, (k) => mutate(() => { e.border = k; }), 'Obramowanie'),
-      e.border > 0 ? swatches(e.borderColor, (c) => mutate(() => { e.borderColor = c; }), 'Kolor obramowania') : null));
+    if (current !== 'cover') {
+      body.append(group('Kształt ramki', seg(Object.entries(FRAME_SHAPES), e.shape, (k) => mutate(() => { e.shape = k; }), 'Kształt ramki')));
+      body.append(group('Obramowanie', seg([[0, 'Brak'], [1.2, 'Cienkie'], [3.5, 'Grube']], e.border, (k) => mutate(() => { e.border = k; }), 'Obramowanie'),
+        e.border > 0 ? swatches(e.borderColor, (c) => mutate(() => { e.borderColor = c; }), 'Kolor obramowania') : null));
+    }
   }
 
   if (e.type === 'text' || e.type === 'title') {
@@ -873,9 +876,10 @@ function renderElementPanel(body, e) {
     body.append(group('Krycie', ...liveRange('Krycie', { min: '10', max: '100', step: '5' }, () => e.opacity ?? 100, (v) => { e.opacity = v; })));
   }
 
-  body.append(group('Obrót', ...liveRange('Obrót (stopnie)', { min: '-180', max: '180', step: '1' }, () => e.rot || 0, (v) => { e.rot = v; })));
-  body.append(group('Rozmiar', el('p', { class: 'note', text: `${r1(e.w)} × ${r1(e.h)} mm. Ciągnij uchwyty na krawędziach, żeby zmienić kształt, a narożniki z Shiftem, żeby zachować proporcje. Strzałki przesuwają element.` })));
-  body.append(layerButtons(e));
+  if (current !== 'cover') {
+    body.append(group('Obrót', ...liveRange('Obrót (stopnie)', { min: '-180', max: '180', step: '1' }, () => e.rot || 0, (v) => { e.rot = v; })));
+    body.append(layerButtons(e));
+  }
   if (e.type !== 'title') {
     body.append(group('', el('div', { class: 'row' },
       el('button', { type: 'button', class: 'btn btn-small', text: 'Duplikuj', onClick: duplicateSelected }),
@@ -1333,8 +1337,9 @@ function fitCoverTitle() {
   document.body.append(probe);
   const w = probe.getBoundingClientRect().width / MM_PX;
   probe.remove();
-  const maxW = g.visW - 32;
+  const maxW = g.visW - 24;
   t.w = r1(Math.min(maxW, w + 1));
+  t.x = r1(g.frontX + (g.visW - t.w) / 2);
   const lines = w + 1 > maxW ? Math.ceil((w + 1) / maxW) : 1;
   t.h = r1(t.size * 1.2 * lines);
   if (y) { y.x = t.x; y.w = t.w; y.y = r1(t.y + t.h + 1); }
