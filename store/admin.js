@@ -12,7 +12,7 @@ const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month:
 
 const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane' };
 const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
-const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
+const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['zapisy', 'Zapisy „Wkrótce”'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
 let section = 'pulpit';
 
 // ── Dane przykładowe (tylko w wersji podglądowej bez serwera) ────────────────
@@ -267,6 +267,16 @@ async function viewGotowe(el) {
   });
 }
 
+async function viewZapisy(el) {
+  let list = [];
+  if (OFFLINE) list = [{ email: 'ania@przyklad.pl', at: new Date().toISOString() }];
+  else { const r = await fetch('/api/wkrotce/lista'); list = r.ok ? await r.json() : []; }
+  el.innerHTML = `<div class="card"><h2 style="margin-top:0;font-size:20px">Zapisani na powiadomienie o otwarciu (${list.length})</h2>
+    <p class="small">Osoby ze strony „Wkrótce otwarcie”. W dniu startu wyślij im jednego maila (np. z kodem rabatowym), a potem usuń listę – tak obiecuje strona.</p>
+    ${list.length ? `<textarea readonly style="width:100%;min-height:120px;font:inherit;padding:10px;border:1px solid var(--line-2);border-radius:10px">${esc(list.map((x) => x.email).join(', '))}</textarea>
+    <div class="table-wrap" style="margin-top:12px"><table class="admin-table"><thead><tr><th>E-mail</th><th>Zapis</th></tr></thead><tbody>${list.map((x) => `<tr><td>${esc(x.email)}</td><td>${date(x.at)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Na razie nikt się nie zapisał.</p>'}</div>`;
+}
+
 async function viewMedia(el) {
   const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowe PNG lub SVG z przezroczystym tłem.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
   const data = await Promise.all(kinds.map(([k]) => api('GET', `/api/admin/media/${k}`)));
@@ -350,7 +360,7 @@ async function viewRabaty(el) {
   });
 }
 
-const VIEWS = { gotowe: viewGotowe, pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
+const VIEWS = { zapisy: viewZapisy, gotowe: viewGotowe, pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
 
 async function show(name) {
   section = name;

@@ -15,6 +15,7 @@ import path                 from 'path';
 import { fileURLToPath }    from 'url';
 import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
 import { shopApi, mediaUploadDir } from './shop-api.js';
+import { prelaunchGate } from './gate.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -96,6 +97,8 @@ app.get('/health', (_req, res) => {
 // ── Nowy sklep (bez Shopify): edytor i strony sklepu z folderu store/ ────────
 const STORE_DIR = path.join(__dirname, 'store');
 const DATA_DIR = process.env.DATA_DIR || path.dirname(PDF_DIR);
+// Przed startem: wszyscy widzą /wkrotce, pełna strona tylko z hasłem (SITE_PASSWORD). Start: SITE_LIVE=1
+app.use(prelaunchGate({ dataDir: DATA_DIR, storeDir: STORE_DIR }));
 const PAGES = {
   '/': 'home.html', '/edytor': 'editor.html', '/koszyk': 'cart.html',
   '/jak-to-dziala': 'jak-to-dziala.html', '/o-nas': 'o-nas.html', '/faq': 'faq.html', '/kontakt': 'kontakt.html',

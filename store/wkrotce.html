@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternTo – wkrótce otwarcie</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="PatternTo – albumy ze zdjęciami z podróży w twardej oprawie. Wkrótce otwieramy sklep.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<div class="site soon">
+  <main class="soon-main">
+    <img class="soon-logo" src="/store/img/logo.png" alt="PatternTo" width="1070" height="130">
+    <div class="soon-card">
+      <div class="soon-stamp" aria-hidden="true">
+        <svg width="130" height="130" viewBox="0 0 132 132" style="transform:rotate(-10deg)"><defs><path id="st" d="M22 66a44 44 0 0 1 88 0"/><path id="sb" d="M18 66a48 48 0 0 0 96 0"/></defs><g fill="none" stroke="#C47A8E" stroke-width="2.2"><circle cx="66" cy="66" r="62"/><circle cx="66" cy="66" r="38" stroke-width="1.4"/></g><g fill="#C47A8E" font-family="DM Sans, sans-serif" font-weight="700" letter-spacing="2"><text font-size="13"><textPath href="#st" startOffset="50%" text-anchor="middle">WKRÓTCE</textPath></text><text font-size="12"><textPath href="#sb" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">OTWARCIE</textPath></text><text x="66" y="73" font-size="20" text-anchor="middle">★</text></g></svg>
+      </div>
+      <p class="hand soon-hand">Pakujemy walizki…</p>
+      <h1>Albumy z podróży już wkrótce</h1>
+      <p class="soon-lead">Zdjęcia z wyjazdu ułożysz w przeglądarce, a my wydrukujemy je w twardej oprawie z nazwą miejsca i rokiem na okładce. Zostaw maila – damy znać w dniu otwarcia.</p>
+      <form class="soon-form" id="soonForm" novalidate>
+        <label class="sr-only" for="soonEmail">Twój e-mail</label>
+        <input id="soonEmail" name="email" type="email" autocomplete="email" placeholder="Twój e-mail" required maxlength="200">
+        <button class="s-btn s-btn-primary s-btn-big" type="submit">Powiadom mnie</button>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="soon-consent"><input type="checkbox" name="zgoda" required><span>Chcę dostać jednego maila o otwarciu sklepu PatternTo. Szczegóły: <a href="#" id="privacyToggle">jak używamy maila</a>.</span></label>
+        <p class="small soon-privacy" id="privacyText" hidden>Administratorem adresu jest PatternTo (Aleksander Fernandes, ul. Ogrodowa 43G, 81-198 Mosty). Używamy go tylko do wysłania informacji o otwarciu sklepu, a po starcie usuwamy listę. Możesz poprosić o usunięcie wcześniej, odpisując na naszego maila.</p>
+        <div id="soonMsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+    <details class="soon-login">
+      <summary>Mam hasło do podglądu</summary>
+      <form id="passForm" class="soon-form">
+        <label class="sr-only" for="soonPass">Hasło</label>
+        <input id="soonPass" name="haslo" type="password" autocomplete="current-password" placeholder="Hasło" required>
+        <button class="s-btn" type="submit">Wejdź</button>
+        <div id="passMsg" role="status" aria-live="polite"></div>
+      </form>
+    </details>
+  </main>
+</div>
+<script src="/store/wkrotce.js"></script>
+</body>
+</html>
