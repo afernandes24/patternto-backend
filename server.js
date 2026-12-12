@@ -88,6 +88,8 @@ const PAGES = {
   '/regulamin': 'legal.html', '/polityka-prywatnosci': 'legal.html', '/polityka-cookies': 'legal.html',
   '/zwroty-i-reklamacje': 'legal.html', '/dostawa': 'legal.html', '/nota-prawna': 'legal.html',
 };
+PAGES['/auth/callback'] = 'auth.html';
+app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
 for (const [route, file] of Object.entries(PAGES)) {
   app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));
 }

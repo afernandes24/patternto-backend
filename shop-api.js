@@ -12,6 +12,7 @@ import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
+import { notifyOwner, emailClientReply, emailContactReceived, emailTest, mailStatus } from './mailer.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
@@ -50,6 +51,8 @@ function limiter(max, windowMs) {
 
 const clean = (v, max) => String(v ?? '').trim().slice(0, max);
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const siteUrl = () => (process.env.PUBLIC_SITE_URL || process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
 
 async function getPrices() {
   if (!admin) return DEFAULT_PRICES;
@@ -95,9 +98,14 @@ export function shopApi({ dataDir, assetsDir }) {
     const topic = clean(b.topic, 80), orderNumber = clean(b.orderNumber, 40);
     if (!name || !isEmail(email) || body.length < 5) return res.status(400).json({ error: 'Uzupełnij imię, poprawny e-mail i treść wiadomości.' });
     if (!admin) return notReady(res);
-    const { error } = await admin.from('messages').insert({ name, email, topic, order_number: orderNumber || null, body });
+    const { data: saved, error } = await admin.from('messages').insert({ name, email, topic, order_number: orderNumber || null, body }).select('*').maybeSingle();
     if (error) { console.error('[kontakt]', error.message); return res.status(500).json({ error: 'Nie udało się wysłać. Spróbuj ponownie.' }); }
     res.json({ ok: true });
+    // Maile po odpowiedzi do klienta – błąd wysyłki nie psuje formularza
+    Promise.allSettled([
+      notifyOwner(`Nowa wiadomość: ${topic || 'kontakt'}`, [`Od: ${name} <${email}>`, orderNumber ? `Zamówienie: ${orderNumber}` : '', body].filter(Boolean), email),
+      saved ? emailContactReceived(saved) : null,
+    ]);
   });
 
   r.post('/api/rabat', express.json({ limit: '2kb' }), limiter(20, 10 * 60 * 1000), async (req, res) => {
@@ -110,6 +118,34 @@ export function shopApi({ dataDir, assetsDir }) {
       return res.status(404).json({ error: 'Ten kod jest nieprawidłowy albo wygasł.' });
     }
     res.json({ code: data.code, percent: data.percent, amountPLN: data.amount_grosze ? data.amount_grosze / 100 : null });
+  });
+
+  // ── Rozmowa klienta (link z maila: /wiadomosc/<token>) ─────────────────────
+  async function loadThread(where) {
+    const { data: m } = await admin.from('messages').select('*').match(where).maybeSingle();
+    if (!m) return null;
+    const { data: replies } = await admin.from('message_replies').select('author, body, created_at').eq('message_id', m.id).order('created_at', { ascending: true });
+    return { m, replies: replies || [] };
+  }
+  r.get('/api/wiadomosc/:token', limiter(60, 10 * 60 * 1000), async (req, res) => {
+    if (!admin) return notReady(res);
+    if (!UUID_RE.test(req.params.token)) return res.status(404).json({ error: 'Nie znaleziono rozmowy.' });
+    const t = await loadThread({ token: req.params.token });
+    if (!t) return res.status(404).json({ error: 'Nie znaleziono rozmowy.' });
+    res.json({ name: t.m.name, topic: t.m.topic, created_at: t.m.created_at, body: t.m.body, replies: t.replies });
+  });
+  r.post('/api/wiadomosc/:token', express.json({ limit: '20kb' }), limiter(10, 15 * 60 * 1000), async (req, res) => {
+    if (!admin) return notReady(res);
+    const body = clean(req.body?.body, 5000);
+    if (!UUID_RE.test(req.params.token)) return res.status(404).json({ error: 'Nie znaleziono rozmowy.' });
+    if (body.length < 2) return res.status(400).json({ error: 'Wpisz treść wiadomości.' });
+    const t = await loadThread({ token: req.params.token });
+    if (!t) return res.status(404).json({ error: 'Nie znaleziono rozmowy.' });
+    const { error } = await admin.from('message_replies').insert({ message_id: t.m.id, author: 'client', body });
+    if (error) return res.status(500).json({ error: 'Nie udało się wysłać. Spróbuj ponownie.' });
+    await admin.from('messages').update({ status: 'nowa', last_activity_at: new Date().toISOString() }).eq('id', t.m.id);
+    res.json({ ok: true });
+    notifyOwner(`Klient odpisał: ${t.m.topic || 'rozmowa'}`, [`Od: ${t.m.name} <${t.m.email}>`, body], t.m.email).catch(() => {});
   });
 
   // ── Panel admina ───────────────────────────────────────────────────────────
@@ -157,9 +193,33 @@ export function shopApi({ dataDir, assetsDir }) {
   });
 
   a.get('/wiadomosci', async (_req, res) => {
-    const { data, error } = await admin.from('messages').select('*').order('created_at', { ascending: false }).limit(300);
+    const { data, error } = await admin.from('messages').select('*').order('last_activity_at', { ascending: false }).limit(300);
     if (error) return res.status(500).json({ error: error.message });
     res.json(data);
+  });
+  a.get('/wiadomosci/:id', async (req, res) => {
+    const t = await loadThread({ id: req.params.id });
+    if (!t) return res.status(404).json({ error: 'Nie znaleziono.' });
+    res.json({ ...t.m, replies: t.replies, threadUrl: `${siteUrl()}/wiadomosc/${t.m.token}` });
+  });
+  a.post('/wiadomosci/:id/odpowiedz', async (req, res) => {
+    const body = clean(req.body?.body, 5000);
+    if (body.length < 2) return res.status(400).json({ error: 'Wpisz treść odpowiedzi.' });
+    const t = await loadThread({ id: req.params.id });
+    if (!t) return res.status(404).json({ error: 'Nie znaleziono.' });
+    const history = [{ who: t.m.name || 'Ty', body: t.m.body }, ...t.replies.map((x) => ({ who: x.author === 'admin' ? 'PatternTo' : t.m.name, body: x.body }))];
+    const sent = await emailClientReply(t.m, body, history);
+    const { error } = await admin.from('message_replies').insert({ message_id: t.m.id, author: 'admin', body, email_sent: sent });
+    if (error) return res.status(500).json({ error: 'Nie udało się zapisać odpowiedzi. Uruchom w Supabase plik supabase/maile.sql.' });
+    await admin.from('messages').update({ status: 'odpowiedziana', last_activity_at: new Date().toISOString() }).eq('id', t.m.id);
+    res.json({ ok: true, sent, warning: sent ? '' : `Odpowiedź zapisana, ale mail się nie wysłał (${mailStatus().lastError || 'sprawdź Resend'}).` });
+  });
+  a.get('/maile', (_req, res) => res.json(mailStatus()));
+  a.post('/maile/test', async (req, res) => {
+    const to = clean(req.body?.to, 200) || req.adminUser.email;
+    if (!isEmail(to)) return res.status(400).json({ error: 'Podaj poprawny e-mail.' });
+    const ok = await emailTest(to);
+    res.status(ok ? 200 : 502).json(ok ? { ok: true } : { error: `Nie wysłano: ${mailStatus().lastError}` });
   });
   a.patch('/wiadomosci/:id', async (req, res) => {
     const patch = {};

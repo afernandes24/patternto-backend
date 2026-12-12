@@ -50,6 +50,9 @@ async function demoApi(method, url, body) {
   if (res === 'me') return demo.me;
   if (res === 'podsumowanie') return { orders: demo.orders.length, newMessages: demo.messages.filter((m) => m.status === 'nowa').length, users: demo.users.length, revenue30PLN: demo.orders.reduce((s, o) => s + o.total_grosze, 0) / 100, orders30: demo.orders.length };
   if (res?.startsWith('zamowienia')) { if (method === 'PATCH') return Object.assign(find(demo.orders), body); return demo.orders; }
+  if (res === 'maile') return url.endsWith('/test') ? { ok: true } : { resend: false, from: '', ownerEmail: '', telegram: false, lastError: '' };
+  if (res === 'wiadomosci' && id && method === 'GET') { const m = find(demo.messages); return { ...m, replies: m.replies || [] }; }
+  if (res === 'wiadomosci' && url.endsWith('/odpowiedz')) { const m = demo.messages.find((x) => x.id === id); m.replies = [...(m.replies || []), { author: 'admin', body: body.body, created_at: new Date().toISOString() }]; m.status = 'odpowiedziana'; return { ok: true, sent: false, warning: 'Podgląd: w prawdziwym sklepie klient dostałby tę odpowiedź mailem.' }; }
   if (res === 'wiadomosci') { if (method === 'PATCH') return Object.assign(find(demo.messages), body); if (method === 'DELETE') { demo.messages = demo.messages.filter((m) => m.id !== id); return {}; } return demo.messages; }
   if (res === 'uzytkownicy') { if (method === 'PATCH') return Object.assign(find(demo.users), body); return demo.users; }
   if (res === 'ceny') { if (method === 'PUT') Object.assign(demo.prices, body); return demo.prices; }
@@ -100,7 +103,23 @@ async function viewPulpit(el) {
     <div class="card stat"><span>Nowe wiadomości</span><strong>${s.newMessages}</strong></div>
     <div class="card stat"><span>Konta klientów</span><strong>${s.users}</strong></div>
   </div>
-  <p class="small" style="margin-top:18px">Zamówienia pojawią się tu po podłączeniu płatności Stripe i wysyłki do Gelato.</p>`;
+  <p class="small" style="margin-top:18px">Zamówienia pojawią się tu po podłączeniu płatności Stripe i wysyłki do Gelato.</p>
+  <div class="card" style="margin-top:18px" id="mailCard"><h2 style="margin-top:0;font-size:20px">Maile i powiadomienia</h2><p class="small">Sprawdzam…</p></div>`;
+  const m = await api('GET', '/api/admin/maile');
+  const ok = (b) => (b ? '<span class="badge" style="background:#E6F2E4">działa</span>' : '<span class="badge" style="background:#FBE3E0">nie ustawione</span>');
+  const card = el.querySelector('#mailCard');
+  card.innerHTML = `<h2 style="margin-top:0;font-size:20px">Maile i powiadomienia</h2>
+    <p>Wysyłka maili (Resend): ${ok(m.resend)} ${m.from ? `<span class="small">nadawca: ${esc(m.from)}</span>` : ''}</p>
+    <p>Powiadomienia na Twój e-mail: ${ok(m.ownerEmail)} ${m.ownerEmail ? `<span class="small">${esc(m.ownerEmail)}</span>` : '<span class="small">ustaw CONTACT_EMAIL</span>'}</p>
+    <p>Powiadomienia na Telegram: ${ok(m.telegram)}</p>
+    ${m.lastError ? `<p class="small" style="color:var(--warn)">Ostatni błąd: ${esc(m.lastError)}</p>` : ''}
+    <form class="row-gap" id="mailTest"><input name="to" type="email" placeholder="e-mail do testu (domyślnie Twój)" style="flex:1 1 220px;padding:10px;border:1px solid var(--line-2);border-radius:8px;font:inherit">
+    <button class="s-btn" type="submit">Wyślij maila testowego</button></form>`;
+  card.querySelector('#mailTest').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/maile/test', { to: e.target.to.value.trim() }); flash('Mail testowy wysłany – sprawdź skrzynkę (też spam).'); }
+    catch (err) { flash(err.message, 'err'); }
+  });
 }
 
 async function viewZamowienia(el) {
@@ -132,13 +151,39 @@ async function viewWiadomosci(el) {
       ${sel(MSG_STATUS, m.status, 'data-act="status"')}</header>
     <p class="msg-body">${esc(m.body)}</p>
     <div class="row-gap"><textarea data-act="note" rows="2" placeholder="Notatka (widzi tylko admin)">${esc(m.admin_note || '')}</textarea>
-    <a class="s-btn" href="mailto:${esc(m.email)}?subject=${encodeURIComponent(`Re: ${m.topic || 'Wiadomość'} – PatternTo`)}">Odpowiedz e-mailem</a>
-    <button class="s-btn danger" type="button" data-act="del">Usuń</button></div></article>`).join('') : '<p class="small">Brak wiadomości.</p>';
+    <button class="s-btn s-btn-primary" type="button" data-act="open">Rozmowa i odpowiedź</button>
+    <button class="s-btn danger" type="button" data-act="del">Usuń</button></div>
+    <div class="thread-box" hidden></div></article>`).join('') : '<p class="small">Brak wiadomości.</p>';
   el.querySelectorAll('.msg').forEach((m) => {
     const id = m.dataset.id;
     m.querySelector('[data-act=status]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/wiadomosci/${id}`, { status: e.target.value }); flash('Zapisano.'); });
     m.querySelector('[data-act=note]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/wiadomosci/${id}`, { admin_note: e.target.value }); flash('Zapisano notatkę.'); });
     m.querySelector('[data-act=del]').addEventListener('click', async () => { if (!confirmInline(m)) return; await api('DELETE', `/api/admin/wiadomosci/${id}`); flash('Usunięto wiadomość.'); viewWiadomosci(el); });
+    m.querySelector('[data-act=open]').addEventListener('click', () => openThread(m, id));
+  });
+}
+
+async function openThread(card, id) {
+  const box = card.querySelector('.thread-box');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '<p class="small">Wczytuję rozmowę…</p>';
+  const t = await api('GET', `/api/admin/wiadomosci/${id}`);
+  const b = (who, body, at, mine) => `<div class="bubble ${mine ? 'mine' : 'theirs'}"><div class="who">${esc(who)} · ${date(at)}</div><div class="txt">${esc(body)}</div></div>`;
+  box.innerHTML = `<div class="bubbles">${(t.replies || []).map((r) => b(r.author === 'admin' ? 'Ty (PatternTo)' : t.name, r.body, r.created_at, r.author === 'admin')).join('') || '<p class="small">Jeszcze nie odpowiedziałeś.</p>'}</div>
+    <form class="form" style="max-width:none"><label>Twoja odpowiedź <span class="opt">(klient dostanie ją mailem z linkiem do rozmowy)</span><textarea name="body" required maxlength="5000"></textarea></label>
+    <button class="s-btn s-btn-primary" type="submit">Wyślij odpowiedź</button></form>`;
+  box.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = e.target.body.value.trim();
+    if (body.length < 2) return;
+    e.target.querySelector('button').disabled = true;
+    try {
+      const r = await api('POST', `/api/admin/wiadomosci/${id}/odpowiedz`, { body });
+      flash(r.warning || 'Odpowiedź wysłana mailem.', r.warning ? 'err' : 'ok');
+      box.hidden = true;
+      openThread(card, id);
+    } catch (err) { flash(err.message, 'err'); e.target.querySelector('button').disabled = false; }
   });
 }
 // Potwierdzenie bez okienek przeglądarki: pierwszy klik zmienia napis, drugi usuwa

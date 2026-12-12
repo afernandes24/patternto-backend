@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pl">
+<body style="margin:0;padding:0;background:#F7EFE8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7EFE8;padding:28px 12px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+  <tr><td style="padding:0 4px 14px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:24px;letter-spacing:.5px;color:#3B2A2E;">PatternTo</td></tr>
+  <tr><td style="background:#FFFFFF;border:1px solid #E8D6CC;border-radius:14px;padding:30px 28px;font-family:Arial,Helvetica,sans-serif;color:#3B2A2E;">
+    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#9E4F57;">Zmiana adresu</p>
+    <h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#3B2A2E;">Potwierdź nowy e-mail</h1>
+    <p style="margin:0 0 22px;font-size:15px;line-height:1.6;">Kliknij przycisk, aby potwierdzić zmianę adresu z {{ .Email }} na {{ .NewEmail }}.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#9E4F57;border-radius:24px;">
+      <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email_change&next=/konto" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Potwierdzam zmianę</a>
+    </td></tr></table>
+    <p style="margin:22px 0 0;font-size:13px;line-height:1.5;color:#73595D;">Jeśli to nie Ty – zignoruj tę wiadomość.</p>
+  </td></tr>
+  <tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#73595D;text-align:center;">PatternTo · albumy z podróży w twardej oprawie</td></tr>
+</table></td></tr></table>
+</body>
+</html>

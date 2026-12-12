@@ -79,7 +79,7 @@ function viewRegister() {
     if (!d.terms) { out.innerHTML = notice('err', 'Zaakceptuj regulamin, żeby założyć konto.'); return; }
     const { data, error } = await (await sb()).auth.signUp({
       email, password: d.password,
-      options: { emailRedirectTo: `${location.origin}/konto`, data: { full_name: d.full_name.trim().slice(0, 120) } },
+      options: { emailRedirectTo: `${location.origin}/auth/callback?next=/konto`, data: { full_name: d.full_name.trim().slice(0, 120) } },
     });
     if (error) throw error;
     if (data.session) { window.PT.renderChrome(); go('/konto'); return; }
@@ -97,7 +97,7 @@ function viewReset() {
       <div class="auth-links"><a href="/logowanie">Wróć do logowania</a></div>
     </form>`);
   bindForm('resetForm', async (d, out) => {
-    await (await sb()).auth.resetPasswordForEmail(d.email.trim(), { redirectTo: `${location.origin}/konto/nowe-haslo` });
+    await (await sb()).auth.resetPasswordForEmail(d.email.trim(), { redirectTo: `${location.origin}/auth/callback?next=/konto/nowe-haslo` });
     // Zawsze ta sama odpowiedź – nie zdradzamy, czy konto istnieje
     out.innerHTML = notice('ok', 'Jeśli konto z tym adresem istnieje, wysłaliśmy link do ustawienia nowego hasła.');
   });
@@ -180,8 +180,29 @@ async function viewAccount() {
   });
 }
 
-const VIEWS = { '/logowanie': viewLogin, '/rejestracja': viewRegister, '/nie-pamietam-hasla': viewReset, '/konto/nowe-haslo': viewNewPassword, '/konto': viewAccount };
-const TITLES = { '/logowanie': 'Logowanie', '/rejestracja': 'Rejestracja', '/nie-pamietam-hasla': 'Reset hasła', '/konto/nowe-haslo': 'Nowe hasło', '/konto': 'Moje konto' };
+// Link z maila Supabase (potwierdzenie konta, reset hasła, zmiana e-maila) – działa na każdym urządzeniu
+async function viewCallback() {
+  root.innerHTML = card('Chwileczkę…', 'Sprawdzamy link z e-maila.', '');
+  const q = params();
+  const tokenHash = q.get('token_hash'), type = q.get('type');
+  const next = safeNext(q.get('next'));
+  try {
+    const client = await sb();
+    let error = null;
+    if (tokenHash && type) ({ error } = await client.auth.verifyOtp({ token_hash: tokenHash, type }));
+    else if (q.get('code')) ({ error } = await client.auth.exchangeCodeForSession(q.get('code')));
+    else error = new Error('brak tokenu');
+    if (error) throw error;
+    window.PT.renderChrome();
+    go(next);
+  } catch {
+    root.innerHTML = card('Link wygasł', '', `${notice('err', 'Ten link jest nieważny albo już został użyty. Zaloguj się albo poproś o nowy link.')}
+      <p class="small" style="margin-top:14px"><a href="/logowanie">Zaloguj się</a> · <a href="/nie-pamietam-hasla">Nowy link do zmiany hasła</a></p>`);
+  }
+}
+
+const VIEWS = { '/auth/callback': viewCallback, '/logowanie': viewLogin, '/rejestracja': viewRegister, '/nie-pamietam-hasla': viewReset, '/konto/nowe-haslo': viewNewPassword, '/konto': viewAccount };
+const TITLES = { '/auth/callback': 'Logowanie', '/logowanie': 'Logowanie', '/rejestracja': 'Rejestracja', '/nie-pamietam-hasla': 'Reset hasła', '/konto/nowe-haslo': 'Nowe hasło', '/konto': 'Moje konto' };
 
 async function render() {
   root.style.display = '';
