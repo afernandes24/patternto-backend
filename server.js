@@ -76,6 +76,11 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
+// ── Nowy sklep (bez Shopify): edytor i strony sklepu z folderu store/ ────────
+const STORE_DIR = path.join(__dirname, 'store');
+app.get('/edytor', (_req, res) => res.sendFile(path.join(STORE_DIR, 'editor.html')));
+app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
+
 // ── Static assets (logo, stickers) ──────────────────────────────────────────
 // Served at https://<railway-domain>/assets/... — used by the editor frontend
 app.use('/assets', express.static(path.join(__dirname, 'assets')));

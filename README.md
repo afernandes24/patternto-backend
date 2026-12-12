@@ -26,6 +26,23 @@ Railway Volume /files/album_….pdf ──▶ link w zamówieniu Shopify ──�
 - 🗄️ **PostgreSQL** – schemat i migracje pod zapis roboczych wersji albumów klienta (`migrations/`)
 - 🎨 **300+ naklejek** do edytora serwowanych jako statyczne pliki
 
+## Nowy edytor albumu (bez Shopify)
+
+Pod adresem `/edytor` (pliki w `store/`) działa edytor napisany od zera w czystym JavaScript:
+
+- wymiary druku jak w szablonach Gelato: strona **216 × 286 mm**, okładka **(472 + grzbiet) × 326 mm** (grzbiet 6 mm do 50 stron, 11 mm przy 100)
+- 20–100 stron (co 2), kierunek i liczba stron z adresu: `/edytor?kraj=GR&strony=40`
+- 7 układów stron, kadrowanie zdjęć (przeciąganie + powiększenie), ostrzeżenie o słabej jakości (< 150 dpi)
+- podpisy z kontrolą, czy tekst się mieści, 3 wielkości i 2 czcionki, kolory tekstu i tła
+- naklejki z `assets/stickers` i kształty (prostokąt, koło, łuk, serce, gwiazda, plama, linia) – kolor, rozmiar, obrót, krycie, nad/pod zdjęciami
+- ramki zdjęć (prostokąt / zaokrąglone / owal, obramowanie i kolor), tło strony: kolor + 9 wzorów
+- okładka: nazwa kierunku, pod nią mniejszy rok po prawej, kolory, wzory tła, pole na środku (zdjęcie albo grafika; kwadrat, koło, łuk), napis na grzbiecie
+- cofnij / ponów, autozapis w przeglądarce (stan w localStorage, zdjęcia w IndexedDB)
+- podgląd całego albumu jak w książce, sprawdzenie projektu przed drukiem
+- PDF do druku: okładka + wyklejki + strony w jednym pliku (`@page` o różnych rozmiarach), zdjęcia przycięte do 200 dpi, czcionki wklejone w plik
+
+Do sprawdzenia z Gelato: liczba wyklejek (`ENDPAPER_PAGES`) i grubość grzbietu dla dowolnej liczby stron (`spineMm`).
+
 ## Technologie
 
 **Node.js** · **Express** · **Puppeteer** · **@sparticuz/chromium** · **PostgreSQL** · **Railway** (Nixpacks, Volumes) · **Shopify** · **Gelato**

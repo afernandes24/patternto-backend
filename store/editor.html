@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edytor albumu – PatternTo</title>
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/editor.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="/">PatternTo</a>
+    <div class="album-name">
+      <strong id="albumTitle">Album</strong>
+      <span id="albumInfo"></span>
+    </div>
+    <span class="status" id="saveStatus" aria-live="polite"></span>
+    <button class="btn btn-icon" id="undoBtn" type="button" aria-label="Cofnij (Ctrl+Z)" title="Cofnij (Ctrl+Z)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+    <button class="btn btn-icon" id="redoBtn" type="button" aria-label="Ponów (Ctrl+Y)" title="Ponów (Ctrl+Y)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+    </button>
+    <button class="btn" id="previewBtn" type="button">Podgląd albumu</button>
+    <button class="btn" id="pdfBtn" type="button">Pobierz PDF</button>
+    <button class="btn btn-primary" id="cartBtn" type="button">Dodaj do koszyka</button>
+  </header>
+
+  <div class="workspace">
+    <nav class="strip" id="strip" aria-label="Strony albumu"></nav>
+
+    <main class="stage">
+      <div class="stage-nav">
+        <button class="btn btn-icon" id="prevBtn" type="button" aria-label="Poprzednia strona">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <strong id="pageTitle" aria-live="polite"></strong>
+        <button class="btn btn-icon" id="nextBtn" type="button" aria-label="Następna strona">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="stage-box" id="stageBox"></div>
+      <p class="hint" id="stageHint"></p>
+    </main>
+
+    <aside class="panel" aria-label="Ustawienia">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-page" aria-controls="body-page" aria-selected="true">Strona</button>
+        <button type="button" role="tab" id="tab-photos" aria-controls="body-photos" aria-selected="false">Zdjęcia</button>
+        <button type="button" role="tab" id="tab-stickers" aria-controls="body-stickers" aria-selected="false">Dodatki</button>
+      </div>
+      <div class="tab-body" role="tabpanel" id="body-page" aria-labelledby="tab-page"></div>
+      <div class="tab-body" role="tabpanel" id="body-photos" aria-labelledby="tab-photos" hidden>
+        <div class="dropzone" id="dropzone">
+          <strong>Wgraj zdjęcia</strong>
+          <span class="note" style="font-size:13px;color:var(--ink-2)">Przeciągnij pliki tutaj albo wybierz z dysku. JPG, PNG, HEIC z iPhone'a zapisz najpierw jako JPG.</span>
+          <label class="btn btn-small" for="fileInput">Wybierz zdjęcia</label>
+          <input class="sr-only" type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple>
+          <span class="status" id="uploadStatus" aria-live="polite"></span>
+        </div>
+        <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kliknij zdjęcie, żeby wstawić je w zaznaczone miejsce, albo przeciągnij je na stronę.</p>
+        <div class="tray" id="tray"></div>
+      </div>
+      <div class="tab-body" role="tabpanel" id="body-stickers" aria-labelledby="tab-stickers" hidden>
+        <div class="group">
+          <h3>Kształty</h3>
+          <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kolor, rozmiar i przezroczystość ustawisz po kliknięciu kształtu na stronie.</p>
+          <div class="shapes" id="shapeGrid"></div>
+        </div>
+        <div class="group">
+          <h3>Naklejki</h3>
+          <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kliknij, żeby dodać na stronę. Przesuń ją i zmień rozmiar narożnikiem.</p>
+          <div class="stickers" id="stickerGrid"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<input class="sr-only" type="file" id="slotFileInput" accept="image/jpeg,image/png,image/webp" tabindex="-1" aria-hidden="true">
+<div id="modalRoot"></div>
+<script src="/store/editor.js"></script>
+</body>
+</html>

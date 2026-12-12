@@ -14,6 +14,11 @@ const DEFAULT_ORIGINS = [
   'https://patternto.com',
   'https://www.patternto.com',
 ];
+// Nowy sklep jest serwowany z tego samego serwera – jego domena też jest dozwolona
+if (process.env.PUBLIC_BASE_URL) {
+  try { DEFAULT_ORIGINS.push(new URL(process.env.PUBLIC_BASE_URL).origin); } catch {}
+}
+DEFAULT_ORIGINS.push('https://patternto-backend-production.up.railway.app');
 // Podglądy motywu i panel Shopify
 const DEFAULT_ORIGIN_PATTERNS = [
   /^https:\/\/[a-z0-9-]+\.myshopify\.com$/i,
