@@ -322,3 +322,10 @@ dialog.s-dialog .row { display: flex; justify-content: flex-end; gap: 10px; }
 .prose-paper > :first-child { margin-top: 0; }
 .auth-card h1, .thread h1 { font-family: Anton, sans-serif; font-weight: 400; letter-spacing: .2px; }
 .cart-item, .summary, .empty-cart { background: var(--paper); box-shadow: 0 1px 2px rgba(59,42,46,.05); }
+/* Suwak liczby stron */
+.pages-row input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+.pages-row input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 25%), var(--line) var(--fill, 25%)); }
+.pages-row input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 3px solid var(--accent-deep); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.pages-row input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+.pages-row input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.pages-row input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--accent-deep); }

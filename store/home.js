@@ -115,6 +115,7 @@ function render() {
   const name = COUNTRIES[st.dest];
   $('#destName').textContent = name;
   range.value = String(st.pages);
+  range.style.setProperty('--fill', `${((st.pages - 20) / 80) * 100}%`);
   $('#pagesNum').textContent = String(st.pages);
   $('#priceTag').textContent = formatPrice(price(st.pages));
   $('#bookTitle').textContent = name;
