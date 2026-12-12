@@ -35,18 +35,16 @@ Railway Volume /files/album_….pdf ──▶ link w zamówieniu Shopify ──�
 
 ### Edytor albumu
 
-Pod adresem `/edytor` (pliki w `store/`) działa edytor napisany od zera w czystym JavaScript:
+Pod adresem `/edytor` (pliki w `store/`). Wszystko na stronie jest **elementem**: ramka na zdjęcie, tekst, kształt, naklejka, a na okładce nazwa kierunku, rok i pole na środku.
 
-- wymiary druku jak w szablonach Gelato: strona **216 × 286 mm**, okładka **(472 + grzbiet) × 326 mm** (grzbiet 6 mm do 50 stron, 11 mm przy 100)
-- 20–100 stron (co 2), kierunek i liczba stron z adresu: `/edytor?kraj=GR&strony=40`
-- 7 układów stron, kadrowanie zdjęć (przeciąganie + powiększenie), ostrzeżenie o słabej jakości (< 150 dpi)
-- podpisy z kontrolą, czy tekst się mieści, 3 wielkości i 2 czcionki, kolory tekstu i tła
-- naklejki z `assets/stickers` i kształty (prostokąt, koło, łuk, serce, gwiazda, plama, linia) – kolor, rozmiar, obrót, krycie, nad/pod zdjęciami
-- ramki zdjęć (prostokąt / zaokrąglone / owal, obramowanie i kolor), tło strony: kolor + 9 wzorów
-- okładka: nazwa kierunku, pod nią mniejszy rok po prawej, kolory, wzory tła, pole na środku (zdjęcie albo grafika; kwadrat, koło, łuk), napis na grzbiecie
-- cofnij / ponów, autozapis w przeglądarce (stan w localStorage, zdjęcia w IndexedDB)
-- podgląd całego albumu jak w książce, sprawdzenie projektu przed drukiem
-- PDF do druku: okładka + wyklejki + strony w jednym pliku (`@page` o różnych rozmiarach), zdjęcia przycięte do 200 dpi, czcionki wklejone w plik
+- zaznacz → przesuń; 8 uchwytów zmienia rozmiar i proporcje (Shift na narożniku zachowuje proporcje); obrót, warstwy, duplikowanie, strzałki przesuwają
+- tekst edytuje się bezpośrednio na stronie (klik w zaznaczony tekst albo dwuklik); dowolna liczba pól tekstowych
+- zdjęcia: kadrowanie (dwuklik), powiększenie, kształt ramki (prostokąt, zaokrąglona, owal, łuk), obramowanie
+- 16 układów stron – po wybraniu wszystko dalej da się przesuwać
+- kolory ustawia się po kliknięciu w element (tło strony – po kliknięciu w puste miejsce)
+- okładka: nazwa kierunku i liczba stron przychodzą ze strony głównej; rok pod nazwą po prawej; wzory tła z `assets/wzory`, grafiki na środek z `assets/okladki` (wystarczy wrzucić pliki – lista z `/api/media/<folder>`)
+- wymiary druku: strona **216 × 286 mm**, okładka **(472 + grzbiet) × 326 mm**; PDF: okładka + wyklejki + strony, zdjęcia przycięte do 200 dpi, czcionki w pliku
+- cofnij/ponów, autozapis w przeglądarce, podgląd całego albumu, sprawdzenie projektu przed drukiem
 
 Do sprawdzenia z Gelato: liczba wyklejek (`ENDPAPER_PAGES`) i grubość grzbietu dla dowolnej liczby stron (`spineMm`).
 

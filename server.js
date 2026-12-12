@@ -83,6 +83,23 @@ app.get('/edytor', (_req, res) => res.sendFile(path.join(STORE_DIR, 'editor.html
 app.get('/koszyk', (_req, res) => res.sendFile(path.join(STORE_DIR, 'cart.html')));
 app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 
+// Listy plików do edytora: naklejki, wzory okładki, grafiki na okładkę.
+// Wystarczy wrzucić plik do folderu assets/<folder> – edytor sam go pokaże.
+const MEDIA_DIRS = { naklejki: 'stickers', wzory: 'wzory', okladki: 'okladki' };
+const MEDIA_EXT = /\.(png|jpe?g|webp|svg)$/i;
+app.get('/api/media/:kind', async (req, res) => {
+  const dir = MEDIA_DIRS[req.params.kind];
+  if (!dir) return res.status(404).json({ error: 'Unknown media kind' });
+  try {
+    const files = (await fs.readdir(path.join(__dirname, 'assets', dir)))
+      .filter((f) => MEDIA_EXT.test(f) && !f.startsWith('.') && !(dir === 'stickers' && !/^s\d+\.png$/.test(f)))
+      .sort((a, b) => a.localeCompare(b, 'pl', { numeric: true }));
+    res.set('Cache-Control', 'public, max-age=300').json(files);
+  } catch {
+    res.json([]);
+  }
+});
+
 // ── Static assets (logo, stickers) ──────────────────────────────────────────
 // Served at https://<railway-domain>/assets/... — used by the editor frontend
 app.use('/assets', express.static(path.join(__dirname, 'assets')));

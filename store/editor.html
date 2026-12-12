@@ -46,9 +46,9 @@
 
     <aside class="panel" aria-label="Ustawienia">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-page" aria-controls="body-page" aria-selected="true">Strona</button>
+        <button type="button" role="tab" id="tab-page" aria-controls="body-page" aria-selected="true">Ustawienia</button>
         <button type="button" role="tab" id="tab-photos" aria-controls="body-photos" aria-selected="false">Zdjęcia</button>
-        <button type="button" role="tab" id="tab-stickers" aria-controls="body-stickers" aria-selected="false">Dodatki</button>
+        <button type="button" role="tab" id="tab-extras" aria-controls="body-extras" aria-selected="false">Dodaj</button>
       </div>
       <div class="tab-body" role="tabpanel" id="body-page" aria-labelledby="tab-page"></div>
       <div class="tab-body" role="tabpanel" id="body-photos" aria-labelledby="tab-photos" hidden>
@@ -62,15 +62,17 @@
         <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kliknij zdjęcie, żeby wstawić je w zaznaczone miejsce, albo przeciągnij je na stronę.</p>
         <div class="tray" id="tray"></div>
       </div>
-      <div class="tab-body" role="tabpanel" id="body-stickers" aria-labelledby="tab-stickers" hidden>
+      <div class="tab-body" role="tabpanel" id="body-extras" aria-labelledby="tab-extras" hidden>
+        <div class="group">
+          <h3>Na stronę</h3>
+          <div class="add-grid" id="addGrid"></div>
+        </div>
         <div class="group">
           <h3>Kształty</h3>
-          <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kolor, rozmiar i przezroczystość ustawisz po kliknięciu kształtu na stronie.</p>
           <div class="shapes" id="shapeGrid"></div>
         </div>
         <div class="group">
           <h3>Naklejki</h3>
-          <p class="note" style="margin:0;font-size:13px;color:var(--ink-2)">Kliknij, żeby dodać na stronę. Przesuń ją i zmień rozmiar narożnikiem.</p>
           <div class="stickers" id="stickerGrid"></div>
         </div>
       </div>
