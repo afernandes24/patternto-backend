@@ -57,7 +57,8 @@ export async function sendEmail(to, subject, html, replyTo) {
 export async function telegram(title, lines = []) {
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return false;
-  const text = [`<b>${esc(title)}</b>`, ...lines.map((l) => esc(l).slice(0, 900))].join('\n');
+  // Na wspólnym czacie z Aktami: każda wiadomość zaczyna się od „📒 PatternTo”
+  const text = [`📒 <b>PatternTo</b> · <b>${esc(title)}</b>`, ...lines.map((l) => esc(l).slice(0, 900))].join('\n');
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
