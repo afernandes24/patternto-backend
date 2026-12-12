@@ -886,9 +886,14 @@ function elementControls(page, i) {
   return g;
 }
 
+let lastPanelSel = '';
 function renderPanel() {
   const body = $('#body-page');
   body.innerHTML = '';
+  // Nowe zaznaczenie → przewiń panel do góry, żeby było widać jego ustawienia
+  const selKey = `${current}|${selection ? selection.kind + (selection.index ?? '') : ''}`;
+  if (selection && selKey !== lastPanelSel) requestAnimationFrame(() => { body.scrollTop = 0; });
+  lastPanelSel = selKey;
   if (current === 'cover') return renderCoverPanel(body);
   const page = pageAt(current);
 
