@@ -14,10 +14,12 @@
   <header id="siteHeader"></header>
   <main class="wrap page">
 
+    <div class="stamp-deco" data-stamp="Poczta|PatternTo"></div>
     <h1>Kontakt</h1>
     <p class="lead">Masz pytanie o album, zamówienie albo reklamację? Napisz – odpowiemy e-mailem.</p>
     <div class="two-col">
-      <form class="form card" id="contactForm" novalidate>
+      <form class="form card postcard-form" id="contactForm" novalidate>
+        <p class="hand" style="font-size:28px;color:var(--accent);margin:0">Cześć PatternTo!</p>
         <label>Imię<input name="name" autocomplete="name" required maxlength="120"></label>
         <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
         <label>Temat
@@ -36,7 +38,8 @@
         <div id="contactMsg" role="status" aria-live="polite"></div>
         <button class="s-btn s-btn-primary" type="submit">Wyślij wiadomość</button>
       </form>
-      <div class="card prose">
+      <div class="card prose contact-side">
+        <p class="hand">Odpisujemy szybko</p>
         <h2 style="margin-top:0">Inne sposoby kontaktu</h2>
         <p>E-mail: <span id="contactEmail"><span class="todo">[DO UZUPEŁNIENIA: e-mail sklepu]</span></span></p>
         <p><strong>Reklamacja?</strong> Podaj numer zamówienia i dołącz zdjęcia problemu w odpowiedzi na nasz e-mail. Zasady: <a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a>.</p>

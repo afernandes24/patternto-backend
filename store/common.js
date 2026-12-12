@@ -43,6 +43,24 @@ const currentPath = () => (window.PT_ROUTE || location.pathname).replace(/\/$/, 
 // Czy w przeglądarce jest zapisana sesja Supabase (bez ładowania biblioteki)
 const hasSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { return false; } };
 
+// Stempel pocztowy (SVG) – motyw podróży używany na stronie
+let pmSeq = 0;
+function postmark(top, bottom, { size = 132, color = '#9E4F57', rotate = -12, waves = true } = {}) {
+  const id = `pm${++pmSeq}`;
+  const t = esc(String(top).toUpperCase()), b = esc(String(bottom).toUpperCase());
+  return `<svg class="postmark" width="${size * (waves ? 1.9 : 1)}" height="${size}" viewBox="0 0 ${waves ? 250 : 132} 132" aria-hidden="true" style="transform:rotate(${rotate}deg)">
+    <defs><path id="${id}t" d="M22 66a44 44 0 0 1 88 0"/><path id="${id}b" d="M18 66a48 48 0 0 0 96 0"/></defs>
+    <g fill="none" stroke="${color}" stroke-width="2.2"><circle cx="66" cy="66" r="62"/><circle cx="66" cy="66" r="38" stroke-width="1.4"/>
+    ${waves ? '<path d="M140 40q14-9 28 0t28 0t28 0t24 0M140 58q14-9 28 0t28 0t28 0t24 0M140 76q14-9 28 0t28 0t28 0t24 0M140 94q14-9 28 0t28 0t28 0t24 0"/>' : ''}</g>
+    <g fill="${color}" font-family="DM Sans, sans-serif" font-weight="700" letter-spacing="2">
+      <text font-size="13"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">${t}</textPath></text>
+      <text font-size="12"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">${b}</textPath></text>
+      <text x="66" y="73" font-family="Anton, sans-serif" font-weight="400" font-size="20" letter-spacing="0" text-anchor="middle">★</text></g>
+  </svg>`;
+}
+
+const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="26" rx="2" fill="#9E4F57"/><rect x="5" y="3" width="4" height="26" rx="1" fill="#7E3A42"/><path d="M13 21l9-9M22 12h-6M22 12v6" stroke="#FFF4EE" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+
 function renderChrome() {
   const here = currentPath();
   document.querySelectorAll('#siteHeader, [data-site-header]').forEach((head) => {
@@ -50,7 +68,7 @@ function renderChrome() {
     const account = hasSession() ? '<a href="/konto" class="s-account">Moje konto</a>' : '<a href="/logowanie" class="s-account">Zaloguj się</a>';
     head.className = 's-header';
     head.innerHTML = `<div class="wrap">
-      <a class="s-logo" href="/">PatternTo</a>
+      <a class="s-logo" href="/">${LOGO}<span>PatternTo</span></a>
       <nav class="s-nav" aria-label="Menu">${links}${account}
         <a class="s-cart" href="/koszyk"${here === '/koszyk' ? ' aria-current="page"' : ''}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -61,10 +79,15 @@ function renderChrome() {
   document.querySelectorAll('#siteFooter, [data-site-footer]').forEach((foot) => {
     foot.className = 's-footer';
     foot.innerHTML = `<div class="wrap">
-      <span>© ${new Date().getFullYear()} PatternTo</span>
-      ${LEGAL_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
-      <a href="/kontakt">Kontakt</a></div>`;
+      <div class="f-brand"><a class="s-logo" href="/">${LOGO}<span>PatternTo</span></a>
+        <p>Albumy z podróży w twardej oprawie. Projektujesz w przeglądarce, my drukujemy i wysyłamy.</p></div>
+      <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
+      <nav class="f-col" aria-label="Pomoc"><h2>Pomoc</h2><a href="/faq">FAQ</a><a href="/kontakt">Kontakt</a><a href="/dostawa">Dostawa</a><a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a><a href="/o-nas">O nas</a></nav>
+      <nav class="f-col" aria-label="Dokumenty"><h2>Dokumenty</h2>${LEGAL_LINKS.filter(([h]) => !['/dostawa', '/zwroty-i-reklamacje'].includes(h)).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
+      <p class="f-copy">© ${new Date().getFullYear()} PatternTo · Album jest produktem personalizowanym, dlatego nie podlega zwrotowi.</p>
+    </div>`;
   });
+  document.querySelectorAll('[data-stamp]').forEach((el) => { const [a, b] = el.dataset.stamp.split('|'); el.innerHTML = postmark(a, b || 'PatternTo', { size: 112, rotate: 10 }); });
   updateCartBadge();
 }
 
@@ -112,7 +135,7 @@ async function getSession() {
   return data.session;
 }
 
-window.PT = { COUNTRIES, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS };
+window.PT = { COUNTRIES, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
 
 const start = () => { renderChrome(); loadPrices(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

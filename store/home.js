@@ -1,9 +1,9 @@
 /* PatternTo – strona główna: wybór kierunku i liczby stron */
 (() => {
 'use strict';
-const { COUNTRIES, coverColor, price, formatPrice, norm } = window.PT;
+const { COUNTRIES, coverColor, price, formatPrice, norm, postmark } = window.PT;
 const $ = (s) => document.querySelector(s);
-const POPULAR = ['GR', 'HR', 'IT', 'ME', 'ES', 'PT', 'FR', 'TR', 'NO', 'IS'];
+const POPULAR = ['GR', 'HR', 'IT', 'ES', 'PT', 'ME', 'NO'];
 const st = { dest: 'GR', pages: 40, active: -1, matches: [] };
 
 // ── Mapka ────────────────────────────────────────────────────────────────────
@@ -19,7 +19,7 @@ async function loadMap() {
     p.setAttribute('d', d);
     p.setAttribute('stroke', '#FFF9F5');
     p.setAttribute('stroke-width', '1');
-    p.setAttribute('fill', code ? '#F4DCD2' : '#E6DCD6');
+    p.setAttribute('fill', code ? '#F1DCD3' : '#E9E0DA');
     if (code) p.dataset.code = code;
     svg.append(p);
   };
@@ -29,7 +29,7 @@ async function loadMap() {
 }
 function paintMap() {
   document.querySelectorAll('#miniMap path[data-code]').forEach((p) => {
-    p.setAttribute('fill', p.dataset.code === st.dest ? '#9E4F57' : '#F4DCD2');
+    p.setAttribute('fill', p.dataset.code === st.dest ? '#9E4F57' : '#F1DCD3');
   });
   $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }
@@ -127,9 +127,14 @@ function render() {
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka ${name}, ${st.pages} stron`);
   $('#bookCaption').textContent = `Twarda oprawa, ${st.pages} stron. Na okładce nazwa kraju i rok, w środku Twoje zdjęcia w wybranych układach.`;
   $('#startBtn').setAttribute('href', `/edytor?kraj=${st.dest}&strony=${st.pages}`);
+  const year = new Date().getFullYear();
+  $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
   renderPopular();
   paintMap();
 }
+
+$('#finalStamp').innerHTML = postmark('Do zobaczenia', 'w drodze', { size: 118, rotate: 9 });
+$('#finalBtn').addEventListener('click', (e) => { e.preventDefault(); input.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); input.focus({ preventScroll: true }); });
 
 window.PTHome = { render };
 window.addEventListener('pt:prices', render);

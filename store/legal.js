@@ -228,7 +228,7 @@ function render() {
   const doc = DOCS[path] || DOCS['/regulamin'];
   document.title = `${doc.title} – PatternTo`;
   const nav = window.PT.LEGAL_LINKS.map(([href, label]) => `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  root.innerHTML = `<h1>${doc.title}</h1><nav class="legal-nav" aria-label="Dokumenty">${nav}</nav><div class="prose">${doc.body(S())}</div>`;
+  root.innerHTML = `<h1>${doc.title}</h1><nav class="legal-nav" aria-label="Dokumenty">${nav}</nav><div class="prose prose-paper">${doc.body(S())}</div>`;
 }
 
 window.PTLegal = { render };

@@ -13,55 +13,56 @@
 <div class="site" id="page-home">
   <header id="siteHeader"></header>
 
-  <main class="wrap">
-    <section class="hero">
+  <main>
+    <section class="wrap hero">
       <div class="hero-main">
-        <h1>Zaprojektuj własny album z podróży</h1>
+        <h1>Każda podróż zasługuje na&nbsp;własną książkę</h1>
+        <p class="hero-lead">Zdjęcia z wyjazdu ułożysz w przeglądarce w kilka wieczorów. My wydrukujemy album w twardej oprawie z nazwą miejsca i rokiem na okładce.</p>
 
-        <div class="step1">
-          <div class="step1-left">
-            <label class="step-title" for="destInput">1. Podaj swój kierunek podróży</label>
-            <div class="search">
-              <input id="destInput" type="text" autocomplete="off" placeholder="np. Grecja, Chorwacja, Włochy" role="combobox" aria-expanded="false" aria-controls="destSuggest" aria-autocomplete="list">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5357" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-              <ul class="suggest" id="destSuggest" role="listbox" aria-label="Podpowiedzi" hidden></ul>
+        <div class="ticket" role="group" aria-label="Twój album">
+          <div class="ticket-main">
+            <div class="t-row">
+              <label class="t-label" for="destInput">Dokąd jechałeś?</label>
+              <div class="search">
+                <input id="destInput" type="text" autocomplete="off" placeholder="Wpisz kraj, np. Grecja, Chorwacja, Włochy" role="combobox" aria-expanded="false" aria-controls="destSuggest" aria-autocomplete="list">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5357" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+                <ul class="suggest" id="destSuggest" role="listbox" aria-label="Podpowiedzi" hidden></ul>
+              </div>
+              <div class="chips" id="popular" role="group" aria-label="Popularne kierunki"></div>
             </div>
-            <p class="muted">Popularne kierunki</p>
-            <div class="chips" id="popular" role="group" aria-label="Popularne kierunki"></div>
-          </div>
-          <figure class="minimap">
-            <svg id="miniMap" viewBox="0 0 700 600" role="img" aria-label="Mapa Europy"></svg>
-            <figcaption>Wybrano: <strong id="destName">Grecja</strong></figcaption>
-          </figure>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <label class="step-title" for="pagesRange">2. Wybierz liczbę stron</label>
-          <div class="pages-box">
-            <div class="pages-row">
-              <button type="button" class="round" id="pagesMinus" aria-label="Mniej stron">−</button>
-              <div class="pages-num"><strong id="pagesNum">40</strong><span>stron</span></div>
-              <button type="button" class="round" id="pagesPlus" aria-label="Więcej stron">+</button>
-              <span class="pages-price" id="priceTag" aria-live="polite"></span>
+            <div class="t-row">
+              <label class="t-label" for="pagesRange">Ile stron?</label>
+              <div class="pages-row">
+                <button type="button" class="round" id="pagesMinus" aria-label="Mniej stron">−</button>
+                <div class="pages-num"><strong id="pagesNum">40</strong><span>stron</span></div>
+                <button type="button" class="round" id="pagesPlus" aria-label="Więcej stron">+</button>
+                <input id="pagesRange" type="range" min="20" max="100" step="2" value="40" aria-describedby="pagesScale">
+              </div>
+              <p class="scale" id="pagesScale">Od 20 do 100 stron, co 2 strony</p>
             </div>
-            <input id="pagesRange" type="range" min="20" max="100" step="2" value="40">
-            <div class="scale"><span>20 stron</span><span>Dowolnie co 2 strony</span><span>100 stron</span></div>
+          </div>
+          <div class="ticket-stub">
+            <span class="stub-label">Kierunek</span>
+            <strong class="stub-dest" id="destName">Grecja</strong>
+            <span class="stub-label">Cena albumu</span>
+            <strong class="stub-price" id="priceTag" aria-live="polite"></strong>
+            <a class="s-btn s-btn-primary s-btn-big" id="startBtn" href="/edytor?kraj=GR&amp;strony=40">Zaprojektuj album</a>
+            <svg class="barcode" viewBox="0 0 120 26" aria-hidden="true"><path d="M2 0v26M6 0v26M9 0v26M14 0v26M16 0v26M21 0v26M26 0v26M28 0v26M33 0v26M37 0v26M40 0v26M45 0v26M47 0v26M52 0v26M57 0v26M59 0v26M64 0v26M67 0v26M72 0v26M74 0v26M79 0v26M83 0v26M86 0v26M90 0v26M95 0v26M97 0v26M102 0v26M106 0v26M109 0v26M114 0v26M117 0v26" stroke="#3B2A2E" stroke-width="1.6"/></svg>
           </div>
         </div>
-
-        <div class="cta">
-          <a class="s-btn s-btn-primary s-btn-big" id="startBtn" href="/edytor?kraj=GR&amp;strony=40">Zaprojektuj własny album</a>
-          <p class="muted" style="font-size:14px">Zdjęcia, układ stron i rok na okładce ustawisz w edytorze.</p>
-        </div>
+        <ul class="ticks">
+          <li>Twarda oprawa 21,6 × 28,6 cm</li>
+          <li>Kraj i rok na okładce i grzbiecie</li>
+          <li>Projekt zapisuje się w przeglądarce</li>
+        </ul>
       </div>
 
       <div class="preview">
+        <figure class="map-card">
+          <svg id="miniMap" viewBox="0 0 700 600" role="img" aria-label="Mapa Europy"></svg>
+          <figcaption class="hand">tu byliśmy!</figcaption>
+        </figure>
         <div class="book" role="img" id="bookLabel" aria-label="Podgląd albumu">
-          <div class="spread" aria-hidden="true">
-            <div class="l"><i style="background:#F2BED7"></i><i style="height:6px;width:70%;background:#E8D6CC;align-self:center"></i></div>
-            <div style="width:1px;background:#E8D6CC"></div>
-            <div class="r"><i style="background:#E9CFC2"></i><i style="background:#D8C4D8"></i><i style="background:#CBD5C4"></i><i style="background:#F2D7B6"></i></div>
-          </div>
           <div class="cover-wrap" aria-hidden="true">
             <div class="spine" id="bookSpine"></div>
             <div class="cover" id="bookCover">
@@ -70,8 +71,59 @@
               <span class="pages-tag" id="bookPages">40 str.</span>
             </div>
           </div>
+          <div class="book-stamp" id="bookStamp"></div>
         </div>
-        <p id="bookCaption"></p>
+        <p id="bookCaption" class="sr-only"></p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="howTitle">
+      <div class="wrap">
+        <h2 class="sec-title" id="howTitle">Od zdjęć w telefonie do albumu na półce</h2>
+        <ol class="route">
+          <li><span class="pin">1</span><h3>Wybierz kierunek</h3><p>Kraj trafia na okładkę i grzbiet albumu, razem z rokiem podróży.</p></li>
+          <li><span class="pin">2</span><h3>Ułóż zdjęcia</h3><p>Wgraj zdjęcia, wybierz układy stron, dopisz wspomnienia i dodaj naklejki.</p></li>
+          <li><span class="pin">3</span><h3>Sprawdź i zamów</h3><p>Edytor ostrzeże o zbyt małych zdjęciach i za długich tekstach.</p></li>
+          <li><span class="pin">4</span><h3>Odbierz album</h3><p>Drukujemy w twardej oprawie i wysyłamy prosto na Twój adres.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap spec" aria-labelledby="specTitle">
+      <div class="spec-art" aria-hidden="true">
+        <div class="spread-big">
+          <div class="pg"><i class="ph" style="background:#F2BED7"></i><span class="hand">Plaża w Navagio, 6 rano</span></div>
+          <div class="pg pg-grid"><i class="ph" style="background:#CFE0E6"></i><i class="ph" style="background:#F2D7B6"></i><i class="ph" style="background:#D9E3D2"></i><i class="ph" style="background:#E9CFC2"></i></div>
+        </div>
+      </div>
+      <div class="spec-text">
+        <h2 class="sec-title" id="specTitle">Prawdziwa książka, nie fotoksiążka z&nbsp;szablonu</h2>
+        <p>Każdy element strony przesuniesz, powiększysz i zmienisz mu kształt. Teksty piszesz prosto na stronie, a okładkę dopasujesz kolorem i wzorem.</p>
+        <dl class="spec-list">
+          <div><dt>Format</dt><dd>21,6 × 28,6 cm, pion</dd></div>
+          <div><dt>Oprawa</dt><dd>twarda, z napisem na grzbiecie</dd></div>
+          <div><dt>Stron</dt><dd>od 20 do 100</dd></div>
+          <div><dt>Układy</dt><dd>17 układów stron, zdjęcia, teksty, kształty, naklejki</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="wrap occasions" aria-labelledby="occTitle">
+      <h2 class="sec-title" id="occTitle">Na jaką okazję?</h2>
+      <div class="postcards">
+        <article class="postcard"><span class="pc-stamp" style="background:#F2BED7"></span><h3>Wakacje we dwoje</h3><p>Zamiast tysiąca zdjęć w telefonie – jedna książka, którą przeglądacie razem.</p></article>
+        <article class="postcard"><span class="pc-stamp" style="background:#CFE0E6"></span><h3>Rodzinny wyjazd</h3><p>Pamiątka, po którą dzieci sięgną za dziesięć lat. Dziadkowie też.</p></article>
+        <article class="postcard"><span class="pc-stamp" style="background:#F2D7B6"></span><h3>Prezent po podróży</h3><p>Ułóż album dla osoby, z którą byłeś w drodze. Trudno o bardziej osobisty prezent.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="final">
+        <div class="final-stamp" id="finalStamp"></div>
+        <p class="hand final-hand">Pozdrowienia z…</p>
+        <h2>Gdzie byłeś ostatnio?</h2>
+        <p>Wpisz kierunek, a resztę ułożysz w edytorze. Projekt zapisuje się sam, więc możesz wrócić do niego później.</p>
+        <div class="final-cta"><a class="s-btn s-btn-primary s-btn-big" href="#destInput" id="finalBtn">Wybierz kierunek</a><a class="s-btn s-btn-big" href="/faq">Najczęstsze pytania</a></div>
       </div>
     </section>
   </main>
