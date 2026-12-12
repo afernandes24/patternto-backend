@@ -36,7 +36,7 @@ export async function sendEmail(to, subject, html, replyTo) {
     const res = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, subject, html, reply_to: replyTo || process.env.CONTACT_EMAIL || undefined }),
+      body: JSON.stringify({ from, to, subject, html, reply_to: replyTo || process.env.SHOP_EMAIL || process.env.CONTACT_EMAIL || undefined }),
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) {

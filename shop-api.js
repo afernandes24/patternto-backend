@@ -7,7 +7,8 @@ import crypto from 'crypto';
 // Zmienne środowiskowe:
 //   SUPABASE_URL, SUPABASE_ANON_KEY       – publiczne (trafiają do przeglądarki)
 //   SUPABASE_SERVICE_ROLE_KEY             – tylko serwer (zapisy, panel admina)
-//   CONTACT_EMAIL                         – adres kontaktowy pokazywany na stronie
+//   SHOP_EMAIL                            – adres sklepu pokazywany klientom (np. kontakt@patternto.pl)
+//   CONTACT_EMAIL                         – Twój prywatny adres na powiadomienia
 
 import express from 'express';
 import fs from 'fs/promises';
@@ -18,7 +19,8 @@ import { notifyOwner, emailClientReply, emailContactReceived, emailTest, mailSta
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || '';
+// Adres pokazywany klientom (polityki, kontakt). Prywatny CONTACT_EMAIL służy tylko do powiadomień.
+const CONTACT_EMAIL = process.env.SHOP_EMAIL || process.env.CONTACT_EMAIL || '';
 
 const DEFAULT_PRICES = { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 };
 const ORDER_STATUSES = ['nowe', 'oplacone', 'w_druku', 'wyslane', 'dostarczone', 'anulowane'];
