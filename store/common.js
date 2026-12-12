@@ -12,7 +12,7 @@ const COUNTRIES = {
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
 };
 // Ta sama kolejność i kolory co w edytorze – okładka w podglądzie wygląda tak samo
-const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#F2BED7', '#D9C2B6'];
+const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#E8C3B6', '#D9C2B6'];
 const coverColor = (code) => COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(code)) % COVER_COLORS.length];
 
 // Cennik – domyślny, nadpisywany z panelu admina (/api/ustawienia)
@@ -45,7 +45,7 @@ const hasSession = () => { try { return Object.keys(localStorage).some((k) => /^
 
 // Stempel pocztowy (SVG) – motyw podróży używany na stronie
 let pmSeq = 0;
-function postmark(top, bottom, { size = 132, color = '#9E4F57', rotate = -12, waves = true } = {}) {
+function postmark(top, bottom, { size = 132, color = '#8E665A', rotate = -12, waves = true } = {}) {
   const id = `pm${++pmSeq}`;
   const t = esc(String(top).toUpperCase()), b = esc(String(bottom).toUpperCase());
   return `<svg class="postmark" width="${size * (waves ? 1.9 : 1)}" height="${size}" viewBox="0 0 ${waves ? 250 : 132} 132" aria-hidden="true" style="transform:rotate(${rotate}deg)">
@@ -59,7 +59,8 @@ function postmark(top, bottom, { size = 132, color = '#9E4F57', rotate = -12, wa
   </svg>`;
 }
 
-const LOGO = `<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="20" height="26" rx="2" fill="#9E4F57"/><rect x="5" y="3" width="4" height="26" rx="1" fill="#7E3A42"/><path d="M13 21l9-9M22 12h-6M22 12v6" stroke="#FFF4EE" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const LOGO = '<img src="/store/img/logo.png" alt="PatternTo" width="468" height="86">';
+const LOGO_FOOT = '<img src="/store/img/logo-full-light.png" alt="PatternTo – memories, patterned." width="468" height="108">';
 
 function renderChrome() {
   const here = currentPath();
@@ -68,7 +69,7 @@ function renderChrome() {
     const account = hasSession() ? '<a href="/konto" class="s-account">Moje konto</a>' : '<a href="/logowanie" class="s-account">Zaloguj się</a>';
     head.className = 's-header';
     head.innerHTML = `<div class="wrap">
-      <a class="s-logo" href="/">${LOGO}<span>PatternTo</span></a>
+      <a class="s-logo" href="/">${LOGO}</a>
       <nav class="s-nav" aria-label="Menu">${links}${account}
         <a class="s-cart" href="/koszyk"${here === '/koszyk' ? ' aria-current="page"' : ''}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -79,7 +80,7 @@ function renderChrome() {
   document.querySelectorAll('#siteFooter, [data-site-footer]').forEach((foot) => {
     foot.className = 's-footer';
     foot.innerHTML = `<div class="wrap">
-      <div class="f-brand"><a class="s-logo" href="/">${LOGO}<span>PatternTo</span></a>
+      <div class="f-brand"><a class="s-logo" href="/">${LOGO_FOOT}</a>
         <p>Albumy z podróży w twardej oprawie. Projektujesz w przeglądarce, my drukujemy i wysyłamy.</p></div>
       <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
       <nav class="f-col" aria-label="Pomoc"><h2>Pomoc</h2><a href="/faq">FAQ</a><a href="/kontakt">Kontakt</a><a href="/dostawa">Dostawa</a><a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a><a href="/o-nas">O nas</a></nav>

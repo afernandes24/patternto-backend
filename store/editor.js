@@ -52,8 +52,8 @@ const COUNTRIES = {
   MK: 'Macedonia Północna', NL: 'Holandia', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RO: 'Rumunia',
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
 };
-const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#F2BED7', '#D9C2B6'];
-const PALETTE = ['#FFFFFF', '#F7EFE8', '#F4DCD2', '#F6DDE3', '#F2BED7', '#E3A9A4', '#E6C29C', '#B9C7AE', '#A9BFD4', '#CDB3D6', '#9E4F57', '#3B2A2E'];
+const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#E8C3B6', '#D9C2B6'];
+const PALETTE = ['#FFFFFF', '#EEE8E3', '#EEDCD3', '#F0E1DA', '#E8C3B6', '#E3A9A4', '#E6C29C', '#B9C7AE', '#A9BFD4', '#CDB3D6', '#8E665A', '#45332E'];
 const FONTS = { sans: { name: 'Zwykła', css: "'DM Sans', sans-serif" }, display: { name: 'Nagłówkowa', css: 'Anton, sans-serif' } };
 
 const SHAPES = {
@@ -220,8 +220,8 @@ const yearText = () => state.cover.elements.find((e) => e.role === 'year')?.text
 function makeEl(spec) {
   const e = { id: uid(), rot: 0, ...spec };
   if (e.type === 'photo') Object.assign(e, { photo: null, graphic: null, zoom: 1, ox: 0, oy: 0, border: 0, borderColor: '#FFFFFF', shape: e.shape || 'rect' });
-  if (e.type === 'text') Object.assign(e, { text: e.text || '', font: e.font || 'sans', color: e.color || '#3B2A2E', align: e.align || 'center', bold: !!e.bold, size: e.size || 4.6 });
-  if (e.type === 'shape') Object.assign(e, { shape: e.shape || 'rect', color: e.color || '#F2BED7', opacity: e.opacity ?? 100 });
+  if (e.type === 'text') Object.assign(e, { text: e.text || '', font: e.font || 'sans', color: e.color || '#45332E', align: e.align || 'center', bold: !!e.bold, size: e.size || 4.6 });
+  if (e.type === 'shape') Object.assign(e, { shape: e.shape || 'rect', color: e.color || '#E8C3B6', opacity: e.opacity ?? 100 });
   return e;
 }
 
@@ -251,8 +251,8 @@ function newCover(dest, pages) {
     bg: COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(dest)) % COVER_COLORS.length],
     pattern: null, patternSize: 40, patternOpacity: 100,
     elements: [
-      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#3B2A2E', align: 'center' }),
-      makeEl({ type: 'text', role: 'year', x: r1(g.frontX + (g.visW - tW) / 2), y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#3B2A2E' }),
+      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#45332E', align: 'center' }),
+      makeEl({ type: 'text', role: 'year', x: r1(g.frontX + (g.visW - tW) / 2), y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#45332E' }),
       makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.64 - S / 2), w: S, h: S, shape: 'circle' }),
     ],
   };
@@ -399,7 +399,7 @@ function buildEl(e, opts) {
 
 function decorateCover(root, opts) {
   const g = coverGeom(state.pages.length);
-  const color = state.cover.elements.find((e) => e.type === 'title')?.color || '#3B2A2E';
+  const color = state.cover.elements.find((e) => e.type === 'title')?.color || '#45332E';
   {
     const len = COVER_H - 2 * COVER_WRAP - 40;
     root.append(el('div', {
@@ -945,7 +945,7 @@ function swapPages(a, b) {
 function renderCoverPanel(body) {
   const c = state.cover;
   body.append(group('', el('p', { class: 'note', text: `Album: ${COUNTRIES[state.dest]}, ${state.pages.length} stron. Kliknij nazwę, rok albo pole na środku, żeby je zmienić.` })));
-  body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#3B2A2E'])));
+  body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
   const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
   grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
   media.wzory.forEach((name) => grid.append(el('button', {

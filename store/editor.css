@@ -1,16 +1,16 @@
 /* PatternTo – edytor albumu */
 :root {
-  --bg: #F7EFE8;
-  --bg-2: #EFE4DC;
-  --surface: #FFF9F5;
+  --bg: #EEE8E3;
+  --bg-2: #E6DED7;
+  --surface: #FAF6F2;
   --white: #FFFFFF;
-  --ink: #3B2A2E;
-  --ink-2: #6B5357;
-  --line: #E8D6CC;
-  --line-2: #DCC5B8;
-  --accent: #9E4F57;
-  --accent-soft: #F6DDE3;
-  --pink: #F4DCD2;
+  --ink: #45332E;
+  --ink-2: #6E5A53;
+  --line: #E0D3CB;
+  --line-2: #D3C1B6;
+  --accent: #8E665A;
+  --accent-soft: #F0E1DA;
+  --pink: #EEDCD3;
   --warn: #A33A2E;
   --radius: 10px;
 }
@@ -46,7 +46,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 }
 .btn:hover { border-color: var(--accent); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
-.btn-primary:hover { background: #8A434B; }
+.btn-primary:hover { background: #7A564B; }
 .btn-icon { width: 42px; padding: 0; }
 .btn-danger { color: var(--warn); }
 .btn-small { min-height: 36px; padding: 0 12px; font-size: 14px; }
@@ -123,8 +123,8 @@ button:disabled { cursor: not-allowed; opacity: .5; }
   background: var(--accent); border: .6mm solid #fff; cursor: nwse-resize; display: none;
 }
 .editing .sticker.selected .handle { display: block; }
-.editing .guide { position: absolute; border: .3mm dashed rgba(158,79,87,.55); pointer-events: none; }
-.editing .guide-label { position: absolute; font: 3mm 'DM Sans', sans-serif; color: rgba(158,79,87,.8); pointer-events: none; }
+.editing .guide { position: absolute; border: .3mm dashed rgba(142,102,90,.55); pointer-events: none; }
+.editing .guide-label { position: absolute; font: 3mm 'DM Sans', sans-serif; color: rgba(142,102,90,.8); pointer-events: none; }
 
 /* ── Panel (prawa) ────────────────────────────────────────── */
 .panel { background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
@@ -254,7 +254,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .panel-head h2 { margin: 0; font-size: 18px; }
 .note.warn { color: var(--warn); font-weight: 700; }
 .layouts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.layout-btn .mini i.t { background: #9E4F57; opacity: .55; }
+.layout-btn .mini i.t { background: #8E665A; opacity: .55; }
 .add-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .add-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); font-weight: 500; }
 .add-btn:hover { border-color: var(--accent); }

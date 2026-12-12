@@ -72,17 +72,17 @@ export async function telegram(title, lines = []) {
 // ── Wygląd maili (jak strona: beż, róż, Anton) ──────────────────────────────
 function layout({ eyebrow, title, body, button, footer }) {
   return `<!doctype html><html lang="pl"><head><meta name="viewport" content="width=device-width"></head>
-<body style="margin:0;padding:0;background:#F7EFE8;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7EFE8;padding:28px 12px;"><tr><td align="center">
+<body style="margin:0;padding:0;background:#EEE8E3;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEE8E3;padding:28px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
-  <tr><td style="padding:0 4px 14px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-size:24px;letter-spacing:.5px;color:#3B2A2E;">${SITE_NAME}</td></tr>
-  <tr><td style="background:#FFFFFF;border:1px solid #E8D6CC;border-radius:14px;padding:30px 28px;font-family:Arial,Helvetica,sans-serif;color:#3B2A2E;">
-    ${eyebrow ? `<p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#9E4F57;">${esc(eyebrow)}</p>` : ''}
-    ${title ? `<h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#3B2A2E;">${esc(title)}</h1>` : ''}
+  <tr><td style="padding:0 4px 16px;">${siteUrl() ? `<img src="${siteUrl()}/store/img/logo.png" alt="${SITE_NAME}" width="170" style="display:block;width:170px;height:auto;border:0">` : `<span style="font-family:Impact,Arial,sans-serif;font-size:24px;color:#AF8476">${SITE_NAME}</span>`}</td></tr>
+  <tr><td style="background:#FFFFFF;border:1px solid #E0D3CB;border-radius:14px;padding:30px 28px;font-family:Arial,Helvetica,sans-serif;color:#45332E;">
+    ${eyebrow ? `<p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#8E665A;">${esc(eyebrow)}</p>` : ''}
+    ${title ? `<h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#45332E;">${esc(title)}</h1>` : ''}
     ${body}
-    ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#9E4F57;border-radius:24px;"><a href="${esc(button.href)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">${esc(button.label)}</a></td></tr></table>` : ''}
+    ${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 4px"><tr><td style="background:#8E665A;border-radius:24px;"><a href="${esc(button.href)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">${esc(button.label)}</a></td></tr></table>` : ''}
   </td></tr>
-  <tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#73595D;text-align:center;">${footer || `${SITE_NAME} · albumy z podróży w twardej oprawie${siteUrl() ? ` · <a href="${siteUrl()}" style="color:#73595D">${esc(siteUrl().replace(/^https?:\/\//, ''))}</a>` : ''}`}</td></tr>
+  <tr><td style="padding:16px 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#6E5A53;text-align:center;">${footer || `${SITE_NAME} · albumy z podróży w twardej oprawie${siteUrl() ? ` · <a href="${siteUrl()}" style="color:#6E5A53">${esc(siteUrl().replace(/^https?:\/\//, ''))}</a>` : ''}`}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 const P = (t) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.6;white-space:pre-wrap;">${esc(t)}</p>`;
@@ -100,7 +100,7 @@ export const threadUrl = (token) => `${siteUrl()}/wiadomosc/${token}`;
 
 // Twoja odpowiedź z panelu → mail do klienta z linkiem do rozmowy
 export async function emailClientReply(thread, body, history = []) {
-  const prev = history.slice(-3).map((h) => `<div style="border-left:3px solid #E8D6CC;padding:2px 0 2px 12px;margin:0 0 10px;color:#6B5357;font-size:13px;line-height:1.5;white-space:pre-wrap"><strong>${esc(h.who)}:</strong> ${esc(String(h.body).slice(0, 600))}</div>`).join('');
+  const prev = history.slice(-3).map((h) => `<div style="border-left:3px solid #E0D3CB;padding:2px 0 2px 12px;margin:0 0 10px;color:#6E5A53;font-size:13px;line-height:1.5;white-space:pre-wrap"><strong>${esc(h.who)}:</strong> ${esc(String(h.body).slice(0, 600))}</div>`).join('');
   const html = layout({
     eyebrow: thread.topic || 'Twoja wiadomość',
     title: `Cześć${thread.name && !thread.name.includes('@') ? ` ${thread.name}` : ''}!`,
@@ -115,7 +115,7 @@ export async function emailClientReply(thread, body, history = []) {
 export async function emailContactReceived(thread) {
   const html = layout({
     eyebrow: 'Kontakt', title: 'Dostaliśmy Twoją wiadomość',
-    body: P('Dziękujemy! Odpowiemy e-mailem, zwykle w ciągu 1–2 dni roboczych.') + `<div style="border-left:3px solid #E8D6CC;padding:2px 0 2px 12px;color:#6B5357;font-size:13px;white-space:pre-wrap">${esc(String(thread.body).slice(0, 1500))}</div>`,
+    body: P('Dziękujemy! Odpowiemy e-mailem, zwykle w ciągu 1–2 dni roboczych.') + `<div style="border-left:3px solid #E0D3CB;padding:2px 0 2px 12px;color:#6E5A53;font-size:13px;white-space:pre-wrap">${esc(String(thread.body).slice(0, 1500))}</div>`,
     button: thread.token && siteUrl() ? { href: threadUrl(thread.token), label: 'Zobacz rozmowę' } : null,
   });
   return sendEmail(thread.email, `Dostaliśmy Twoją wiadomość – ${SITE_NAME}`, html);
@@ -129,7 +129,7 @@ export async function emailOrderConfirmation(order, countries = {}) {
     eyebrow: `Zamówienie nr ${order.number}`, title: 'Dziękujemy za zamówienie!',
     body: P('Płatność przyjęta. Twój album trafia teraz do druku – numer przesyłki wyślemy, gdy tylko album zostanie nadany.')
       + `<table role="presentation" width="100%" style="border-collapse:collapse;margin:8px 0 14px">${rows}<tr><td style="padding:10px 0;font-weight:bold">Razem</td><td style="padding:10px 0;font-weight:bold;text-align:right">${zl(order.total_grosze)}</td></tr></table>`
-      + `<p style="margin:0;font-size:12px;line-height:1.5;color:#73595D">Album jest produktem personalizowanym, wykonanym według Twojego projektu – zgodnie z art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta nie przysługuje prawo odstąpienia od umowy. Reklamacje wad: ${siteUrl() ? `<a href="${siteUrl()}/zwroty-i-reklamacje" style="color:#73595D">zwroty i reklamacje</a>` : 'strona Zwroty i reklamacje'}.</p>`,
+      + `<p style="margin:0;font-size:12px;line-height:1.5;color:#6E5A53">Album jest produktem personalizowanym, wykonanym według Twojego projektu – zgodnie z art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta nie przysługuje prawo odstąpienia od umowy. Reklamacje wad: ${siteUrl() ? `<a href="${siteUrl()}/zwroty-i-reklamacje" style="color:#6E5A53">zwroty i reklamacje</a>` : 'strona Zwroty i reklamacje'}.</p>`,
     button: siteUrl() ? { href: `${siteUrl()}/konto`, label: 'Moje zamówienia' } : null,
   });
   return sendEmail(order.email, `Zamówienie nr ${order.number} przyjęte – ${SITE_NAME}`, html);

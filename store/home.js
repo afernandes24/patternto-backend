@@ -17,9 +17,9 @@ async function loadMap() {
   const add = (d, code) => {
     const p = document.createElementNS(ns, 'path');
     p.setAttribute('d', d);
-    p.setAttribute('stroke', '#FFF9F5');
+    p.setAttribute('stroke', '#FAF6F2');
     p.setAttribute('stroke-width', '1');
-    p.setAttribute('fill', code ? '#F1DCD3' : '#E9E0DA');
+    p.setAttribute('fill', code ? '#E9D8CF' : '#E9E0DA');
     if (code) p.dataset.code = code;
     svg.append(p);
   };
@@ -29,7 +29,7 @@ async function loadMap() {
 }
 function paintMap() {
   document.querySelectorAll('#miniMap path[data-code]').forEach((p) => {
-    p.setAttribute('fill', p.dataset.code === st.dest ? '#9E4F57' : '#F1DCD3');
+    p.setAttribute('fill', p.dataset.code === st.dest ? '#8E665A' : '#E9D8CF');
   });
   $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }
