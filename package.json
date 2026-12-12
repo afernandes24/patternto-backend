@@ -4,7 +4,7 @@
   "description": "Express PDF generation server for album editor — Railway + Puppeteer + Cloudinary",
   "type": "module",
   "engines": {
-    "node": ">=18.x"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node server.js",

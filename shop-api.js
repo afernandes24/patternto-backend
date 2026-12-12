@@ -22,9 +22,15 @@ const DEFAULT_PRICES = { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 };
 const ORDER_STATUSES = ['nowe', 'oplacone', 'w_druku', 'wyslane', 'dostarczone', 'anulowane'];
 const MESSAGE_STATUSES = ['nowa', 'przeczytana', 'odpowiedziana', 'zamknieta'];
 
-const admin = SUPABASE_URL && SERVICE_KEY
-  ? createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-  : null;
+// Błąd konfiguracji Supabase nie może wyłączyć całego sklepu (edytor i PDF działają dalej)
+let admin = null;
+if (SUPABASE_URL && SERVICE_KEY) {
+  try {
+    admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  } catch (err) {
+    console.error('[supabase] nie udało się połączyć:', err.message);
+  }
+}
 
 const notReady = (res) => res.status(503).json({ error: 'Baza danych nie jest jeszcze podłączona (Supabase).' });
 
