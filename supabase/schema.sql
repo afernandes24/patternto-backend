@@ -129,6 +129,15 @@ drop policy if exists "ustawienia: odczyt" on public.settings;
 create policy "ustawienia: odczyt" on public.settings
   for select using (true);
 
+-- ─── Dostęp do tabel przez API (nowe projekty Supabase nie zawsze nadają go same) ───
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant select, update on public.profiles to authenticated;
+grant select on public.orders to authenticated;
+grant select on public.settings to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+
 -- ─── Nadanie roli administratora ──────────────────────────────────
 -- Po założeniu konta na stronie uruchom (podmień e-mail):
 --   update public.profiles set is_admin = true where email = 'twoj@email.pl';

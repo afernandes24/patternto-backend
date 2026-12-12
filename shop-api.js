@@ -64,7 +64,11 @@ async function requireAdmin(req, res, next) {
   if (!token) return res.status(401).json({ error: 'Zaloguj się.' });
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data?.user) return res.status(401).json({ error: 'Sesja wygasła. Zaloguj się ponownie.' });
-  const { data: profile } = await admin.from('profiles').select('id, email, full_name, is_admin').eq('id', data.user.id).maybeSingle();
+  const { data: profile, error: pErr } = await admin.from('profiles').select('id, email, full_name, is_admin').eq('id', data.user.id).maybeSingle();
+  if (pErr) {
+    console.error('[admin] odczyt profilu:', pErr.message);
+    return res.status(500).json({ error: `Baza danych odrzuciła zapytanie: ${pErr.message}. Uruchom ponownie supabase/schema.sql (sekcja „Dostęp do tabel”).` });
+  }
   if (!profile?.is_admin) return res.status(404).json({ error: 'Nie znaleziono.' });
   req.adminUser = profile;
   next();

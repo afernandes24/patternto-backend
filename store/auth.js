@@ -130,11 +130,13 @@ async function viewAccount() {
   const { data: { session } } = await client.auth.getSession();
   if (!session) { go(`/logowanie?next=${encodeURIComponent('/konto')}`); return; }
   const user = session.user;
-  const { data: profile } = await client.from('profiles').select('full_name, is_admin').eq('id', user.id).maybeSingle();
+  const { data: profile, error: profileError } = await client.from('profiles').select('full_name, is_admin').eq('id', user.id).maybeSingle();
+  if (profileError) console.error('[konto] profil:', profileError.message);
   const { data: orders } = await client.from('orders').select('number, created_at, status, total_grosze, items').order('created_at', { ascending: false });
   root.style.display = 'block';
   root.innerHTML = `
     <h1 style="font-family:Anton,sans-serif;font-weight:400;font-size:44px;margin:0 0 20px">Moje konto</h1>
+    ${profileError ? notice('err', `Nie udało się odczytać profilu: ${profileError.message}`) : ''}
     <div class="two-col">
       <div class="card"><h2 style="margin-top:0;font-size:20px">Moje zamówienia</h2>
         ${orders && orders.length ? `<ul class="order-list">${orders.map((o) => `<li><span><strong>Nr ${o.number}</strong> · ${new Date(o.created_at).toLocaleDateString('pl-PL')}<br><span class="small">${(o.items || []).length} album(y)</span></span>
