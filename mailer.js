@@ -75,7 +75,7 @@ function layout({ eyebrow, title, body, button, footer }) {
 <body style="margin:0;padding:0;background:#EEE8E3;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEE8E3;padding:28px 12px;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
-  <tr><td style="padding:0 4px 16px;">${siteUrl() ? `<img src="${siteUrl()}/store/img/logo.png" alt="${SITE_NAME}" width="170" style="display:block;width:170px;height:auto;border:0">` : `<span style="font-family:Impact,Arial,sans-serif;font-size:24px;color:#AF8476">${SITE_NAME}</span>`}</td></tr>
+  <tr><td style="padding:0 4px 16px;">${siteUrl() ? `<img src="${siteUrl()}/store/img/logo.png" alt="${SITE_NAME}" width="230" style="display:block;width:230px;height:auto;border:0">` : `<span style="font-family:Impact,Arial,sans-serif;font-size:24px;color:#AF8476">${SITE_NAME}</span>`}</td></tr>
   <tr><td style="background:#FFFFFF;border:1px solid #E0D3CB;border-radius:14px;padding:30px 28px;font-family:Arial,Helvetica,sans-serif;color:#45332E;">
     ${eyebrow ? `<p style="margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#C47A8E;">${esc(eyebrow)}</p>` : ''}
     ${title ? `<h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',Arial,sans-serif;font-weight:400;font-size:30px;line-height:1.1;color:#45332E;">${esc(title)}</h1>` : ''}
