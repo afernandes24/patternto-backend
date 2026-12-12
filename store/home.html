@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PatternTo – album z podróży w twardej oprawie</title>
+<meta name="description" content="Zaprojektuj własny album ze zdjęciami z podróży. Wybierz kierunek i liczbę stron, ułóż zdjęcia w edytorze, a my wydrukujemy album w twardej oprawie.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<!-- START:home -->
+<div class="site" id="page-home">
+  <header class="s-header">
+    <div class="wrap">
+      <a class="s-logo" href="/">PatternTo</a>
+      <nav class="s-nav" aria-label="Menu">
+        <a href="mailto:kontakt@patternto.com">Kontakt</a>
+        <a class="s-cart" href="/koszyk">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span>Koszyk (<span data-cart-count>0</span>)</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-main">
+        <h1>Zaprojektuj własny album z podróży</h1>
+
+        <div class="step1">
+          <div class="step1-left">
+            <label class="step-title" for="destInput">1. Podaj swój kierunek podróży</label>
+            <div class="search">
+              <input id="destInput" type="text" autocomplete="off" placeholder="np. Grecja, Chorwacja, Włochy" role="combobox" aria-expanded="false" aria-controls="destSuggest" aria-autocomplete="list">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5357" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <ul class="suggest" id="destSuggest" role="listbox" aria-label="Podpowiedzi" hidden></ul>
+            </div>
+            <p class="muted">Popularne kierunki</p>
+            <div class="chips" id="popular" role="group" aria-label="Popularne kierunki"></div>
+          </div>
+          <figure class="minimap">
+            <svg id="miniMap" viewBox="0 0 700 600" role="img" aria-label="Mapa Europy"></svg>
+            <figcaption>Wybrano: <strong id="destName">Grecja</strong></figcaption>
+          </figure>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <label class="step-title" for="pagesRange">2. Wybierz liczbę stron</label>
+          <div class="pages-box">
+            <div class="pages-row">
+              <button type="button" class="round" id="pagesMinus" aria-label="Mniej stron">−</button>
+              <div class="pages-num"><strong id="pagesNum">40</strong><span>stron</span></div>
+              <button type="button" class="round" id="pagesPlus" aria-label="Więcej stron">+</button>
+              <span class="pages-price" id="priceTag" aria-live="polite"></span>
+            </div>
+            <input id="pagesRange" type="range" min="20" max="100" step="2" value="40">
+            <div class="scale"><span>20 stron</span><span>Dowolnie co 2 strony</span><span>100 stron</span></div>
+          </div>
+        </div>
+
+        <div class="cta">
+          <a class="s-btn s-btn-primary s-btn-big" id="startBtn" href="/edytor?kraj=GR&amp;strony=40">Zaprojektuj własny album</a>
+          <p class="muted" style="font-size:14px">Zdjęcia, układ stron i rok na okładce ustawisz w edytorze.</p>
+        </div>
+      </div>
+
+      <div class="preview">
+        <div class="book" role="img" id="bookLabel" aria-label="Podgląd albumu">
+          <div class="spread" aria-hidden="true">
+            <div class="l"><i style="background:#F2BED7"></i><i style="height:6px;width:70%;background:#E8D6CC;align-self:center"></i></div>
+            <div style="width:1px;background:#E8D6CC"></div>
+            <div class="r"><i style="background:#E9CFC2"></i><i style="background:#D8C4D8"></i><i style="background:#CBD5C4"></i><i style="background:#F2D7B6"></i></div>
+          </div>
+          <div class="cover-wrap" aria-hidden="true">
+            <div class="spine" id="bookSpine"></div>
+            <div class="cover" id="bookCover">
+              <div class="head"><span class="title" id="bookTitle">GRECJA</span><span class="year" id="bookYear">2026</span></div>
+              <div class="center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6B5357" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>
+              <span class="pages-tag" id="bookPages">40 str.</span>
+            </div>
+          </div>
+        </div>
+        <p id="bookCaption"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="s-footer">
+    <div class="wrap">
+      <span>© PatternTo</span>
+      <a href="#">Regulamin</a>
+      <a href="#">Polityka prywatności</a>
+      <a href="#">Dostawa i zwroty</a>
+    </div>
+  </footer>
+</div>
+<!-- END:home -->
+<script src="/store/common.js"></script>
+<script src="/store/home.js"></script>
+</body>
+</html>

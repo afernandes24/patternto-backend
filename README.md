@@ -26,7 +26,14 @@ Railway Volume /files/album_….pdf ──▶ link w zamówieniu Shopify ──�
 - 🗄️ **PostgreSQL** – schemat i migracje pod zapis roboczych wersji albumów klienta (`migrations/`)
 - 🎨 **300+ naklejek** do edytora serwowanych jako statyczne pliki
 
-## Nowy edytor albumu (bez Shopify)
+## Nowy sklep (bez Shopify)
+
+- `/` – strona główna: wyszukiwarka kierunku z podpowiedziami, popularne kierunki, mapka Europy z zaznaczonym krajem, liczba stron 20–100, podgląd albumu (`store/home.*`)
+- `/edytor` – edytor albumu (niżej)
+- `/koszyk` – koszyk zapisany w przeglądarce; płatności Stripe w kolejnym kroku (`store/cart.*`)
+- ceny w `store/common.js` (`PRICE`) są PRZYKŁADOWE – do ustalenia
+
+### Edytor albumu
 
 Pod adresem `/edytor` (pliki w `store/`) działa edytor napisany od zera w czystym JavaScript:
 

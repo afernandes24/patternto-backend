@@ -78,7 +78,9 @@ app.get('/health', (_req, res) => {
 
 // ── Nowy sklep (bez Shopify): edytor i strony sklepu z folderu store/ ────────
 const STORE_DIR = path.join(__dirname, 'store');
+app.get('/', (_req, res) => res.sendFile(path.join(STORE_DIR, 'home.html')));
 app.get('/edytor', (_req, res) => res.sendFile(path.join(STORE_DIR, 'editor.html')));
+app.get('/koszyk', (_req, res) => res.sendFile(path.join(STORE_DIR, 'cart.html')));
 app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 
 // ── Static assets (logo, stickers) ──────────────────────────────────────────

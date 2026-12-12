@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koszyk – PatternTo</title>
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<!-- START:cart -->
+<div class="site" id="page-cart">
+  <header class="s-header">
+    <div class="wrap">
+      <a class="s-logo" href="/">PatternTo</a>
+      <nav class="s-nav" aria-label="Menu">
+        <a href="/">Wróć do sklepu</a>
+        <a class="s-cart" href="/koszyk" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span>Koszyk (<span data-cart-count>0</span>)</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap cart-main">
+    <h1>Koszyk</h1>
+    <div class="cart-grid">
+      <ul class="cart-list" id="cartList"></ul>
+      <aside class="summary" id="cartSummary" aria-label="Podsumowanie">
+        <h2>Podsumowanie</h2>
+        <div class="sum-row"><span>Albumy (<span id="sumCount">0</span>)</span><span id="sumItems"></span></div>
+        <div class="sum-row"><span>Dostawa</span><span>obliczymy przy płatności</span></div>
+        <div class="sep"></div>
+        <div class="sum-row sum-total"><span>Razem</span><span id="sumTotal"></span></div>
+        <button type="button" class="s-btn s-btn-primary" id="checkoutBtn">Przejdź do płatności</button>
+        <p class="small">Płacisz kartą, BLIK-iem lub przelewem. Adres dostawy podasz na następnym ekranie.</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="s-footer">
+    <div class="wrap">
+      <span>© PatternTo</span>
+      <a href="#">Regulamin</a>
+      <a href="#">Polityka prywatności</a>
+      <a href="#">Dostawa i zwroty</a>
+    </div>
+  </footer>
+  <dialog class="s-dialog" id="payDialog" aria-labelledby="payTitle">
+    <h2 id="payTitle">Płatności wkrótce</h2>
+    <p>Płatności Stripe podłączymy w kolejnym kroku. Koszyk i projekty zostają zapisane w przeglądarce.</p>
+    <div class="row"><button type="button" class="s-btn s-btn-primary" id="payClose">OK</button></div>
+  </dialog>
+</div>
+<!-- END:cart -->
+<script src="/store/common.js"></script>
+<script src="/store/cart.js"></script>
+</body>
+</html>

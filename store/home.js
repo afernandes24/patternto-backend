@@ -1,0 +1,138 @@
+/* PatternTo – strona główna: wybór kierunku i liczby stron */
+(() => {
+'use strict';
+const { COUNTRIES, coverColor, price, formatPrice, norm } = window.PT;
+const $ = (s) => document.querySelector(s);
+const POPULAR = ['GR', 'HR', 'IT', 'ME', 'ES', 'PT', 'FR', 'TR', 'NO', 'IS'];
+const st = { dest: 'GR', pages: 40, active: -1, matches: [] };
+
+// ── Mapka ────────────────────────────────────────────────────────────────────
+async function loadMap() {
+  let data = window.PT_EUROPE;
+  if (!data) {
+    try { data = await (await fetch('/store/europe.json')).json(); } catch { return; }
+  }
+  const svg = $('#miniMap');
+  const ns = 'http://www.w3.org/2000/svg';
+  const add = (d, code) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke', '#FFF9F5');
+    p.setAttribute('stroke-width', '1');
+    p.setAttribute('fill', code ? '#F4DCD2' : '#E6DCD6');
+    if (code) p.dataset.code = code;
+    svg.append(p);
+  };
+  data.bg.forEach((d) => add(d));
+  Object.entries(data.countries).forEach(([c, d]) => add(d, c));
+  paintMap();
+}
+function paintMap() {
+  document.querySelectorAll('#miniMap path[data-code]').forEach((p) => {
+    p.setAttribute('fill', p.dataset.code === st.dest ? '#9E4F57' : '#F4DCD2');
+  });
+  $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
+}
+
+// ── Wyszukiwarka ─────────────────────────────────────────────────────────────
+const input = $('#destInput');
+const list = $('#destSuggest');
+function showSuggest() {
+  const q = norm(input.value.trim());
+  if (!q) { hideSuggest(); return; }
+  st.matches = Object.entries(COUNTRIES)
+    .filter(([, n]) => norm(n).includes(q))
+    .sort((a, b) => norm(a[1]).indexOf(q) - norm(b[1]).indexOf(q) || a[1].localeCompare(b[1], 'pl'))
+    .slice(0, 6);
+  st.active = st.matches.length ? 0 : -1;
+  list.innerHTML = '';
+  if (!st.matches.length) {
+    list.innerHTML = '<li class="none">Nie mamy jeszcze tego kierunku. Na razie tylko Europa.</li>';
+  }
+  st.matches.forEach(([code, name], i) => {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.id = `opt-${code}`;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.tabIndex = -1;
+    if (i === st.active) b.classList.add('active');
+    b.addEventListener('mousedown', (e) => { e.preventDefault(); pick(code); });
+    li.append(b);
+    list.append(li);
+  });
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+function hideSuggest() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+function highlight() {
+  [...list.querySelectorAll('button')].forEach((b, i) => b.classList.toggle('active', i === st.active));
+  input.setAttribute('aria-activedescendant', st.matches[st.active] ? `opt-${st.matches[st.active][0]}` : '');
+}
+input.addEventListener('input', showSuggest);
+input.addEventListener('focus', () => { if (input.value) showSuggest(); });
+input.addEventListener('blur', () => setTimeout(hideSuggest, 100));
+input.addEventListener('keydown', (e) => {
+  if (list.hidden) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); st.active = Math.min(st.matches.length - 1, st.active + 1); highlight(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); st.active = Math.max(0, st.active - 1); highlight(); }
+  if (e.key === 'Enter' && st.matches[st.active]) { e.preventDefault(); pick(st.matches[st.active][0]); }
+  if (e.key === 'Escape') hideSuggest();
+});
+
+function pick(code) {
+  st.dest = code;
+  input.value = COUNTRIES[code];
+  hideSuggest();
+  render();
+}
+
+// ── Popularne ────────────────────────────────────────────────────────────────
+function renderPopular() {
+  const box = $('#popular');
+  box.innerHTML = '';
+  POPULAR.forEach((code) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = COUNTRIES[code];
+    b.setAttribute('aria-pressed', String(st.dest === code));
+    b.addEventListener('click', () => pick(code));
+    box.append(b);
+  });
+}
+
+// ── Liczba stron ─────────────────────────────────────────────────────────────
+const range = $('#pagesRange');
+const setPages = (n) => { st.pages = Math.max(20, Math.min(100, n - (n % 2))); render(); };
+range.addEventListener('input', () => setPages(+range.value));
+$('#pagesMinus').addEventListener('click', () => setPages(st.pages - 2));
+$('#pagesPlus').addEventListener('click', () => setPages(st.pages + 2));
+
+// ── Podgląd albumu ───────────────────────────────────────────────────────────
+function render() {
+  const name = COUNTRIES[st.dest];
+  $('#destName').textContent = name;
+  range.value = String(st.pages);
+  $('#pagesNum').textContent = String(st.pages);
+  $('#priceTag').textContent = formatPrice(price(st.pages));
+  $('#bookTitle').textContent = name;
+  $('#bookYear').textContent = String(new Date().getFullYear());
+  $('#bookPages').textContent = `${st.pages} str.`;
+  $('#bookCover').style.background = coverColor(st.dest);
+  const spine = Math.round(6 + st.pages * 0.16);
+  Object.assign($('#bookSpine').style, { left: `-${spine}px`, width: `${spine + 8}px` });
+  $('#bookTitle').style.fontSize = name.length > 12 ? '24px' : name.length > 9 ? '30px' : '36px';
+  $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka ${name}, ${st.pages} stron`);
+  $('#bookCaption').textContent = `Twarda oprawa, ${st.pages} stron. Na okładce nazwa kraju i rok, w środku Twoje zdjęcia w wybranych układach.`;
+  $('#startBtn').setAttribute('href', `/edytor?kraj=${st.dest}&strony=${st.pages}`);
+  renderPopular();
+  paintMap();
+}
+
+window.PTHome = { render };
+loadMap();
+render();
+window.PT.updateCartBadge();
+})();
