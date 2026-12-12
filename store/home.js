@@ -25,11 +25,21 @@ async function loadMap() {
   };
   data.bg.forEach((d) => add(d));
   Object.entries(data.countries).forEach(([c, d]) => add(d, c));
+  // Małe kraje (Monako, Watykan, Malta…) – kropka na mapie
+  Object.entries(data.points || {}).forEach(([c, [x, y]]) => {
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '7');
+    dot.setAttribute('stroke', '#FFFFFF'); dot.setAttribute('stroke-width', '2');
+    dot.dataset.code = c; dot.dataset.dot = '1';
+    svg.append(dot);
+  });
   paintMap();
 }
 function paintMap() {
-  document.querySelectorAll('#miniMap path[data-code]').forEach((p) => {
-    p.setAttribute('fill', p.dataset.code === st.dest ? '#EBA7B8' : '#E9D8CF');
+  document.querySelectorAll('#miniMap [data-code]').forEach((p) => {
+    const on = p.dataset.code === st.dest;
+    p.setAttribute('fill', on ? (p.dataset.dot ? '#C47A8E' : '#EBA7B8') : '#E9D8CF');
+    if (p.dataset.dot) p.style.display = on ? '' : 'none';
   });
   $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }

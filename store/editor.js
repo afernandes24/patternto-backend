@@ -34,6 +34,9 @@ const FONT_FILES = [
   ['Anton', 400, 'anton-latin-400-normal.woff2', LATIN], ['Anton', 400, 'anton-latin-ext-400-normal.woff2', LATIN_EXT],
   ['DM Sans', 400, 'dm-sans-latin-400-normal.woff2', LATIN], ['DM Sans', 400, 'dm-sans-latin-ext-400-normal.woff2', LATIN_EXT],
   ['DM Sans', 700, 'dm-sans-latin-700-normal.woff2', LATIN], ['DM Sans', 700, 'dm-sans-latin-ext-700-normal.woff2', LATIN_EXT],
+  ['Caveat', 600, 'caveat-latin-600-normal.woff2', LATIN], ['Caveat', 600, 'caveat-latin-ext-600-normal.woff2', LATIN_EXT],
+  ['Playfair Display', 700, 'playfair-display-latin-700-normal.woff2', LATIN], ['Playfair Display', 700, 'playfair-display-latin-ext-700-normal.woff2', LATIN_EXT],
+  ['Pacifico', 400, 'pacifico-latin-400-normal.woff2', LATIN], ['Pacifico', 400, 'pacifico-latin-ext-400-normal.woff2', LATIN_EXT],
 ];
 
 // Grubość grzbietu: 6 mm do 50 stron, potem liniowo do 11 mm przy 100 stronach.
@@ -51,6 +54,7 @@ const COUNTRIES = {
   IS: 'Islandia', IT: 'Włochy', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MD: 'Mołdawia', ME: 'Czarnogóra',
   MK: 'Macedonia Północna', NL: 'Holandia', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RO: 'Rumunia',
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
+  AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
 const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
 const PALETTE = ['#FFFFFF', '#FBF6EF', '#F6D1DA', '#F2C4C4', '#F8D5BE', '#F7EBB5', '#D3EBD5', '#CFE0C8', '#CFE4F2', '#D6D8F2', '#E3D3EE', '#E9DCCB', '#8A7F7A', '#45332E'];
@@ -58,7 +62,15 @@ const PALETTE = ['#FFFFFF', '#FBF6EF', '#F6D1DA', '#F2C4C4', '#F8D5BE', '#F7EBB5
 const hsl = (h, s, l) => { s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l); const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return `#${f(0)}${f(8)}${f(4)}`.toUpperCase(); };
 const FULL_PALETTE = [[94, 70], [88, 65], [78, 55], [62, 50], [42, 45]].flatMap(([l, sat]) => [350, 15, 30, 45, 60, 90, 140, 175, 200, 225, 260, 290].map((h) => hsl(h, sat, l)))
   .concat(['#FFFFFF', '#F2F0EE', '#D9D4D0', '#B3ACA7', '#8A7F7A', '#6E5A53', '#5A4A44', '#45332E', '#2E2220', '#1E1716', '#111111', '#000000']);
-const FONTS = { sans: { name: 'Zwykła', css: "'DM Sans', sans-serif" }, display: { name: 'Nagłówkowa', css: 'Anton, sans-serif' } };
+const FONTS = {
+  sans: { name: 'Zwykła', css: "'DM Sans', sans-serif", family: 'DM Sans', weight: 400 },
+  display: { name: 'Nagłówkowa', css: 'Anton, sans-serif', family: 'Anton', weight: 400 },
+  serif: { name: 'Elegancka', css: "'Playfair Display', serif", family: 'Playfair Display', weight: 700 },
+  hand: { name: 'Odręczna', css: 'Caveat, cursive', family: 'Caveat', weight: 600 },
+  retro: { name: 'Retro', css: 'Pacifico, cursive', family: 'Pacifico', weight: 400 },
+};
+const fontOf = (k) => FONTS[k] || FONTS.sans;
+const tight = (k) => k === 'display' || k === 'retro' || k === 'serif';
 
 const SHAPES = {
   rect:    { name: 'Prostokąt',   svg: "<rect width='100' height='100'/>" },
@@ -169,8 +181,31 @@ async function loadViewUrl(id) {
   return url;
 }
 
+// Zdjęcia z iPhone'a (HEIC/HEIF): Safari czyta je samo, w innych przeglądarkach konwertujemy do JPG
+const isHeicFile = (f) => /\.(heic|heif)$/i.test(f.name) || /image\/hei[cf]/i.test(f.type);
+let heicLib = null;
+function loadHeic() {
+  if (window.HeicTo) return Promise.resolve(window.HeicTo);
+  if (window.PT_OFFLINE_PDF) return Promise.reject(new Error('HEIC w podglądzie offline nie działa'));
+  heicLib = heicLib || new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = `${API_BASE}/store/vendor/heic-to.js`;
+    s.onload = () => res(window.HeicTo);
+    s.onerror = () => { heicLib = null; rej(new Error('Nie udało się wczytać konwertera HEIC')); };
+    document.head.append(s);
+  });
+  return heicLib;
+}
+async function decodeImage(file) {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (err) {
+    if (!isHeicFile(file)) throw err;
+    const heicTo = await loadHeic();
+    const jpg = await heicTo({ blob: file, type: 'image/jpeg', quality: 0.92 });
+    return createImageBitmap(jpg, { imageOrientation: 'from-image' });
+  }
+}
 async function processFile(file) {
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const bmp = await decodeImage(file);
   const resize = async (max, q) => {
     const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
@@ -234,6 +269,22 @@ function newPage(layoutId = 'blank') {
   return { id: uid(), layout: L.id, bg: '#FFFFFF', elements: L.els().map(makeEl) };
 }
 
+// Wzór okładki: bez koloru – oryginalny plik, z kolorem – plik jako maska wypełniona kolorem
+function patternStyle(src, color, size, opacity = 1) {
+  if (!color) return { backgroundImage: `url("${src}")`, backgroundSize: size, backgroundRepeat: 'repeat', opacity: String(opacity) };
+  const m = `url("${src}")`;
+  return { backgroundColor: color, webkitMaskImage: m, maskImage: m, webkitMaskSize: size, maskSize: size, webkitMaskRepeat: 'repeat', maskRepeat: 'repeat', opacity: String(opacity) };
+}
+function spineOf() {
+  const sp = state.cover.spine || (state.cover.spine = {});
+  if (sp.font === undefined) sp.font = 'display';
+  if (sp.pos === undefined) sp.pos = 'center';
+  if (sp.color === undefined) sp.color = null;
+  return sp;
+}
+const titleColor = () => state.cover.elements.find((e) => e.type === 'title')?.color || '#45332E';
+const LOGO_SRC = `${API_BASE}/store/img/logo.png`;
+
 // Okładka: nazwa kierunku, pod nią rok (mniejszy, po prawej), pole na środku przodu
 function coverGeom(pages) {
   const W = coverW(pages), sp = spineMm(pages);
@@ -253,9 +304,10 @@ function newCover(dest, pages) {
   const S = 130;
   return {
     bg: COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(dest)) % COVER_COLORS.length],
-    pattern: null, patternSize: 40, patternOpacity: 100,
+    pattern: null, patternSize: 40, patternOpacity: 100, patternColor: null,
+    spine: { color: null, font: 'display', pos: 'center' },
     elements: [
-      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#45332E', align: 'center' }),
+      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#45332E', align: 'center', font: 'display' }),
       makeEl({ type: 'text', role: 'year', x: r1(g.frontX + (g.visW - tW) / 2), y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#45332E' }),
       makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.64 - S / 2), w: S, h: S, shape: 'circle' }),
     ],
@@ -337,7 +389,7 @@ function buildPage(key, opts) {
   const root = el('div', { class: 'pg' + (isCover ? ' cover' : ''), style: { width: mm(w), height: mm(h), backgroundColor: page.bg } });
   if (isCover && page.pattern) {
     const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : mediaSrc('wzory', page.pattern);
-    if (src) root.append(el('div', { class: 'pattern', style: { backgroundImage: `url("${src}")`, backgroundSize: `${page.patternSize}mm auto`, opacity: String((page.patternOpacity ?? 100) / 100) } }));
+    if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100) }));
   }
   page.elements.forEach((e) => { const n = buildEl(e, opts); if (n) root.append(n); });
   if (isCover) decorateCover(root, opts);
@@ -382,10 +434,10 @@ function buildEl(e, opts) {
     if (!txt && (print || opts.mode === 'view')) return null;
     Object.assign(box.style, {
       fontSize: mm(e.size), color: e.color, textAlign: e.align,
-      fontFamily: e.type === 'title' ? FONTS.display.css : (FONTS[e.font] || FONTS.sans).css,
-      fontWeight: e.bold ? '700' : '400',
-      textTransform: e.type === 'title' ? 'uppercase' : '',
-      lineHeight: e.type === 'title' || e.font === 'display' ? '1.05' : '1.3',
+      fontFamily: fontOf(e.font).css,
+      fontWeight: e.bold && e.font === 'sans' ? '700' : String(fontOf(e.font).weight),
+      textTransform: e.type === 'title' && e.upper !== false ? 'uppercase' : '',
+      lineHeight: e.type === 'title' || tight(e.font) ? '1.1' : '1.3',
     });
     const inner = el('div', { class: 'txt', text: txt || '' });
     if (!txt) { box.classList.add('empty'); if (edit) inner.setAttribute('data-placeholder', 'Kliknij dwa razy, aby wpisać tekst'); }
@@ -403,19 +455,21 @@ function buildEl(e, opts) {
 
 function decorateCover(root, opts) {
   const g = coverGeom(state.pages.length);
-  const color = state.cover.elements.find((e) => e.type === 'title')?.color || '#45332E';
-  {
-    const len = COVER_H - 2 * COVER_WRAP - 40;
-    root.append(el('div', {
-      class: 'spine-text',
-      style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(Math.max(2.8, g.sp * 0.55)), letterSpacing: '.04em', color },
-      text: `${COUNTRIES[state.dest]}  ${yearText()}`,
-    }));
-  }
+  const color = titleColor();
+  const sp = spineOf();
+  const f = fontOf(sp.font);
+  const len = COVER_H - 2 * COVER_WRAP - 40;
   root.append(el('div', {
-    class: 'back-logo',
-    style: { left: mm(COVER_WRAP), width: mm(g.back - COVER_WRAP), top: mm(COVER_H - COVER_WRAP - 18), fontSize: mm(5), color },
-    text: 'PatternTo',
+    class: 'spine-text' + (opts.mode === 'edit' ? ' clickable' : ''), 'data-spine': '1', title: opts.mode === 'edit' ? 'Napis na grzbiecie – kliknij, żeby zmienić' : null,
+    style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(Math.max(2.8, g.sp * (sp.font === 'hand' ? 0.7 : 0.55))), letterSpacing: '.04em', color: sp.color || color, fontFamily: f.css, fontWeight: String(f.weight), textTransform: sp.font === 'hand' || sp.font === 'retro' ? 'none' : 'uppercase', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[sp.pos] || 'center' },
+    text: `${COUNTRIES[state.dest]}  ${yearText()}`,
+  }));
+  // Logo PATTERN.TO z tyłu – w kolorze napisu z przodu okładki
+  const logoSrc = opts.mode === 'print' ? opts.printMedia.get('logo') : LOGO_SRC;
+  const lw = 44, lh = lw * 86 / 468;
+  if (logoSrc) root.append(el('div', {
+    class: 'back-logo', role: 'img', 'aria-label': 'PatternTo',
+    style: { left: mm(COVER_WRAP + (g.back - COVER_WRAP) / 2 - lw / 2), width: mm(lw), height: mm(lh), top: mm(COVER_H - COVER_WRAP - 20), backgroundColor: color, webkitMaskImage: `url("${logoSrc}")`, maskImage: `url("${logoSrc}")`, webkitMaskSize: 'contain', maskSize: 'contain', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', webkitMaskPosition: 'center', maskPosition: 'center' },
   }));
   if (opts.mode === 'edit') {
     const guide = (x, y, w, h) => root.append(el('div', { class: 'guide', style: { left: mm(x), top: mm(y), width: mm(w), height: mm(h) } }));
@@ -453,7 +507,9 @@ function renderStage() {
   scaler.append(stagePage);
   holder.append(scaler);
   box.append(holder);
+  drawGrid();
   drawSelection();
+  if (drag) drawSnapLines();
   stagePage.addEventListener('pointerdown', onPointerDown);
   stagePage.addEventListener('dblclick', onDblClick);
   attachDrop(stagePage);
@@ -493,11 +549,56 @@ function checkOverflowVisible() {
   });
 }
 
+// ── Prowadnice i przyciąganie ────────────────────────────────────────────────
+const aids = { snap: true, grid: false };
+try { Object.assign(aids, JSON.parse(localStorage.getItem('pt-aids') || '{}')); } catch { /* domyślne */ }
+const GRID = 10; // mm
+let snapLines = [];
+// Linie, do których przyciągamy: krawędzie i środek strony, marginesy, krawędzie i środki innych elementów
+function snapTargets(skipId) {
+  const [W, H] = pageSize(current);
+  const xs = [0, W, W / 2], ys = [0, H, H / 2];
+  if (current === 'cover') {
+    const g = coverGeom(state.pages.length);
+    xs.push(COVER_WRAP, W - COVER_WRAP, g.back, g.frontX, g.frontX + g.visW / 2, COVER_WRAP + g.visW / 2);
+    ys.push(COVER_WRAP, H - COVER_WRAP);
+  } else { xs.push(M, W - M); ys.push(M, H - M); }
+  pageAt(current).elements.forEach((o) => {
+    if (o.id === skipId || o.rot) return;
+    xs.push(o.x, o.x + o.w, o.x + o.w / 2);
+    ys.push(o.y, o.y + o.h, o.y + o.h / 2);
+  });
+  return { xs, ys };
+}
+// Zwraca przesunięcie (mm), które przyciąga jedną z krawędzi do najbliższej linii
+function snapAxis(values, targets, tol, grid) {
+  let best = null;
+  values.forEach((v) => targets.forEach((t) => { const d = t - v; if (Math.abs(d) <= tol && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, at: t }; }));
+  if (!best && grid) values.slice(0, 1).forEach((v) => { const t = Math.round(v / GRID) * GRID; if (Math.abs(t - v) <= tol) best = { d: t - v, at: t }; });
+  return best;
+}
+function drawSnapLines() {
+  if (!stagePage) return;
+  const [W, H] = pageSize(current);
+  snapLines.forEach(({ axis, at }) => stagePage.append(el('div', { class: `snap-line snap-${axis}`, style: axis === 'x' ? { left: mm(at), top: 0, height: mm(H) } : { top: mm(at), left: 0, width: mm(W) } })));
+}
+function drawGrid() {
+  if (!aids.grid || !stagePage) return;
+  stagePage.append(el('div', { class: 'grid-overlay', style: { backgroundSize: `${mm(GRID)} ${mm(GRID)}` } }));
+}
+
 // ── Mysz / dotyk ─────────────────────────────────────────────────────────────
 let drag = null;
 
 function onPointerDown(ev) {
   if (ev.button !== 0) return;
+  if (ev.target.closest('[data-spine]')) {
+    if (editingText) finishTextEdit();
+    selected = null; photoTarget = null; showTab('page'); renderStage(); renderPanel();
+    const g = document.getElementById('spineGroup');
+    if (g) { g.scrollIntoView({ block: 'center', behavior: 'smooth' }); g.classList.add('flash'); setTimeout(() => g.classList.remove('flash'), 1200); }
+    return;
+  }
   const handle = ev.target.closest('[data-handle]');
   const node = ev.target.closest('.el');
   if (editingText && node?.dataset.id === editingText) return; // klik w edytowany tekst – zaznaczanie liter
@@ -555,8 +656,18 @@ function onPointerMove(ev) {
   if (drag.type === 'move') {
     if (Math.abs(dx) + Math.abs(dy) > 0.8) drag.moved = true;
     if (!drag.moved) return;
-    e.x = r1(clamp(drag.s0.x + dx, -e.w + 5, PW - 5));
-    e.y = r1(clamp(drag.s0.y + dy, -e.h + 5, PH - 5));
+    let nx = drag.s0.x + dx, ny = drag.s0.y + dy;
+    snapLines = [];
+    if (aids.snap && !ev.altKey && !e.rot) {
+      const T = drag.targets || (drag.targets = snapTargets(e.id));
+      const tol = 7 / stageScale;
+      const sx = snapAxis([nx, nx + e.w / 2, nx + e.w], T.xs, tol, aids.grid);
+      const sy = snapAxis([ny, ny + e.h / 2, ny + e.h], T.ys, tol, aids.grid);
+      if (sx) { nx += sx.d; snapLines.push({ axis: 'x', at: sx.at }); }
+      if (sy) { ny += sy.d; snapLines.push({ axis: 'y', at: sy.at }); }
+    }
+    e.x = r1(clamp(nx, -e.w + 5, PW - 5));
+    e.y = r1(clamp(ny, -e.h + 5, PH - 5));
   } else if (drag.type === 'resize') {
     const s = drag.s0, d = drag.dir;
     let { x, y, w, h } = s;
@@ -569,6 +680,15 @@ function onPointerMove(ev) {
       w = s.w * f; h = s.h * f;
       if (d.includes('w')) x = s.x + s.w - w;
       if (d.includes('n')) y = s.y + s.h - h;
+    }
+    snapLines = [];
+    if (aids.snap && !ev.altKey && !e.rot && !drag.keep) {
+      const T = drag.targets || (drag.targets = snapTargets(e.id));
+      const tol = 7 / stageScale;
+      if (d.includes('e')) { const s1 = snapAxis([x + w], T.xs, tol, aids.grid); if (s1) { w += s1.d; snapLines.push({ axis: 'x', at: s1.at }); } }
+      if (d.includes('w')) { const s1 = snapAxis([x], T.xs, tol, aids.grid); if (s1) { x += s1.d; w -= s1.d; snapLines.push({ axis: 'x', at: s1.at }); } }
+      if (d.includes('s')) { const s1 = snapAxis([y + h], T.ys, tol, aids.grid); if (s1) { h += s1.d; snapLines.push({ axis: 'y', at: s1.at }); } }
+      if (d.includes('n')) { const s1 = snapAxis([y], T.ys, tol, aids.grid); if (s1) { y += s1.d; h -= s1.d; snapLines.push({ axis: 'y', at: s1.at }); } }
     }
     const min = e.type === 'shape' ? 1 : 6;
     if (w < min) { if (d.includes('w')) x -= min - w; w = min; }
@@ -586,6 +706,7 @@ function onPointerMove(ev) {
 function onPointerUp() {
   window.removeEventListener('pointermove', onPointerMove);
   if (!drag) return;
+  if (snapLines.length) { snapLines = []; stagePage?.querySelectorAll('.snap-line').forEach((n) => n.remove()); }
   const d = drag;
   drag = null;
   if (JSON.stringify(state) !== d.before) { pushUndo(d.before); save(); updateStripItem(current); renderPanel(); return; }
@@ -705,7 +826,7 @@ function attachDrop(pg) {
     const node = ev.target.closest('.el-photo');
     let id = ev.dataTransfer.getData('text/pt-photo');
     if (!id) {
-      const files = [...ev.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
+      const files = [...ev.dataTransfer.files].filter((f) => f.type.startsWith('image/') || isHeicFile(f));
       if (!files.length) return;
       id = (await uploadFiles(files))[0]?.id;
     }
@@ -871,12 +992,18 @@ function renderElementPanel(body, e) {
     if (e.type === 'text') {
       if (editingText !== e.id) body.append(group('', el('button', { type: 'button', class: 'btn btn-small btn-primary', text: e.role === 'year' ? 'Zmień rok' : 'Edytuj tekst', onClick: () => startTextEdit(e.id) })));
       else body.append(group('', el('p', { class: 'note', text: 'Piszesz na stronie. Kliknij obok albo naciśnij Esc, żeby skończyć.' })));
-      if (e.role !== 'year') body.append(group('Czcionka', seg(Object.entries(FONTS).map(([k, f]) => [k, f.name]), e.font, (k) => mutate(() => { e.font = k; }), 'Czcionka')));
+      body.append(group('Czcionka', fontPicker(e.font, (k) => mutate(() => { e.font = k; }))));
     } else {
-      body.append(group('', el('p', { class: 'note', text: `Nazwa pochodzi z wybranego kierunku (${COUNTRIES[state.dest]}). Możesz zmienić jej kolor, wielkość i położenie.` })));
+      body.append(group('', el('p', { class: 'note', text: `Nazwa pochodzi z wybranego kierunku (${COUNTRIES[state.dest]}). Możesz zmienić jej czcionkę, kolor, wielkość i położenie.` })));
+      body.append(group('Czcionka', fontPicker(e.font || 'display', (k) => mutate(() => { e.font = k; fitTitleBox(e); }))));
+      body.append(group('', seg([[true, 'WIELKIE LITERY'], [false, 'Zwykłe litery']], e.upper !== false, (k) => mutate(() => { e.upper = k; fitTitleBox(e); }), 'Wielkość liter')));
     }
     body.append(group('Wielkość liter', ...liveRange('Wielkość', { min: '2.5', max: '40', step: '0.5' }, () => e.size, (v) => { e.size = v; })));
-    body.append(group('Kolor tekstu', swatches(e.color, (c) => mutate(() => { e.color = c; }), 'Kolor tekstu')));
+    body.append(group('Kolor tekstu', swatches(e.color, (c) => mutate(() => {
+      // rok idzie za kolorem nazwy kraju, dopóki nie ma własnego koloru
+      if (e.type === 'title') { const y = state.cover.elements.find((x) => x.role === 'year'); if (y && y.color === e.color) y.color = c; }
+      e.color = c;
+    }), 'Kolor tekstu')));
     body.append(group('Wyrównanie', seg([['left', 'Do lewej'], ['center', 'Środek'], ['right', 'Do prawej']], e.align, (k) => mutate(() => { e.align = k; }), 'Wyrównanie')));
     if (e.type === 'text' && e.font === 'sans') body.append(group('', seg([[false, 'Zwykły'], [true, 'Pogrubiony']], e.bold, (k) => mutate(() => { e.bold = k; }), 'Grubość')));
     if (overflowIds.has(e.id)) body.append(el('p', { class: 'note warn', text: 'Tekst się nie mieści w polu. Powiększ pole uchwytami albo zmniejsz litery.' }));
@@ -968,16 +1095,32 @@ function renderCoverPanel(body) {
   grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
   media.wzory.forEach((name) => grid.append(el('button', {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
-    style: { backgroundColor: c.bg, backgroundImage: `url("${mediaSrc('wzory', name)}")`, backgroundSize: '50% auto' },
+    style: { backgroundColor: c.bg, position: 'relative' },
     onClick: () => mutate(() => { c.pattern = name; }),
-  })));
+  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto') } }))));
   const wz = group('Wzór okładki', grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
+    const pc = swatches(c.patternColor || '', (v) => mutate(() => { c.patternColor = v; }), 'Kolor wzoru');
+    pc.prepend(el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': String(!c.patternColor), text: 'Oryginalny', onClick: () => mutate(() => { c.patternColor = null; }) }));
+    wz.append(el('h3', { text: 'Kolor wzoru', style: { margin: '6px 0 0', fontSize: '15px' } }), pc);
     wz.append(...liveRange('Wielkość wzoru', { min: '10', max: '150', step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
     wz.append(...liveRange('Widoczność wzoru', { min: '10', max: '100', step: '5' }, () => c.patternOpacity ?? 100, (v) => { c.patternOpacity = v; }));
   }
   body.append(wz);
+  const sp = spineOf();
+  const spineGroup = group('Napis na grzbiecie',
+    el('p', { class: 'note', text: `Na grzbiecie: „${COUNTRIES[state.dest]}  ${yearText()}”. Kolor domyślnie jak nazwa kraju z przodu.` }),
+    el('h3', { text: 'Czcionka', style: { margin: '4px 0 0', fontSize: '14px' } }),
+    fontPicker(sp.font, (k) => mutate(() => { spineOf().font = k; })),
+    el('h3', { text: 'Ułożenie', style: { margin: '4px 0 0', fontSize: '14px' } }),
+    seg([['start', 'U góry'], ['center', 'Na środku'], ['end', 'Na dole']], sp.pos, (k) => mutate(() => { spineOf().pos = k; }), 'Ułożenie napisu na grzbiecie'),
+    el('h3', { text: 'Kolor', style: { margin: '4px 0 0', fontSize: '14px' } }));
+  const spc = swatches(sp.color || '', (v) => mutate(() => { spineOf().color = v; }), 'Kolor napisu na grzbiecie');
+  spc.prepend(el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': String(!sp.color), text: 'Jak tytuł', onClick: () => mutate(() => { spineOf().color = null; }) }));
+  spineGroup.append(spc);
+  spineGroup.id = 'spineGroup';
+  body.append(spineGroup);
   if (!c.elements.some((e) => e.type === 'photo')) {
     body.append(group('', el('button', { type: 'button', class: 'btn btn-small', text: 'Dodaj pole na zdjęcie lub grafikę', onClick: () => addElement('photo') })));
   }
@@ -1021,15 +1164,16 @@ function renderExtras() {
 }
 
 // ── Zdjęcia: wgrywanie i lista ───────────────────────────────────────────────
-async function uploadFiles(files) {
+async function uploadFiles(files, onProgress) {
   const status = $('#uploadStatus');
   const added = [];
   let i = 0;
   for (const f of files) {
     status.textContent = `Przetwarzam ${++i} z ${files.length}…`;
+    onProgress?.(i, files.length);
     try { added.push(await processFile(f)); } catch (err) {
       console.error(err);
-      toast(`Nie udało się wczytać pliku ${f.name}. Zapisz go jako JPG i spróbuj ponownie.`);
+      toast(`Nie udało się wczytać pliku ${f.name}. Spróbuj zapisać go jako JPG.`);
     }
   }
   status.textContent = added.length ? `Dodano ${added.length} zdj.` : '';
@@ -1202,7 +1346,10 @@ async function mediaDataUrl(kind, name) {
 
 async function embeddedFontCss() {
   const out = [];
+  const used = new Set([fontOf(spineOf().font).family]);
+  [state.cover, ...state.pages].forEach((p) => p.elements.forEach((e) => { if (e.type === 'text' || e.type === 'title') { used.add(fontOf(e.font || (e.type === 'title' ? 'display' : 'sans')).family); if (e.bold) used.add('DM Sans'); } }));
   for (const [family, weight, file, range] of FONT_FILES) {
+    if (!used.has(family)) continue;
     const data = await toDataUrl(await (await fetch(`${API_BASE}/store/fonts/${file}`)).blob());
     out.push(`@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(${data}) format('woff2');unicode-range:${range};}`);
   }
@@ -1223,6 +1370,7 @@ async function buildPrintHtml(progress) {
     if (e.type === 'photo' && e.graphic && !printMedia.has('okladki/' + e.graphic)) printMedia.set('okladki/' + e.graphic, await mediaDataUrl('okladki', e.graphic));
   }
   if (state.cover.pattern) printMedia.set('wzory/' + state.cover.pattern, await mediaDataUrl('wzory', state.cover.pattern));
+  try { printMedia.set('logo', await toDataUrl(await (await fetch(LOGO_SRC)).blob())); } catch { /* bez logo z tyłu */ }
 
   const opts = { mode: 'print', printImgs, printMedia };
   const W = coverW(state.pages.length);
@@ -1250,8 +1398,8 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .el-sticker img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .el .txt { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; height: 100%; }
 .frame { position: absolute; inset: 0; }
-.spine-text { position: absolute; font-family: Anton, sans-serif; white-space: nowrap; text-transform: uppercase; display: flex; align-items: center; justify-content: center; }
-.back-logo { position: absolute; text-align: center; font-family: Anton, sans-serif; opacity: .8; }`;
+.spine-text { position: absolute; white-space: nowrap; display: flex; align-items: center; padding: 0 4mm; }
+.back-logo { position: absolute; opacity: .9; }`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${await embeddedFontCss()}${css}</style></head><body>${parts.join('\n')}</body></html>`;
 }
 
@@ -1346,21 +1494,145 @@ function boot() {
 }
 
 // Dopasowuje szerokość nazwy kraju na okładce do tekstu, żeby rok stał równo pod jej końcem
-function fitCoverTitle() {
-  const t = state.cover.elements.find((e) => e.type === 'title');
-  const y = state.cover.elements.find((e) => e.role === 'year');
-  if (!t) return;
-  const g = coverGeom(state.pages.length);
-  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: FONTS.display.css, fontSize: mm(t.size), textTransform: 'uppercase', lineHeight: '1.05' }, text: COUNTRIES[state.dest] });
+// Dopasuj pole tytułu do szerokości napisu (dla wybranej czcionki); środek pola zostaje w miejscu
+function measureTitle(t) {
+  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: fontOf(t.font || 'display').css, fontWeight: String(fontOf(t.font || 'display').weight), fontSize: mm(t.size), textTransform: t.upper !== false ? 'uppercase' : '', lineHeight: '1.1' }, text: COUNTRIES[state.dest] });
   document.body.append(probe);
   const w = probe.getBoundingClientRect().width / MM_PX;
   probe.remove();
+  return w;
+}
+function fitTitleBox(t, center = false) {
+  const y = state.cover.elements.find((e) => e.role === 'year');
+  const g = coverGeom(state.pages.length);
+  const w = measureTitle(t);
   const maxW = g.visW - 24;
-  t.w = r1(Math.min(maxW, w + 1));
-  t.x = r1(g.frontX + (g.visW - t.w) / 2);
-  const lines = w + 1 > maxW ? Math.ceil((w + 1) / maxW) : 1;
-  t.h = r1(t.size * 1.2 * lines);
+  const cx = center ? g.frontX + g.visW / 2 : t.x + t.w / 2;
+  t.w = r1(Math.min(maxW, w + 2));
+  t.x = r1(cx - t.w / 2);
+  const lines = w + 2 > maxW ? Math.ceil((w + 2) / maxW) : 1;
+  t.h = r1(t.size * 1.25 * lines);
   if (y) { y.x = t.x; y.w = t.w; y.y = r1(t.y + t.h + 1); }
+}
+function fitCoverTitle() {
+  const t = state.cover.elements.find((e) => e.type === 'title');
+  if (t) fitTitleBox(t, true);
+}
+const loadFont = (k) => (document.fonts?.load ? document.fonts.load(`${fontOf(k).weight} 20px ${fontOf(k).css}`).catch(() => {}) : Promise.resolve());
+
+// Wybór czcionki – każda nazwa pokazana swoją czcionką
+function fontPicker(value, onPick) {
+  const box = el('div', { class: 'font-pick', role: 'group', 'aria-label': 'Czcionka' });
+  Object.entries(FONTS).forEach(([k, f]) => box.append(el('button', {
+    type: 'button', 'aria-pressed': String((value || 'sans') === k), style: { fontFamily: f.css, fontWeight: String(f.weight) }, text: f.name,
+    onClick: () => loadFont(k).then(() => onPick(k)),
+  })));
+  return box;
+}
+
+// ── Magiczny album i uzupełnianie zdjęciami ──────────────────────────────────
+const MAGIC_LAYOUTS = ['one', 'full', 'circle', 'arch', 'twoV', 'twoH', 'threeTop', 'threeL', 'four', 'mosaic', 'six'];
+const layoutById = (id) => LAYOUTS.find((L) => L.id === id);
+const slotsOf = (id) => layoutById(id).els().filter((e) => e.type === 'photo').length;
+const pickRandom = (a) => a[Math.floor(Math.random() * a.length)];
+const isEmptyFrame = (e) => e.type === 'photo' && !e.photo && !e.graphic && !e.useGraphic;
+function usedPhotoIds() {
+  const used = new Set();
+  [state.cover, ...state.pages].forEach((p) => p.elements.forEach((e) => { if (e.type === 'photo' && e.photo) used.add(e.photo); }));
+  return used;
+}
+function albumHasContent() {
+  return state.pages.some((p) => p.elements.length) || state.cover.elements.some((e) => e.type === 'photo' && (e.photo || e.graphic));
+}
+// Cały album z losowymi układami (bez tekstów): zdjęcie na okładkę, reszta po stronach
+function buildMagicAlbum(ids) {
+  const queue = [...ids];
+  const coverFrame = state.cover.elements.find((e) => e.type === 'photo');
+  if (coverFrame && queue.length) Object.assign(coverFrame, { photo: queue.shift(), graphic: null, useGraphic: false, zoom: 1, ox: 0, oy: 0 });
+  const counts = [...new Set(MAGIC_LAYOUTS.map(slotsOf))].sort((a, b) => a - b); // 1, 2, 3, 4, 6
+  let prev = null;
+  state.pages = state.pages.map((old, i) => {
+    const left = state.pages.length - i;
+    if (!queue.length) return { ...newPage('blank'), id: old.id, bg: old.bg };
+    let want = clamp(Math.round(queue.length / left), 1, 6);
+    // najbliższa dostępna liczba ramek, nie większa niż liczba zdjęć; czasem odmiana dla urozmaicenia
+    if (Math.random() < 0.3) want = clamp(want + pickRandom([-1, 1]), 1, 6);
+    const n = counts.filter((c) => c <= Math.min(want, queue.length)).pop() || 1;
+    const options = MAGIC_LAYOUTS.filter((id) => slotsOf(id) === n && id !== prev);
+    const id = pickRandom(options.length ? options : MAGIC_LAYOUTS.filter((x) => slotsOf(x) === n));
+    prev = id;
+    const page = { ...newPage(id), id: old.id, bg: old.bg };
+    page.elements = page.elements.filter((e) => e.type !== 'text');
+    page.elements.forEach((e) => { if (e.type === 'photo') e.photo = queue.shift() || null; });
+    return page;
+  });
+  return queue.length;
+}
+// Wstaw niewykorzystane zdjęcia w puste ramki (okładka i strony, po kolei)
+function fillEmptyFrames() {
+  const used = usedPhotoIds();
+  const free = state.photos.map((p) => p.id).filter((id) => !used.has(id));
+  const frames = [state.cover, ...state.pages].flatMap((p) => p.elements.filter(isEmptyFrame));
+  let placed = 0;
+  mutate(() => { frames.forEach((e) => { if (free[placed]) { e.photo = free[placed]; placed++; } }); }, { full: true });
+  return { placed, framesLeft: frames.length - placed, photosLeft: free.length - placed, frames: frames.length };
+}
+function pickFiles() {
+  return new Promise((resolve) => {
+    const inp = el('input', { type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif', class: 'sr-only' });
+    inp.addEventListener('change', () => { resolve([...inp.files]); inp.remove(); });
+    inp.addEventListener('cancel', () => { resolve([]); inp.remove(); });
+    document.body.append(inp);
+    inp.click();
+  });
+}
+async function runFill() {
+  const used = usedPhotoIds();
+  const hasFree = state.photos.some((p) => !used.has(p.id));
+  const frames = [state.cover, ...state.pages].flatMap((p) => p.elements.filter(isEmptyFrame)).length;
+  if (!frames) { toast('Nie ma pustych ramek. Najpierw wybierz układy stron albo użyj magicznego albumu.'); return; }
+  if (!hasFree) {
+    toast('Wybierz zdjęcia, które mamy wstawić w puste ramki.');
+    const files = await pickFiles();
+    if (!files.length) return;
+    await uploadFiles(files);
+  }
+  const r = fillEmptyFrames();
+  renderStrip(); renderStage(); renderPanel(); renderTray();
+  toast(r.framesLeft ? `Wstawiono ${r.placed} zdj. Zostało ${r.framesLeft} pustych ramek – dodaj więcej zdjęć.` : `Wstawiono ${r.placed} zdj. Wszystkie ramki są wypełnione${r.photosLeft ? ` (zostało ${r.photosLeft} niewykorzystanych zdjęć)` : ''}.`);
+}
+function openMagic({ welcome = false } = {}) {
+  modal((box, close) => {
+    box.setAttribute('aria-label', 'Magiczny album');
+    box.classList.add('magic');
+    const progress = el('p', { class: 'note', 'aria-live': 'polite' });
+    const run = async (useExisting) => {
+      let files = [];
+      if (!useExisting) { files = await pickFiles(); if (!files.length) return; }
+      box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      const added = files.length ? await uploadFiles(files, (i, n) => { progress.textContent = `Wczytuję zdjęcia: ${i} z ${n}…`; }) : [];
+      const ids = useExisting ? state.photos.map((p) => p.id) : added.map((p) => p.id);
+      if (!ids.length) { progress.textContent = 'Nie udało się wczytać zdjęć.'; box.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
+      progress.textContent = 'Układam album…';
+      let left = 0;
+      mutate(() => { left = buildMagicAlbum(ids); }, { full: true });
+      close();
+      current = 'cover'; selected = null;
+      renderStrip(); renderStage(); renderPanel(); renderTray();
+      const emptyPages = state.pages.filter((p) => !p.elements.length).length;
+      toast(left ? `Gotowe! ${left} zdjęć się nie zmieściło – zostały w zakładce Zdjęcia.` : emptyPages ? `Gotowe! ${emptyPages} stron zostało pustych – dodaj zdjęcia i kliknij „Uzupełnij puste ramki” albo wybierz tam układy.` : 'Gotowe! Album jest ułożony – teraz możesz wszystko dowolnie zmieniać.');
+    };
+    box.append(...[
+      el('div', { class: 'magic-icon', 'aria-hidden': 'true', text: '✨' }),
+      el('h2', { text: welcome ? 'Jak chcesz zacząć?' : 'Magiczny album' }),
+      el('p', { text: `Zaznacz zdjęcia z wyjazdu, a ułożymy z nich cały album: zdjęcie na okładce i ${state.pages.length} stron z różnymi układami. Bez tekstów – dopiszesz je potem, jeśli zechcesz.` }),
+      albumHasContent() ? el('p', { class: 'note warn', text: 'Uwaga: magiczny album ułoży strony od nowa. Obecny układ stron zostanie zastąpiony (możesz to cofnąć).' }) : null,
+      progress,
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'btn', text: welcome ? 'Ułożę sam' : 'Anuluj', onClick: close }),
+        state.photos.length ? el('button', { type: 'button', class: 'btn', text: `Użyj wgranych zdjęć (${state.photos.length})`, onClick: () => run(true) }) : null,
+        el('button', { type: 'button', class: 'btn btn-primary', text: 'Wybierz zdjęcia', onClick: () => run(false) }))].filter(Boolean));
+  });
 }
 
 async function startFresh(dest, pages) {
@@ -1372,6 +1644,7 @@ async function startFresh(dest, pages) {
   try { await document.fonts?.load(`20px Anton`); } catch {}
   fitCoverTitle();
   boot(); save();
+  openMagic({ welcome: true });
 }
 
 let mediaReady = null;
@@ -1417,6 +1690,16 @@ $('#previewBtn').addEventListener('click', openPreview);
 $('#pdfBtn').addEventListener('click', () => issuesModal(collectIssues(), 'Twórz PDF mimo to', () => (window.PT_OFFLINE_PDF ? window.PT_OFFLINE_PDF(modal, el) : generatePdf())));
 $('#cartBtn').addEventListener('click', () => issuesModal(collectIssues(), 'Dodaj mimo to', addToCart));
 for (const t of ['page', 'photos', 'extras']) $(`#tab-${t}`).addEventListener('click', () => showTab(t));
+function syncAids() {
+  $('#snapBtn').setAttribute('aria-pressed', String(aids.snap));
+  $('#gridBtn').setAttribute('aria-pressed', String(aids.grid));
+  try { localStorage.setItem('pt-aids', JSON.stringify(aids)); } catch { /* bez zapisu */ }
+}
+$('#magicBtn').addEventListener('click', () => openMagic());
+$('#fillBtn').addEventListener('click', runFill);
+$('#snapBtn').addEventListener('click', () => { aids.snap = !aids.snap; syncAids(); });
+$('#gridBtn').addEventListener('click', () => { aids.grid = !aids.grid; syncAids(); renderStage(); });
+syncAids();
 $('#fileInput').addEventListener('change', async (ev) => { const files = [...ev.target.files]; ev.target.value = ''; await uploadFiles(files); });
 $('#slotFileInput').addEventListener('change', async (ev) => {
   const files = [...ev.target.files]; ev.target.value = '';
@@ -1428,7 +1711,7 @@ dz.addEventListener('dragover', (ev) => { ev.preventDefault(); dz.classList.add(
 dz.addEventListener('dragleave', () => dz.classList.remove('over'));
 dz.addEventListener('drop', (ev) => {
   ev.preventDefault(); dz.classList.remove('over');
-  const files = [...ev.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
+  const files = [...ev.dataTransfer.files].filter((f) => f.type.startsWith('image/') || isHeicFile(f));
   if (files.length) uploadFiles(files);
 });
 document.addEventListener('keydown', onKeyDown);

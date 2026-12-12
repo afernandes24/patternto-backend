@@ -95,6 +95,8 @@ for (const [route, file] of Object.entries(PAGES)) {
 }
 // Przeglądarkowa wersja Supabase (logowanie) – z node_modules, bez CDN
 app.use('/store/vendor', express.static(path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd'), { maxAge: '1d' }));
+// Zdjęcia HEIC z iPhone'a – konwerter ładowany w edytorze tylko wtedy, gdy jest potrzebny
+app.get('/store/vendor/heic-to.js', (_req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'heic-to', 'dist', 'iife', 'heic-to.js'), { maxAge: '7d' }));
 // API sklepu: kontakt, cennik, rabaty, panel admina
 app.use(shopApi({ dataDir: DATA_DIR, assetsDir: path.join(__dirname, 'assets') }));
 // Wzory i grafiki wgrane z panelu admina (Railway Volume) – pod tymi samymi adresami co pliki z repo
