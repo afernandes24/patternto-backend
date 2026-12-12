@@ -62,5 +62,6 @@ $('#checkoutBtn').addEventListener('click', () => $('#payDialog').showModal());
 $('#payClose').addEventListener('click', () => $('#payDialog').close());
 
 window.PTCart = { render };
+window.addEventListener('pt:prices', render);
 render();
 })();

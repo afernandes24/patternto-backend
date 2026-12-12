@@ -1,4 +1,5 @@
-/* PatternTo – wspólne rzeczy dla strony głównej i koszyka */
+/* PatternTo – wspólne rzeczy dla stron sklepu: nagłówek, stopka, cennik,
+ * koszyk, konfiguracja i logowanie (Supabase Auth – jak w Akta Detektywa). */
 (() => {
 'use strict';
 
@@ -14,10 +15,10 @@ const COUNTRIES = {
 const COVER_COLORS = ['#E3A9A4', '#B9C7AE', '#E6C29C', '#A9BFD4', '#CDB3D6', '#E7B49A', '#F2BED7', '#D9C2B6'];
 const coverColor = (code) => COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(code)) % COVER_COLORS.length];
 
-// CENY PRZYKŁADOWE – do ustalenia. Cena za 20 stron + dopłata za każde kolejne 2 strony.
-const PRICE = { base: 119, perTwoPages: 3, currency: 'zł' };
+// Cennik – domyślny, nadpisywany z panelu admina (/api/ustawienia)
+const PRICE = { base: 119, perTwoPages: 3, shipping: 0, currency: 'zł' };
 const price = (pages) => PRICE.base + Math.max(0, (pages - 20) / 2) * PRICE.perTwoPages;
-const formatPrice = (v) => `${v.toFixed(2).replace('.', ',').replace(',00', '')} ${PRICE.currency}`;
+const formatPrice = (v) => `${(Math.round(v * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '')} ${PRICE.currency}`;
 
 const CART_KEY = 'pt-cart-v1';
 const cart = {
@@ -30,8 +31,90 @@ function updateCartBadge() {
 }
 
 const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-window.PT = { COUNTRIES, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm };
-document.addEventListener('DOMContentLoaded', updateCartBadge);
+// ── Nagłówek i stopka (te same na każdej stronie) ────────────────────────────
+const NAV = [['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
+const LEGAL_LINKS = [
+  ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Polityka prywatności'], ['/polityka-cookies', 'Polityka cookies'],
+  ['/zwroty-i-reklamacje', 'Zwroty i reklamacje'], ['/dostawa', 'Dostawa'], ['/nota-prawna', 'Nota prawna'],
+];
+const currentPath = () => (window.PT_ROUTE || location.pathname).replace(/\/$/, '') || '/';
+// Czy w przeglądarce jest zapisana sesja Supabase (bez ładowania biblioteki)
+const hasSession = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { return false; } };
+
+function renderChrome() {
+  const here = currentPath();
+  document.querySelectorAll('#siteHeader, [data-site-header]').forEach((head) => {
+    const links = NAV.map(([href, label]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    const account = hasSession() ? '<a href="/konto" class="s-account">Moje konto</a>' : '<a href="/logowanie" class="s-account">Zaloguj się</a>';
+    head.className = 's-header';
+    head.innerHTML = `<div class="wrap">
+      <a class="s-logo" href="/">PatternTo</a>
+      <nav class="s-nav" aria-label="Menu">${links}${account}
+        <a class="s-cart" href="/koszyk"${here === '/koszyk' ? ' aria-current="page"' : ''}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span>Koszyk (<span data-cart-count>0</span>)</span>
+        </a>
+      </nav></div>`;
+  });
+  document.querySelectorAll('#siteFooter, [data-site-footer]').forEach((foot) => {
+    foot.className = 's-footer';
+    foot.innerHTML = `<div class="wrap">
+      <span>© ${new Date().getFullYear()} PatternTo</span>
+      ${LEGAL_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
+      <a href="/kontakt">Kontakt</a></div>`;
+  });
+  updateCartBadge();
+}
+
+// ── Konfiguracja z serwera ───────────────────────────────────────────────────
+let configP = null;
+function getConfig() {
+  if (window.PT_CONFIG) return Promise.resolve(window.PT_CONFIG);
+  configP = configP || fetch('/api/config').then((r) => r.json()).catch(() => ({ authReady: false, contactEmail: '' }));
+  return configP;
+}
+
+let pricesLoaded = false;
+async function loadPrices() {
+  if (pricesLoaded || window.PT_OFFLINE_SITE) return;
+  pricesLoaded = true;
+  try {
+    const { prices } = await (await fetch('/api/ustawienia')).json();
+    if (prices) {
+      PRICE.base = Number(prices.basePLN) || PRICE.base;
+      PRICE.perTwoPages = Number(prices.perTwoPagesPLN) || 0;
+      PRICE.shipping = Number(prices.shippingPLN) || 0;
+      window.dispatchEvent(new Event('pt:prices'));
+    }
+  } catch { /* zostaje cennik domyślny */ }
+}
+
+// ── Logowanie (Supabase) ─────────────────────────────────────────────────────
+let clientP = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+}
+async function supabaseClient() {
+  const cfg = await getConfig();
+  if (!cfg.authReady) return null;
+  clientP = clientP || (async () => {
+    if (!window.supabase) await loadScript('/store/vendor/supabase.js');
+    return window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+  })();
+  return clientP;
+}
+async function getSession() {
+  const sb = await supabaseClient();
+  if (!sb) return null;
+  const { data } = await sb.auth.getSession();
+  return data.session;
+}
+
+window.PT = { COUNTRIES, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS };
+
+const start = () => { renderChrome(); loadPrices(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 window.addEventListener('storage', updateCartBadge);
 })();

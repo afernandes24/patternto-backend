@@ -1,0 +1,263 @@
+// shop-api.js
+// API sklepu: konfiguracja dla przeglądarki, kontakt, cennik, kody rabatowe
+// oraz panel admina. Logowanie robi Supabase Auth (jak w Akta Detektywa),
+// a serwer sprawdza token i flagę profiles.is_admin.
+//
+// Zmienne środowiskowe:
+//   SUPABASE_URL, SUPABASE_ANON_KEY       – publiczne (trafiają do przeglądarki)
+//   SUPABASE_SERVICE_ROLE_KEY             – tylko serwer (zapisy, panel admina)
+//   CONTACT_EMAIL                         – adres kontaktowy pokazywany na stronie
+
+import express from 'express';
+import fs from 'fs/promises';
+import path from 'path';
+import { createClient } from '@supabase/supabase-js';
+
+const SUPABASE_URL = process.env.SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || '';
+
+const DEFAULT_PRICES = { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 };
+const ORDER_STATUSES = ['nowe', 'oplacone', 'w_druku', 'wyslane', 'dostarczone', 'anulowane'];
+const MESSAGE_STATUSES = ['nowa', 'przeczytana', 'odpowiedziana', 'zamknieta'];
+
+const admin = SUPABASE_URL && SERVICE_KEY
+  ? createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
+
+const notReady = (res) => res.status(503).json({ error: 'Baza danych nie jest jeszcze podłączona (Supabase).' });
+
+// Prosty limit zapytań na IP (formularze)
+function limiter(max, windowMs) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const ip = (req.get('X-Forwarded-For') || req.socket.remoteAddress || '').split(',')[0].trim();
+    const now = Date.now();
+    const list = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+    if (list.length >= max) return res.status(429).json({ error: 'Za dużo prób. Spróbuj za kilka minut.' });
+    list.push(now);
+    hits.set(ip, list);
+    next();
+  };
+}
+
+const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+async function getPrices() {
+  if (!admin) return DEFAULT_PRICES;
+  const { data } = await admin.from('settings').select('value').eq('key', 'prices').maybeSingle();
+  return { ...DEFAULT_PRICES, ...(data?.value || {}) };
+}
+
+// Sprawdza token z nagłówka Authorization i flagę is_admin
+async function requireAdmin(req, res, next) {
+  if (!admin) return notReady(res);
+  const token = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!token) return res.status(401).json({ error: 'Zaloguj się.' });
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data?.user) return res.status(401).json({ error: 'Sesja wygasła. Zaloguj się ponownie.' });
+  const { data: profile } = await admin.from('profiles').select('id, email, full_name, is_admin').eq('id', data.user.id).maybeSingle();
+  if (!profile?.is_admin) return res.status(404).json({ error: 'Nie znaleziono.' });
+  req.adminUser = profile;
+  next();
+}
+
+export function shopApi({ dataDir, assetsDir }) {
+  const r = express.Router();
+  const MEDIA = { wzory: 'wzory', okladki: 'okladki' };
+  const uploadDir = (kind) => path.join(dataDir, 'media', MEDIA[kind]);
+
+  // ── Publiczne ──────────────────────────────────────────────────────────────
+  r.get('/api/config', (_req, res) => {
+    res.json({ supabaseUrl: SUPABASE_URL, supabaseAnonKey: SUPABASE_ANON_KEY, contactEmail: CONTACT_EMAIL, authReady: Boolean(SUPABASE_URL && SUPABASE_ANON_KEY) });
+  });
+
+  r.get('/api/ustawienia', async (_req, res) => {
+    try { res.json({ prices: await getPrices() }); } catch { res.json({ prices: DEFAULT_PRICES }); }
+  });
+
+  r.post('/api/kontakt', express.json({ limit: '20kb' }), limiter(5, 15 * 60 * 1000), async (req, res) => {
+    const b = req.body || {};
+    if (b.website) return res.json({ ok: true }); // pułapka na boty
+    const name = clean(b.name, 120), email = clean(b.email, 200), body = clean(b.message, 5000);
+    const topic = clean(b.topic, 80), orderNumber = clean(b.orderNumber, 40);
+    if (!name || !isEmail(email) || body.length < 5) return res.status(400).json({ error: 'Uzupełnij imię, poprawny e-mail i treść wiadomości.' });
+    if (!admin) return notReady(res);
+    const { error } = await admin.from('messages').insert({ name, email, topic, order_number: orderNumber || null, body });
+    if (error) { console.error('[kontakt]', error.message); return res.status(500).json({ error: 'Nie udało się wysłać. Spróbuj ponownie.' }); }
+    res.json({ ok: true });
+  });
+
+  r.post('/api/rabat', express.json({ limit: '2kb' }), limiter(20, 10 * 60 * 1000), async (req, res) => {
+    const code = clean(req.body?.code, 40).toUpperCase();
+    if (!code) return res.status(400).json({ error: 'Wpisz kod.' });
+    if (!admin) return notReady(res);
+    const { data } = await admin.from('discount_codes').select('*').eq('code', code).maybeSingle();
+    const today = new Date().toISOString().slice(0, 10);
+    if (!data || !data.active || (data.valid_until && data.valid_until < today) || (data.max_uses != null && data.used >= data.max_uses)) {
+      return res.status(404).json({ error: 'Ten kod jest nieprawidłowy albo wygasł.' });
+    }
+    res.json({ code: data.code, percent: data.percent, amountPLN: data.amount_grosze ? data.amount_grosze / 100 : null });
+  });
+
+  // ── Panel admina ───────────────────────────────────────────────────────────
+  const a = express.Router();
+  a.use(requireAdmin);
+  a.use(express.json({ limit: '50kb' }));
+
+  a.get('/me', (req, res) => res.json(req.adminUser));
+
+  a.get('/podsumowanie', async (_req, res) => {
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const [orders, newMsgs, users, last30] = await Promise.all([
+      admin.from('orders').select('id', { count: 'exact', head: true }),
+      admin.from('messages').select('id', { count: 'exact', head: true }).eq('status', 'nowa'),
+      admin.from('profiles').select('id', { count: 'exact', head: true }),
+      admin.from('orders').select('total_grosze, status').gte('created_at', since),
+    ]);
+    const paid = (last30.data || []).filter((o) => !['nowe', 'anulowane'].includes(o.status));
+    res.json({
+      orders: orders.count || 0,
+      newMessages: newMsgs.count || 0,
+      users: users.count || 0,
+      revenue30PLN: paid.reduce((s, o) => s + o.total_grosze, 0) / 100,
+      orders30: paid.length,
+    });
+  });
+
+  a.get('/zamowienia', async (req, res) => {
+    let q = admin.from('orders').select('*').order('created_at', { ascending: false }).limit(200);
+    if (ORDER_STATUSES.includes(req.query.status)) q = q.eq('status', req.query.status);
+    const { data, error } = await q;
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.patch('/zamowienia/:id', async (req, res) => {
+    const patch = { updated_at: new Date().toISOString() };
+    if (req.body.status !== undefined) {
+      if (!ORDER_STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Zły status.' });
+      patch.status = req.body.status;
+    }
+    if (req.body.admin_note !== undefined) patch.admin_note = clean(req.body.admin_note, 2000);
+    const { data, error } = await admin.from('orders').update(patch).eq('id', req.params.id).select().maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+
+  a.get('/wiadomosci', async (_req, res) => {
+    const { data, error } = await admin.from('messages').select('*').order('created_at', { ascending: false }).limit(300);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.patch('/wiadomosci/:id', async (req, res) => {
+    const patch = {};
+    if (req.body.status !== undefined) {
+      if (!MESSAGE_STATUSES.includes(req.body.status)) return res.status(400).json({ error: 'Zły status.' });
+      patch.status = req.body.status;
+    }
+    if (req.body.admin_note !== undefined) patch.admin_note = clean(req.body.admin_note, 2000);
+    const { data, error } = await admin.from('messages').update(patch).eq('id', req.params.id).select().maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.delete('/wiadomosci/:id', async (req, res) => {
+    const { error } = await admin.from('messages').delete().eq('id', req.params.id);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ ok: true });
+  });
+
+  a.get('/uzytkownicy', async (_req, res) => {
+    const { data, error } = await admin.from('profiles').select('id, email, full_name, is_admin, created_at').order('created_at', { ascending: false }).limit(500);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.patch('/uzytkownicy/:id', async (req, res) => {
+    if (req.params.id === req.adminUser.id) return res.status(400).json({ error: 'Nie możesz odebrać uprawnień sobie.' });
+    const { data, error } = await admin.from('profiles').update({ is_admin: Boolean(req.body.is_admin) }).eq('id', req.params.id).select().maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+
+  a.get('/ceny', async (_req, res) => res.json(await getPrices()));
+  a.put('/ceny', async (req, res) => {
+    const num = (v, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 100) / 100)) : null; };
+    const value = { basePLN: num(req.body.basePLN, 1, 5000), perTwoPagesPLN: num(req.body.perTwoPagesPLN, 0, 500), shippingPLN: num(req.body.shippingPLN, 0, 500) };
+    if (Object.values(value).some((v) => v === null)) return res.status(400).json({ error: 'Podaj poprawne kwoty.' });
+    const { error } = await admin.from('settings').upsert({ key: 'prices', value, updated_at: new Date().toISOString() });
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(value);
+  });
+
+  a.get('/rabaty', async (_req, res) => {
+    const { data, error } = await admin.from('discount_codes').select('*').order('created_at', { ascending: false });
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.post('/rabaty', async (req, res) => {
+    const code = clean(req.body.code, 40).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    const percent = req.body.percent ? Math.round(Number(req.body.percent)) : null;
+    const amount = req.body.amountPLN ? Math.round(Number(req.body.amountPLN) * 100) : null;
+    if (code.length < 3) return res.status(400).json({ error: 'Kod musi mieć min. 3 znaki (litery, cyfry, - _).' });
+    if ((percent ? 1 : 0) + (amount ? 1 : 0) !== 1) return res.status(400).json({ error: 'Podaj albo procent, albo kwotę rabatu.' });
+    if (percent && (percent < 1 || percent > 90)) return res.status(400).json({ error: 'Procent od 1 do 90.' });
+    const row = {
+      code, percent, amount_grosze: amount,
+      max_uses: req.body.maxUses ? Math.max(1, Math.round(Number(req.body.maxUses))) : null,
+      valid_until: /^\d{4}-\d{2}-\d{2}$/.test(req.body.validUntil || '') ? req.body.validUntil : null,
+      note: clean(req.body.note, 200) || null,
+    };
+    const { data, error } = await admin.from('discount_codes').insert(row).select().maybeSingle();
+    if (error) return res.status(error.code === '23505' ? 409 : 500).json({ error: error.code === '23505' ? 'Taki kod już istnieje.' : error.message });
+    res.json(data);
+  });
+  a.patch('/rabaty/:code', async (req, res) => {
+    const { data, error } = await admin.from('discount_codes').update({ active: Boolean(req.body.active) }).eq('code', req.params.code).select().maybeSingle();
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
+  });
+  a.delete('/rabaty/:code', async (req, res) => {
+    const { error } = await admin.from('discount_codes').delete().eq('code', req.params.code);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ ok: true });
+  });
+
+  // Wzory i grafiki okładek: pliki z repo (assets/…) + wgrane z panelu (Railway Volume)
+  a.get('/media/:kind', async (req, res) => {
+    const dir = MEDIA[req.params.kind];
+    if (!dir) return res.status(404).json({ error: 'Nieznany rodzaj.' });
+    const list = async (p) => { try { return (await fs.readdir(p)).filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f)); } catch { return []; } };
+    const fromRepo = await list(path.join(assetsDir, dir));
+    const uploaded = await list(uploadDir(req.params.kind));
+    res.json([...uploaded.map((name) => ({ name, source: 'panel' })), ...fromRepo.filter((n) => !uploaded.includes(n)).map((name) => ({ name, source: 'repo' }))]);
+  });
+  a.post('/media/:kind', express.raw({ type: () => true, limit: '15mb' }), async (req, res) => {
+    const dir = MEDIA[req.params.kind];
+    if (!dir) return res.status(404).json({ error: 'Nieznany rodzaj.' });
+    const original = decodeURIComponent(req.get('X-File-Name') || '');
+    const ext = (original.match(/\.(png|jpe?g|webp|svg)$/i) || [])[1]?.toLowerCase();
+    if (!ext || !req.body?.length) return res.status(400).json({ error: 'Dozwolone pliki: PNG, JPG, WEBP, SVG (do 15 MB).' });
+    if (ext === 'svg' && /<script|on\w+\s*=|javascript:/i.test(req.body.toString('utf8'))) return res.status(400).json({ error: 'Ten plik SVG zawiera skrypty – zapisz go bez nich.' });
+    const base = original.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'plik';
+    await fs.mkdir(uploadDir(req.params.kind), { recursive: true });
+    let name = `${base}.${ext}`, i = 1;
+    while (await fs.access(path.join(uploadDir(req.params.kind), name)).then(() => true, () => false)) name = `${base}-${++i}.${ext}`;
+    await fs.writeFile(path.join(uploadDir(req.params.kind), name), req.body);
+    res.json({ name, source: 'panel' });
+  });
+  a.delete('/media/:kind/:name', async (req, res) => {
+    const dir = MEDIA[req.params.kind];
+    if (!dir) return res.status(404).json({ error: 'Nieznany rodzaj.' });
+    const name = path.basename(req.params.name);
+    try { await fs.unlink(path.join(uploadDir(req.params.kind), name)); res.json({ ok: true }); }
+    catch { res.status(404).json({ error: 'Pliki z repozytorium usuwa się w GitHubie, nie w panelu.' }); }
+  });
+
+  r.use('/api/admin', a);
+  return r;
+}
+
+// Ścieżki do wgranych plików (żeby /assets/wzory/… znajdowało też pliki z panelu)
+export const mediaUploadDir = (dataDir, dir) => path.join(dataDir, 'media', dir);

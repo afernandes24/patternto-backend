@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontakt – PatternTo</title>
+<meta name="description" content="Skontaktuj się z PatternTo – pytania o albumy, zamówienia i reklamacje.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<!-- START:page -->
+<div class="site">
+  <header id="siteHeader"></header>
+  <main class="wrap page">
+
+    <h1>Kontakt</h1>
+    <p class="lead">Masz pytanie o album, zamówienie albo reklamację? Napisz – odpowiemy e-mailem.</p>
+    <div class="two-col">
+      <form class="form card" id="contactForm" novalidate>
+        <label>Imię<input name="name" autocomplete="name" required maxlength="120"></label>
+        <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+        <label>Temat
+          <select name="topic">
+            <option>Pytanie o album</option>
+            <option>Zamówienie</option>
+            <option>Reklamacja</option>
+            <option>Współpraca</option>
+            <option>Inne</option>
+          </select>
+        </label>
+        <label>Numer zamówienia <span class="opt">(jeśli dotyczy)</span><input name="orderNumber" maxlength="40"></label>
+        <label>Wiadomość<textarea name="message" required maxlength="5000"></textarea></label>
+        <label class="hp" aria-hidden="true">Strona www<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="small">Wysyłając wiadomość, przekazujesz nam swoje dane w celu odpowiedzi. Szczegóły w <a href="/polityka-prywatnosci">Polityce prywatności</a>.</p>
+        <div id="contactMsg" role="status" aria-live="polite"></div>
+        <button class="s-btn s-btn-primary" type="submit">Wyślij wiadomość</button>
+      </form>
+      <div class="card prose">
+        <h2 style="margin-top:0">Inne sposoby kontaktu</h2>
+        <p>E-mail: <span id="contactEmail"><span class="todo">[DO UZUPEŁNIENIA: e-mail sklepu]</span></span></p>
+        <p><strong>Reklamacja?</strong> Podaj numer zamówienia i dołącz zdjęcia problemu w odpowiedzi na nasz e-mail. Zasady: <a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a>.</p>
+        <p>Odpowiadamy zwykle w ciągu 1–2 dni roboczych.</p>
+      </div>
+    </div>
+  </main>
+  <footer id="siteFooter"></footer>
+</div>
+<!-- END:page -->
+<script src="/store/common.js"></script>
+<script src="/store/kontakt.js"></script>
+</body>
+</html>

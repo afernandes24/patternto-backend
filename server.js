@@ -14,6 +14,7 @@ import fs                   from 'fs/promises';
 import path                 from 'path';
 import { fileURLToPath }    from 'url';
 import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
+import { shopApi, mediaUploadDir } from './shop-api.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -78,9 +79,25 @@ app.get('/health', (_req, res) => {
 
 // ── Nowy sklep (bez Shopify): edytor i strony sklepu z folderu store/ ────────
 const STORE_DIR = path.join(__dirname, 'store');
-app.get('/', (_req, res) => res.sendFile(path.join(STORE_DIR, 'home.html')));
-app.get('/edytor', (_req, res) => res.sendFile(path.join(STORE_DIR, 'editor.html')));
-app.get('/koszyk', (_req, res) => res.sendFile(path.join(STORE_DIR, 'cart.html')));
+const DATA_DIR = process.env.DATA_DIR || path.dirname(PDF_DIR);
+const PAGES = {
+  '/': 'home.html', '/edytor': 'editor.html', '/koszyk': 'cart.html',
+  '/jak-to-dziala': 'jak-to-dziala.html', '/o-nas': 'o-nas.html', '/faq': 'faq.html', '/kontakt': 'kontakt.html',
+  '/logowanie': 'auth.html', '/rejestracja': 'auth.html', '/nie-pamietam-hasla': 'auth.html', '/konto': 'auth.html', '/konto/nowe-haslo': 'auth.html',
+  '/admin': 'admin.html',
+  '/regulamin': 'legal.html', '/polityka-prywatnosci': 'legal.html', '/polityka-cookies': 'legal.html',
+  '/zwroty-i-reklamacje': 'legal.html', '/dostawa': 'legal.html', '/nota-prawna': 'legal.html',
+};
+for (const [route, file] of Object.entries(PAGES)) {
+  app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));
+}
+// Przeglądarkowa wersja Supabase (logowanie) – z node_modules, bez CDN
+app.use('/store/vendor', express.static(path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd'), { maxAge: '1d' }));
+// API sklepu: kontakt, cennik, rabaty, panel admina
+app.use(shopApi({ dataDir: DATA_DIR, assetsDir: path.join(__dirname, 'assets') }));
+// Wzory i grafiki wgrane z panelu admina (Railway Volume) – pod tymi samymi adresami co pliki z repo
+app.use('/assets/wzory', express.static(mediaUploadDir(DATA_DIR, 'wzory')));
+app.use('/assets/okladki', express.static(mediaUploadDir(DATA_DIR, 'okladki')));
 app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 
 // Listy plików do edytora: naklejki, wzory okładki, grafiki na okładkę.
@@ -90,14 +107,15 @@ const MEDIA_EXT = /\.(png|jpe?g|webp|svg)$/i;
 app.get('/api/media/:kind', async (req, res) => {
   const dir = MEDIA_DIRS[req.params.kind];
   if (!dir) return res.status(404).json({ error: 'Unknown media kind' });
-  try {
-    const files = (await fs.readdir(path.join(__dirname, 'assets', dir)))
-      .filter((f) => MEDIA_EXT.test(f) && !f.startsWith('.') && !(dir === 'stickers' && !/^s\d+\.png$/.test(f)))
-      .sort((a, b) => a.localeCompare(b, 'pl', { numeric: true }));
-    res.set('Cache-Control', 'public, max-age=300').json(files);
-  } catch {
-    res.json([]);
-  }
+  const list = async (p) => { try { return await fs.readdir(p); } catch { return []; } };
+  const names = new Set([
+    ...(await list(path.join(__dirname, 'assets', dir))),
+    ...(dir === 'stickers' ? [] : await list(mediaUploadDir(DATA_DIR, dir))),
+  ]);
+  const files = [...names]
+    .filter((f) => MEDIA_EXT.test(f) && !f.startsWith('.') && !(dir === 'stickers' && !/^s\d+\.png$/.test(f)))
+    .sort((a, b) => a.localeCompare(b, 'pl', { numeric: true }));
+  res.set('Cache-Control', 'no-cache').json(files);
 });
 
 // ── Static assets (logo, stickers) ──────────────────────────────────────────

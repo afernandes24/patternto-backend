@@ -132,6 +132,7 @@ function render() {
 }
 
 window.PTHome = { render };
+window.addEventListener('pt:prices', render);
 loadMap();
 render();
 window.PT.updateCartBadge();

@@ -1,0 +1,269 @@
+/* PatternTo – panel admina.
+ * Wejście tylko dla kont z profiles.is_admin = true (serwer sprawdza token przy każdym zapytaniu).
+ * Działy: Pulpit, Zamówienia, Wiadomości, Wzory i grafiki, Użytkownicy, Ceny, Kody rabatowe. */
+(() => {
+'use strict';
+const { esc } = window.PT;
+const root = document.getElementById('adminRoot');
+const OFFLINE = Boolean(window.PT_OFFLINE_SITE);
+const go = (href) => { if (window.PT_NAVIGATE) window.PT_NAVIGATE(href); else location.href = href; };
+const zl = (v) => `${Number(v).toFixed(2).replace('.', ',')} zł`;
+const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane' };
+const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
+const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
+let section = 'pulpit';
+
+// ── Dane przykładowe (tylko w wersji podglądowej bez serwera) ────────────────
+const demo = (() => {
+  const now = Date.now();
+  const d = (h) => new Date(now - h * 3600000).toISOString();
+  return {
+    me: { email: 'admin@przyklad.pl', full_name: 'Admin', is_admin: true, id: 'me' },
+    orders: [
+      { id: 'o3', number: 1003, created_at: d(3), email: 'ania@przyklad.pl', full_name: 'Anna Wiśniewska', items: [{ dest: 'GR', pages: 40 }], total_grosze: 17900, status: 'oplacone', pdf_urls: ['#'], gelato_status: 'created', admin_note: '' },
+      { id: 'o2', number: 1002, created_at: d(30), email: 'tomek@przyklad.pl', full_name: 'Tomasz Lis', items: [{ dest: 'HR', pages: 60 }, { dest: 'IT', pages: 30 }], total_grosze: 37800, status: 'w_druku', pdf_urls: ['#', '#'], gelato_status: 'in_production', admin_note: 'Prosił o szybką wysyłkę' },
+      { id: 'o1', number: 1001, created_at: d(120), email: 'ola@przyklad.pl', full_name: 'Aleksandra Nowicka', items: [{ dest: 'ME', pages: 24 }], total_grosze: 13100, status: 'wyslane', pdf_urls: ['#'], gelato_status: 'shipped', admin_note: '' },
+    ],
+    messages: [
+      { id: 'm2', created_at: d(2), name: 'Kasia', email: 'kasia@przyklad.pl', topic: 'Pytanie o album', order_number: '', body: 'Czy mogę zrobić album z dwóch krajów naraz?', status: 'nowa', admin_note: '' },
+      { id: 'm1', created_at: d(50), name: 'Tomasz', email: 'tomek@przyklad.pl', topic: 'Zamówienie', order_number: '1002', body: 'Kiedy album zostanie wysłany?', status: 'odpowiedziana', admin_note: 'Odpisane 12.12' },
+    ],
+    users: [
+      { id: 'me', email: 'admin@przyklad.pl', full_name: 'Admin', is_admin: true, created_at: d(500) },
+      { id: 'u2', email: 'ania@przyklad.pl', full_name: 'Anna', is_admin: false, created_at: d(5) },
+      { id: 'u3', email: 'tomek@przyklad.pl', full_name: 'Tomasz', is_admin: false, created_at: d(40) },
+    ],
+    prices: { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 },
+    codes: [{ code: 'WITAJ10', percent: 10, amount_grosze: null, used: 4, max_uses: 100, valid_until: null, active: true, note: 'Dla nowych klientów' }],
+    media: {
+      wzory: Object.keys(window.PT_MEDIA?.wzory || {}).map((name) => ({ name, source: 'repo' })),
+      okladki: Object.keys(window.PT_MEDIA?.okladki || {}).map((name) => ({ name, source: 'repo' })),
+    },
+  };
+})();
+
+async function demoApi(method, url, body) {
+  const [, , , res, id] = url.split('/');
+  const find = (list, key = 'id') => list.find((x) => x[key] === decodeURIComponent(id));
+  if (res === 'me') return demo.me;
+  if (res === 'podsumowanie') return { orders: demo.orders.length, newMessages: demo.messages.filter((m) => m.status === 'nowa').length, users: demo.users.length, revenue30PLN: demo.orders.reduce((s, o) => s + o.total_grosze, 0) / 100, orders30: demo.orders.length };
+  if (res?.startsWith('zamowienia')) { if (method === 'PATCH') return Object.assign(find(demo.orders), body); return demo.orders; }
+  if (res === 'wiadomosci') { if (method === 'PATCH') return Object.assign(find(demo.messages), body); if (method === 'DELETE') { demo.messages = demo.messages.filter((m) => m.id !== id); return {}; } return demo.messages; }
+  if (res === 'uzytkownicy') { if (method === 'PATCH') return Object.assign(find(demo.users), body); return demo.users; }
+  if (res === 'ceny') { if (method === 'PUT') Object.assign(demo.prices, body); return demo.prices; }
+  if (res === 'rabaty') {
+    if (method === 'POST') { const c = { code: body.code.toUpperCase(), percent: body.percent ? +body.percent : null, amount_grosze: body.amountPLN ? body.amountPLN * 100 : null, used: 0, max_uses: body.maxUses || null, valid_until: body.validUntil || null, active: true, note: body.note }; demo.codes.unshift(c); return c; }
+    if (method === 'PATCH') return Object.assign(find(demo.codes, 'code'), body);
+    if (method === 'DELETE') { demo.codes = demo.codes.filter((c) => c.code !== decodeURIComponent(id)); return {}; }
+    return demo.codes;
+  }
+  if (res === 'media') {
+    const kind = id;
+    if (method === 'POST') { const item = { name: body.name, source: 'panel', preview: body.preview }; demo.media[kind].unshift(item); return item; }
+    if (method === 'DELETE') { demo.media[kind] = demo.media[kind].filter((m) => m.name !== decodeURIComponent(url.split('/')[5])); return {}; }
+    return demo.media[kind];
+  }
+  return {};
+}
+
+// ── Zapytania do API (z tokenem zalogowanego admina) ─────────────────────────
+async function api(method, url, body, raw) {
+  if (OFFLINE) return demoApi(method, url, body);
+  const session = await window.PT.getSession();
+  const headers = { Authorization: `Bearer ${session?.access_token || ''}` };
+  let payload;
+  if (raw) { headers['Content-Type'] = 'application/octet-stream'; headers['X-File-Name'] = encodeURIComponent(raw.name); payload = raw; }
+  else if (body) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
+  const res = await fetch(url, { method, headers, body: payload });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(json.error || `Błąd ${res.status}`); e.status = res.status; throw e; }
+  return json;
+}
+
+const flash = (text, type = 'ok') => {
+  const box = document.getElementById('adminFlash');
+  box.className = `form-msg ${type}`;
+  box.textContent = text;
+  clearTimeout(flash.t);
+  flash.t = setTimeout(() => { box.className = ''; box.textContent = ''; }, 3500);
+};
+const sel = (opts, value, attrs = '') => `<select ${attrs}>${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === value ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+
+// ── Działy ───────────────────────────────────────────────────────────────────
+async function viewPulpit(el) {
+  const s = await api('GET', '/api/admin/podsumowanie');
+  el.innerHTML = `<div class="stats">
+    <div class="card stat"><span>Zamówienia (wszystkie)</span><strong>${s.orders}</strong></div>
+    <div class="card stat"><span>Przychód – 30 dni</span><strong>${zl(s.revenue30PLN)}</strong><small>${s.orders30} opłaconych zamówień</small></div>
+    <div class="card stat"><span>Nowe wiadomości</span><strong>${s.newMessages}</strong></div>
+    <div class="card stat"><span>Konta klientów</span><strong>${s.users}</strong></div>
+  </div>
+  <p class="small" style="margin-top:18px">Zamówienia pojawią się tu po podłączeniu płatności Stripe i wysyłki do Gelato.</p>`;
+}
+
+async function viewZamowienia(el) {
+  const filter = el.dataset.filter || '';
+  const list = await api('GET', `/api/admin/zamowienia${filter ? `?status=${filter}` : ''}`);
+  el.innerHTML = `<div class="admin-bar"><label class="small">Status: ${sel({ '': 'Wszystkie', ...ORDER_STATUS }, filter, 'id="orderFilter"')}</label></div>
+  ${list.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Nr</th><th>Data</th><th>Klient</th><th>Albumy</th><th>Kwota</th><th>Status</th><th>PDF / Gelato</th><th>Notatka</th></tr></thead><tbody>
+  ${list.map((o) => `<tr data-id="${esc(o.id)}">
+    <td><strong>${o.number}</strong></td><td>${date(o.created_at)}</td>
+    <td>${esc(o.full_name || '')}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></td>
+    <td>${(o.items || []).map((i) => `${esc(window.PT.COUNTRIES[i.dest] || i.dest || '')}, ${i.pages} str.`).join('<br>')}</td>
+    <td>${zl(o.total_grosze / 100)}</td>
+    <td>${sel(ORDER_STATUS, o.status, 'data-act="status"')}</td>
+    <td>${(o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">${esc(o.gelato_status || 'brak w Gelato')}</span></td>
+    <td><textarea data-act="note" rows="2">${esc(o.admin_note || '')}</textarea></td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="small">Brak zamówień.</p>'}`;
+  el.querySelector('#orderFilter').addEventListener('change', (e) => { el.dataset.filter = e.target.value; viewZamowienia(el); });
+  el.querySelectorAll('tr[data-id]').forEach((tr) => {
+    tr.querySelector('[data-act=status]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { status: e.target.value }); flash('Zapisano status.'); });
+    tr.querySelector('[data-act=note]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { admin_note: e.target.value }); flash('Zapisano notatkę.'); });
+  });
+}
+
+async function viewWiadomosci(el) {
+  const list = await api('GET', '/api/admin/wiadomosci');
+  el.innerHTML = list.length ? list.map((m) => `<article class="card msg" data-id="${esc(m.id)}">
+    <header><div><strong>${esc(m.name)}</strong> · <a href="mailto:${esc(m.email)}?subject=${encodeURIComponent(`Re: ${m.topic || 'Wiadomość'} – PatternTo`)}">${esc(m.email)}</a><br>
+      <span class="small">${date(m.created_at)} · ${esc(m.topic || '')}${m.order_number ? ` · zamówienie ${esc(m.order_number)}` : ''}</span></div>
+      ${sel(MSG_STATUS, m.status, 'data-act="status"')}</header>
+    <p class="msg-body">${esc(m.body)}</p>
+    <div class="row-gap"><textarea data-act="note" rows="2" placeholder="Notatka (widzi tylko admin)">${esc(m.admin_note || '')}</textarea>
+    <a class="s-btn" href="mailto:${esc(m.email)}?subject=${encodeURIComponent(`Re: ${m.topic || 'Wiadomość'} – PatternTo`)}">Odpowiedz e-mailem</a>
+    <button class="s-btn danger" type="button" data-act="del">Usuń</button></div></article>`).join('') : '<p class="small">Brak wiadomości.</p>';
+  el.querySelectorAll('.msg').forEach((m) => {
+    const id = m.dataset.id;
+    m.querySelector('[data-act=status]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/wiadomosci/${id}`, { status: e.target.value }); flash('Zapisano.'); });
+    m.querySelector('[data-act=note]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/wiadomosci/${id}`, { admin_note: e.target.value }); flash('Zapisano notatkę.'); });
+    m.querySelector('[data-act=del]').addEventListener('click', async () => { if (!confirmInline(m)) return; await api('DELETE', `/api/admin/wiadomosci/${id}`); flash('Usunięto wiadomość.'); viewWiadomosci(el); });
+  });
+}
+// Potwierdzenie bez okienek przeglądarki: pierwszy klik zmienia napis, drugi usuwa
+function confirmInline(scope) {
+  const b = scope.querySelector('[data-act=del]');
+  if (b.dataset.sure) return true;
+  b.dataset.sure = '1';
+  b.textContent = 'Kliknij ponownie, aby usunąć';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = 'Usuń'; }, 4000);
+  return false;
+}
+
+async function viewMedia(el) {
+  const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowe PNG lub SVG z przezroczystym tłem.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
+  const data = await Promise.all(kinds.map(([k]) => api('GET', `/api/admin/media/${k}`)));
+  el.innerHTML = kinds.map(([k, title, tip], i) => `<section class="card" data-kind="${k}" style="margin-bottom:20px">
+    <h2 style="margin-top:0;font-size:20px">${title}</h2><p class="small">${tip} Pliki wgrane tutaj od razu pojawiają się w edytorze.</p>
+    <label class="s-btn s-btn-primary" style="width:max-content">Wgraj pliki<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple class="sr-only"></label>
+    <div class="media-grid">${data[i].map((m) => `<figure data-name="${esc(m.name)}"><img src="${esc(m.preview || (window.PT_MEDIA ? window.PT_MEDIA[k]?.[m.name] : `/assets/${k}/${encodeURIComponent(m.name)}`) || '')}" alt="" loading="lazy">
+      <figcaption>${esc(m.name)}<br>${m.source === 'panel' ? '<button type="button" class="linklike" data-act="del">Usuń</button>' : '<span class="small">z repozytorium</span>'}</figcaption></figure>`).join('') || '<p class="small">Brak plików.</p>'}</div></section>`).join('');
+  el.querySelectorAll('section[data-kind]').forEach((sec) => {
+    const kind = sec.dataset.kind;
+    sec.querySelector('input[type=file]').addEventListener('change', async (e) => {
+      const files = [...e.target.files];
+      for (const f of files) {
+        if (OFFLINE) await api('POST', `/api/admin/media/${kind}`, { name: f.name, preview: URL.createObjectURL(f) });
+        else await api('POST', `/api/admin/media/${kind}`, null, f);
+      }
+      flash(`Wgrano ${files.length} plik(i).`);
+      viewMedia(el);
+    });
+    sec.querySelectorAll('[data-act=del]').forEach((b) => b.addEventListener('click', async () => {
+      const name = b.closest('figure').dataset.name;
+      await api('DELETE', `/api/admin/media/${kind}/${encodeURIComponent(name)}`);
+      flash('Usunięto plik.');
+      viewMedia(el);
+    }));
+  });
+}
+
+async function viewUzytkownicy(el) {
+  const list = await api('GET', '/api/admin/uzytkownicy');
+  const me = await api('GET', '/api/admin/me');
+  el.innerHTML = `<div class="table-wrap"><table class="admin-table"><thead><tr><th>E-mail</th><th>Imię</th><th>Konto od</th><th>Administrator</th></tr></thead><tbody>
+    ${list.map((u) => `<tr data-id="${esc(u.id)}"><td><a href="mailto:${esc(u.email)}">${esc(u.email)}</a></td><td>${esc(u.full_name || '–')}</td><td>${date(u.created_at)}</td>
+    <td><label class="check"><input type="checkbox" ${u.is_admin ? 'checked' : ''} ${u.id === me.id ? 'disabled' : ''}> ${u.id === me.id ? 'to Ty' : 'admin'}</label></td></tr>`).join('')}
+  </tbody></table></div>`;
+  el.querySelectorAll('tr[data-id] input[type=checkbox]').forEach((c) => c.addEventListener('change', async (e) => {
+    try { await api('PATCH', `/api/admin/uzytkownicy/${e.target.closest('tr').dataset.id}`, { is_admin: e.target.checked }); flash(e.target.checked ? 'Nadano uprawnienia admina.' : 'Odebrano uprawnienia admina.'); }
+    catch (err) { flash(err.message, 'err'); e.target.checked = !e.target.checked; }
+  }));
+}
+
+async function viewCeny(el) {
+  const p = await api('GET', '/api/admin/ceny');
+  const calc = (pages, b, s) => b + Math.max(0, (pages - 20) / 2) * s;
+  const table = (b, s, ship) => [20, 30, 40, 50, 60, 80, 100].map((n) => `<tr><td>${n} stron</td><td>${zl(calc(n, b, s))}</td><td>${zl(calc(n, b, s) + ship)}</td></tr>`).join('');
+  el.innerHTML = `<div class="two-col"><form class="form card" id="pricesForm" style="max-width:none"><h2 style="margin:0;font-size:20px">Cennik albumów</h2>
+    <label>Cena za 20 stron (zł)<input name="basePLN" type="number" step="0.01" min="1" value="${p.basePLN}" required></label>
+    <label>Dopłata za każde kolejne 2 strony (zł)<input name="perTwoPagesPLN" type="number" step="0.01" min="0" value="${p.perTwoPagesPLN}" required></label>
+    <label>Koszt dostawy (zł)<input name="shippingPLN" type="number" step="0.01" min="0" value="${p.shippingPLN}" required></label>
+    <button class="s-btn s-btn-primary" type="submit">Zapisz cennik</button></form>
+    <div class="card"><h2 style="margin-top:0;font-size:20px">Podgląd cen</h2><table class="admin-table"><thead><tr><th>Album</th><th>Cena</th><th>Z dostawą</th></tr></thead><tbody id="priceTable">${table(p.basePLN, p.perTwoPagesPLN, p.shippingPLN)}</tbody></table></div></div>`;
+  const form = el.querySelector('#pricesForm');
+  form.addEventListener('input', () => { const d = Object.fromEntries(new FormData(form)); el.querySelector('#priceTable').innerHTML = table(+d.basePLN || 0, +d.perTwoPagesPLN || 0, +d.shippingPLN || 0); });
+  form.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('PUT', '/api/admin/ceny', Object.fromEntries(new FormData(form))); flash('Zapisano cennik – ceny na stronie już się zmieniły.'); } catch (err) { flash(err.message, 'err'); } });
+}
+
+async function viewRabaty(el) {
+  const list = await api('GET', '/api/admin/rabaty');
+  el.innerHTML = `<div class="two-col"><form class="form card" id="codeForm" style="max-width:none"><h2 style="margin:0;font-size:20px">Nowy kod</h2>
+    <label>Kod<input name="code" required maxlength="40" placeholder="np. LATO2027" style="text-transform:uppercase"></label>
+    <label>Rabat w %<span class="opt">albo kwota poniżej</span><input name="percent" type="number" min="1" max="90"></label>
+    <label>Rabat kwotowy (zł)<input name="amountPLN" type="number" min="1" step="0.01"></label>
+    <label>Limit użyć <span class="opt">(puste = bez limitu)</span><input name="maxUses" type="number" min="1"></label>
+    <label>Ważny do <span class="opt">(opcjonalnie)</span><input name="validUntil" type="date"></label>
+    <label>Notatka <span class="opt">(opcjonalnie)</span><input name="note" maxlength="200"></label>
+    <button class="s-btn s-btn-primary" type="submit">Dodaj kod</button></form>
+    <div class="card"><h2 style="margin-top:0;font-size:20px">Kody</h2>${list.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Kod</th><th>Rabat</th><th>Użycia</th><th>Ważny do</th><th>Aktywny</th><th></th></tr></thead><tbody>
+    ${list.map((c) => `<tr data-code="${esc(c.code)}"><td><strong>${esc(c.code)}</strong>${c.note ? `<br><span class="small">${esc(c.note)}</span>` : ''}</td><td>${c.percent ? `${c.percent}%` : zl(c.amount_grosze / 100)}</td>
+      <td>${c.used}${c.max_uses ? ` / ${c.max_uses}` : ''}</td><td>${c.valid_until || '–'}</td>
+      <td><input type="checkbox" data-act="active" ${c.active ? 'checked' : ''} aria-label="Aktywny"></td><td><button type="button" class="linklike" data-act="del">Usuń</button></td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="small">Brak kodów.</p>'}</div></div>`;
+  const form = el.querySelector('#codeForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/rabaty', Object.fromEntries(new FormData(form))); flash('Dodano kod.'); viewRabaty(el); } catch (err) { flash(err.message, 'err'); }
+  });
+  el.querySelectorAll('tr[data-code]').forEach((tr) => {
+    const code = encodeURIComponent(tr.dataset.code);
+    tr.querySelector('[data-act=active]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/rabaty/${code}`, { active: e.target.checked }); flash('Zapisano.'); });
+    tr.querySelector('[data-act=del]').addEventListener('click', async () => { if (!confirmInline(tr)) return; await api('DELETE', `/api/admin/rabaty/${code}`); flash('Usunięto kod.'); viewRabaty(el); });
+  });
+}
+
+const VIEWS = { pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
+
+async function show(name) {
+  section = name;
+  root.querySelectorAll('.admin-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.s === name)));
+  const el = root.querySelector('#adminBody');
+  el.innerHTML = '<p class="small">Wczytuję…</p>';
+  try { await VIEWS[name](el); } catch (err) { el.innerHTML = `<div class="form-msg err">${esc(err.message)}</div>`; }
+}
+
+async function render() {
+  document.title = 'Panel admina – PatternTo';
+  const cfg = await window.PT.getConfig();
+  if (!OFFLINE) {
+    if (!cfg.authReady) { root.innerHTML = '<h1>Panel admina</h1><div class="form-msg info">Panel będzie dostępny po podłączeniu bazy danych (Supabase).</div>'; return; }
+    const session = await window.PT.getSession();
+    if (!session) { go(`/logowanie?next=${encodeURIComponent('/admin')}`); return; }
+    try { await api('GET', '/api/admin/me'); } catch (err) {
+      root.innerHTML = err.status === 404 ? '<h1>Nie znaleziono strony</h1><p><a href="/">Wróć na stronę główną</a></p>' : `<h1>Panel admina</h1><div class="form-msg err">${esc(err.message)}</div>`;
+      return;
+    }
+  }
+  root.innerHTML = `<div class="admin-head"><h1>Panel admina</h1>${OFFLINE ? '<span class="badge">Podgląd z przykładowymi danymi</span>' : ''}</div>
+    <div class="admin-tabs" role="tablist">${SECTIONS.map(([k, n]) => `<button type="button" role="tab" data-s="${k}" aria-selected="false">${n}</button>`).join('')}</div>
+    <div id="adminFlash" role="status" aria-live="polite"></div>
+    <div id="adminBody"></div>`;
+  root.querySelectorAll('.admin-tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.s)));
+  show(section);
+}
+
+window.PTAdmin = { render };
+render();
+})();

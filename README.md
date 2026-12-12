@@ -48,6 +48,23 @@ Pod adresem `/edytor` (pliki w `store/`). Wszystko na stronie jest **elementem**
 
 Do sprawdzenia z Gelato: liczba wyklejek (`ENDPAPER_PAGES`) i grubość grzbietu dla dowolnej liczby stron (`spineMm`).
 
+
+### Strony sklepu
+
+`/jak-to-dziala`, `/o-nas`, `/faq`, `/kontakt` (formularz → panel admina), polityki: `/regulamin`, `/polityka-prywatnosci`, `/polityka-cookies`, `/zwroty-i-reklamacje` (brak zwrotów – produkt personalizowany, art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta), `/dostawa`, `/nota-prawna`. Dane sprzedawcy i pola do uzupełnienia: na górze `store/legal.js`.
+
+### Logowanie i panel admina (jak w Akta Detektywa)
+
+Supabase Auth: e-mail + hasło, potwierdzenie e-maila, reset hasła, `/konto` (zamówienia, dane, zmiana hasła). Panel `/admin` tylko dla `profiles.is_admin = true` – serwer sprawdza token przy każdym zapytaniu. Działy: pulpit, zamówienia (status, PDF, Gelato, notatki), wiadomości z kontaktu, wzory i grafiki okładek (wgrywanie na Railway Volume), użytkownicy, ceny, kody rabatowe.
+
+**Uruchomienie krok po kroku**
+1. Supabase → New project (region Frankfurt).
+2. SQL Editor → wklej `supabase/schema.sql` → Run (tworzy tabele i uprawnienia).
+3. Authentication → URL Configuration: Site URL = adres sklepu, Redirect URLs: `https://<adres>/konto`, `https://<adres>/konto/nowe-haslo`.
+4. Railway → Variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API), `CONTACT_EMAIL`.
+5. Załóż konto na stronie (`/rejestracja`), potem w SQL Editor: `update public.profiles set is_admin = true where email = 'twoj@email.pl';`
+6. Wejdź na `/admin`.
+
 ## Technologie
 
 **Node.js** · **Express** · **Puppeteer** · **@sparticuz/chromium** · **PostgreSQL** · **Railway** (Nixpacks, Volumes) · **Shopify** · **Gelato**
