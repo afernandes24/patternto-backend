@@ -72,6 +72,22 @@ app.use(express.json({ limit: '50mb' }));
 app.set('trust proxy', true);
 app.use(cors);
 
+// ── Tryb przed startem: Google i inne wyszukiwarki NIE indeksują strony ──────
+// Domyślnie włączony. Gdy sklep ruszy, ustaw w Railway zmienną SITE_LIVE=1.
+const SITE_LIVE = process.env.SITE_LIVE === '1';
+if (!SITE_LIVE) app.use((_req, res, next) => { res.set('X-Robots-Tag', 'noindex, nofollow'); next(); });
+app.get('/robots.txt', (req, res) => {
+  const base = (process.env.PUBLIC_BASE_URL || `https://${req.get('host')}`).replace(/\/$/, '');
+  res.type('text/plain').send(SITE_LIVE
+    ? `User-agent: *\nDisallow: /admin\nDisallow: /konto\nDisallow: /koszyk\nDisallow: /api/\nDisallow: /wiadomosc/\nSitemap: ${base}/sitemap.xml\n`
+    : 'User-agent: *\nDisallow: /\n');
+});
+app.get('/sitemap.xml', (req, res) => {
+  const base = (process.env.PUBLIC_BASE_URL || `https://${req.get('host')}`).replace(/\/$/, '');
+  const urls = ['/', '/jak-to-dziala', '/o-nas', '/faq', '/kontakt', '/regulamin', '/polityka-prywatnosci', '/zwroty-i-reklamacje', '/dostawa'];
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
+});
+
 // ── GET /health ───────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
