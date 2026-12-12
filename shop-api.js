@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 // shop-api.js
 // API sklepu: konfiguracja dla przeglądarki, kontakt, cennik, kody rabatowe
 // oraz panel admina. Logowanie robi Supabase Auth (jak w Akta Detektywa),
@@ -323,6 +324,59 @@ export function shopApi({ dataDir, assetsDir }) {
     const name = path.basename(req.params.name);
     try { await fs.unlink(path.join(uploadDir(req.params.kind), name)); res.json({ ok: true }); }
     catch { res.status(404).json({ error: 'Pliki z repozytorium usuwa się w GitHubie, nie w panelu.' }); }
+  });
+
+  // ── Gotowe okładki (pełny przód okładki, przypisany do kraju) ───────────────
+  // Pliki: <DATA_DIR>/media/gotowe-okladki/, opis: <DATA_DIR>/gotowe-okladki.json
+  const readyDir = path.join(dataDir, 'media', 'gotowe-okladki');
+  const readyFile = path.join(dataDir, 'gotowe-okladki.json');
+  const readReady = async () => { try { return JSON.parse(await fs.readFile(readyFile, 'utf8')); } catch { return []; } };
+  const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list, null, 1)); };
+  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0 });
+  r.get('/api/gotowe-okladki', async (req, res) => {
+    const kraj = String(req.query.kraj || '').toUpperCase();
+    const list = (await readReady()).filter((c) => c.active !== false && (!kraj || c.country === kraj)).sort((x, y) => (x.order || 0) - (y.order || 0));
+    res.set('Cache-Control', 'no-store').json(list.map(pub));
+  });
+  a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).map((c) => ({ ...pub(c), active: c.active !== false }))));
+  a.post('/gotowe-okladki', express.raw({ type: () => true, limit: '25mb' }), async (req, res) => {
+    const country = String(req.query.kraj || '').toUpperCase();
+    const name = clean(req.query.nazwa, 80);
+    const bg = /^#[0-9a-f]{6}$/i.test(req.query.tlo || '') ? req.query.tlo : '#EADFD5';
+    const original = decodeURIComponent(req.get('X-File-Name') || '');
+    const ext = (original.match(/\.(png|jpe?g|webp)$/i) || [])[1]?.toLowerCase();
+    if (!/^[A-Z]{2}$/.test(country)) return res.status(400).json({ error: 'Wybierz kraj.' });
+    if (!ext || !req.body?.length) return res.status(400).json({ error: 'Dozwolone pliki: PNG, JPG, WEBP (do 25 MB).' });
+    const id = crypto.randomUUID().slice(0, 8);
+    const file = `${country}-${id}.${ext === 'jpeg' ? 'jpg' : ext}`;
+    await fs.mkdir(readyDir, { recursive: true });
+    await fs.writeFile(path.join(readyDir, file), req.body);
+    const list = await readReady();
+    const item = { id, country, name: name || `Okładka ${list.filter((c) => c.country === country).length + 1}`, file, hasTitle: req.query.maNazwe === '1', bg, active: true, order: list.length, created_at: new Date().toISOString() };
+    list.push(item);
+    await writeReady(list);
+    res.json(pub(item));
+  });
+  a.patch('/gotowe-okladki/:id', express.json(), async (req, res) => {
+    const list = await readReady();
+    const c = list.find((x) => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'Nie znaleziono.' });
+    const b = req.body || {};
+    if (typeof b.name === 'string') c.name = clean(b.name, 80) || c.name;
+    if (typeof b.hasTitle === 'boolean') c.hasTitle = b.hasTitle;
+    if (typeof b.active === 'boolean') c.active = b.active;
+    if (/^#[0-9a-f]{6}$/i.test(b.bg || '')) c.bg = b.bg;
+    if (/^[A-Z]{2}$/.test(b.country || '')) c.country = b.country;
+    await writeReady(list);
+    res.json(pub(c));
+  });
+  a.delete('/gotowe-okladki/:id', async (req, res) => {
+    const list = await readReady();
+    const c = list.find((x) => x.id === req.params.id);
+    if (!c) return res.status(404).json({ error: 'Nie znaleziono.' });
+    await fs.unlink(path.join(readyDir, path.basename(c.file))).catch(() => {});
+    await writeReady(list.filter((x) => x.id !== c.id));
+    res.json({ ok: true });
   });
 
   r.use('/api/admin', a);

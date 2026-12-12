@@ -60,8 +60,8 @@ function postmark(top, bottom, { size = 132, color = '#C47A8E', rotate = -12, wa
   </svg>`;
 }
 
-const LOGO = '<img src="/store/img/logo.png" alt="PatternTo" width="468" height="86">';
-const LOGO_FOOT = '<img src="/store/img/logo-full-light.png" alt="PatternTo – memories, patterned." width="468" height="108">';
+const LOGO = '<img src="/store/img/logo.png" alt="PatternTo" width="1070" height="130">';
+const LOGO_FOOT = '<img src="/store/img/logo-full-light.png" alt="PatternTo" width="1070" height="130">';
 
 function renderChrome() {
   const here = currentPath();

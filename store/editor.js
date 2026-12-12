@@ -391,7 +391,13 @@ function buildPage(key, opts) {
     const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : mediaSrc('wzory', page.pattern);
     if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100) }));
   }
-  page.elements.forEach((e) => { const n = buildEl(e, opts); if (n) root.append(n); });
+  // Gotowa okładka: obrazek na całym przodzie (ze spadem)
+  if (isCover && page.template) {
+    const g = coverGeom(state.pages.length);
+    const src = opts.mode === 'print' ? opts.printMedia.get('template') : page.template.url;
+    if (src) root.append(el('div', { class: 'cover-template', style: { position: 'absolute', left: mm(g.frontX), top: 0, width: mm(w - g.frontX), height: mm(h), backgroundImage: `url("${src}")`, backgroundSize: 'cover', backgroundPosition: 'center' } }));
+  }
+  page.elements.forEach((e) => { if (e.hidden) return; const n = buildEl(e, opts); if (n) root.append(n); });
   if (isCover) decorateCover(root, opts);
   return root;
 }
@@ -466,7 +472,7 @@ function decorateCover(root, opts) {
   }));
   // Logo PATTERN.TO z tyłu – w kolorze napisu z przodu okładki
   const logoSrc = opts.mode === 'print' ? opts.printMedia.get('logo') : LOGO_SRC;
-  const lw = 44, lh = lw * 86 / 468;
+  const lw = 62, lh = lw * 130 / 1070;
   if (logoSrc) root.append(el('div', {
     class: 'back-logo', role: 'img', 'aria-label': 'PatternTo',
     style: { left: mm(COVER_WRAP + (g.back - COVER_WRAP) / 2 - lw / 2), width: mm(lw), height: mm(lh), top: mm(COVER_H - COVER_WRAP - 20), backgroundColor: color, webkitMaskImage: `url("${logoSrc}")`, maskImage: `url("${logoSrc}")`, webkitMaskSize: 'contain', maskSize: 'contain', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', webkitMaskPosition: 'center', maskPosition: 'center' },
@@ -1090,6 +1096,13 @@ function swapPages(a, b) {
 function renderCoverPanel(body) {
   const c = state.cover;
   body.append(group('', el('p', { class: 'note', text: `Album: ${COUNTRIES[state.dest]}, ${state.pages.length} stron. Kliknij nazwę, rok albo pole na środku, żeby je zmienić.` })));
+  if (c.template) {
+    const t = c.elements.find((e) => e.type === 'title'), y = c.elements.find((e) => e.role === 'year');
+    body.append(group('Gotowa okładka',
+      el('p', { class: 'note', text: `Wybrana okładka: „${c.template.name}”. Kolor poniżej to kolor tyłu i grzbietu.` }),
+      seg([[false, 'Pokaż nazwę i rok'], [true, 'Ukryj nazwę i rok']], !!t?.hidden, (k) => mutate(() => { if (t) t.hidden = k; if (y) y.hidden = k; }), 'Napis na okładce'),
+      el('button', { type: 'button', class: 'btn btn-small', text: 'Zamiast tego zaprojektuj własną okładkę', onClick: () => mutate(() => { delete c.template; if (t) t.hidden = false; if (y) y.hidden = false; }, { full: true }) })));
+  }
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
   const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
   grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
@@ -1371,6 +1384,7 @@ async function buildPrintHtml(progress) {
   }
   if (state.cover.pattern) printMedia.set('wzory/' + state.cover.pattern, await mediaDataUrl('wzory', state.cover.pattern));
   try { printMedia.set('logo', await toDataUrl(await (await fetch(LOGO_SRC)).blob())); } catch { /* bez logo z tyłu */ }
+  if (state.cover.template) printMedia.set('template', await toDataUrl(await (await fetch(state.cover.template.url)).blob()));
 
   const opts = { mode: 'print', printImgs, printMedia };
   const W = coverW(state.pages.length);
@@ -1635,7 +1649,21 @@ function openMagic({ welcome = false } = {}) {
   });
 }
 
-async function startFresh(dest, pages) {
+async function applyReadyCover(id) {
+  if (!id || window.PT_OFFLINE_PDF) return;
+  try {
+    const list = await (await fetch(`${API_BASE}/api/gotowe-okladki?kraj=${state.dest}`)).json();
+    const t = list.find((x) => x.id === id);
+    if (!t) return;
+    const c = state.cover;
+    c.template = { id: t.id, url: `${API_BASE}${t.url}`, name: t.name };
+    c.bg = t.bg;
+    c.elements = c.elements.filter((e) => e.type !== 'photo');
+    if (t.hasTitle) c.elements.forEach((e) => { if (e.type === 'title' || e.role === 'year') e.hidden = true; });
+  } catch (err) { console.error(err); }
+}
+
+async function startFresh(dest, pages, coverId) {
   await db.clear().catch(() => {});
   viewUrls.forEach((u) => URL.revokeObjectURL(u));
   viewUrls.clear();
@@ -1643,6 +1671,7 @@ async function startFresh(dest, pages) {
   undoStack = []; redoStack = [];
   try { await document.fonts?.load(`20px Anton`); } catch {}
   fitCoverTitle();
+  await applyReadyCover(coverId);
   boot(); save();
   openMagic({ welcome: true });
 }
@@ -1656,6 +1685,7 @@ async function init() {
   const qPages = parseInt(params.get('strony') || '', 10);
   const wantDest = COUNTRIES[qDest] ? qDest : null;
   const wantPages = Number.isFinite(qPages) ? clamp(qPages - (qPages % 2), MIN_PAGES, MAX_PAGES) : null;
+  const wantCover = params.get('okladka') || null;
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { saved = null; }
@@ -1664,8 +1694,8 @@ async function init() {
     await Promise.all(saved.photos.map((p) => loadViewUrl(p.id).catch(() => null)));
     saved.photos = saved.photos.filter((p) => viewUrls.has(p.id));
   }
-  const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length));
-  if (!saved) await startFresh(wantDest || 'GR', wantPages || 40);
+  const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length) || (wantCover && saved.cover.template?.id !== wantCover));
+  if (!saved) await startFresh(wantDest || 'GR', wantPages || 40, wantCover);
   else if (differs) {
     state = saved;
     boot();
@@ -1674,7 +1704,7 @@ async function init() {
       box.append(el('h2', { text: 'Masz zapisany projekt' }),
         el('p', { text: `W tej przeglądarce jest już album „${COUNTRIES[saved.dest]}, ${saved.pages.length} stron”. Kontynuować go czy zacząć nowy (${COUNTRIES[wantDest || saved.dest]}, ${wantPages || saved.pages.length} stron)? Nowy projekt usunie stary razem ze zdjęciami.` }),
         el('div', { class: 'actions' },
-          el('button', { type: 'button', class: 'btn', text: 'Zacznij nowy', onClick: () => { close(); startFresh(wantDest || saved.dest, wantPages || saved.pages.length); } }),
+          el('button', { type: 'button', class: 'btn', text: 'Zacznij nowy', onClick: () => { close(); startFresh(wantDest || saved.dest, wantPages || saved.pages.length, wantCover); } }),
           el('button', { type: 'button', class: 'btn btn-primary', text: 'Kontynuuj zapisany', onClick: close })));
     });
   } else { state = saved; boot(); }

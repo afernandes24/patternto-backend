@@ -12,7 +12,7 @@ const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month:
 
 const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane' };
 const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
-const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
+const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
 let section = 'pulpit';
 
 // ── Dane przykładowe (tylko w wersji podglądowej bez serwera) ────────────────
@@ -37,6 +37,7 @@ const demo = (() => {
     ],
     prices: { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 },
     codes: [{ code: 'WITAJ10', percent: 10, amount_grosze: null, used: 4, max_uses: 100, valid_until: null, active: true, note: 'Dla nowych klientów' }],
+    ready: [],
     media: {
       wzory: Object.keys(window.PT_MEDIA?.wzory || {}).map((name) => ({ name, source: 'repo' })),
       okladki: Object.keys(window.PT_MEDIA?.okladki || {}).map((name) => ({ name, source: 'repo' })),
@@ -48,6 +49,12 @@ async function demoApi(method, url, body) {
   const [, , , res, id] = url.split('/');
   const find = (list, key = 'id') => list.find((x) => x[key] === decodeURIComponent(id));
   if (res === 'me') return demo.me;
+  if (res?.startsWith('gotowe-okladki')) {
+    if (method === 'GET') return demo.ready;
+    if (method === 'POST') { const c = { id: String(Date.now()), ...body, active: true }; demo.ready.push(c); return c; }
+    if (method === 'PATCH') return Object.assign(demo.ready.find((x) => x.id === id), body);
+    if (method === 'DELETE') { demo.ready = demo.ready.filter((x) => x.id !== id); return {}; }
+  }
   if (res === 'podsumowanie') return { orders: demo.orders.length, newMessages: demo.messages.filter((m) => m.status === 'nowa').length, users: demo.users.length, revenue30PLN: demo.orders.reduce((s, o) => s + o.total_grosze, 0) / 100, orders30: demo.orders.length };
   if (res?.startsWith('zamowienia')) { if (method === 'PATCH') return Object.assign(find(demo.orders), body); return demo.orders; }
   if (res === 'maile') return url.endsWith('/test') ? { ok: true } : { resend: false, from: '', ownerEmail: '', telegram: false, lastError: '' };
@@ -196,6 +203,70 @@ function confirmInline(scope) {
   return false;
 }
 
+// ── Gotowe okładki: pełny przód okładki przypisany do kraju ─────────────────
+// Klient po wybraniu kraju widzi je na stronie /okladka i wybiera jedną albo robi własną.
+async function averageColor(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement('canvas'); c.width = 24; c.height = 32;
+    const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, 24, 32);
+    // średni kolor lewej krawędzi (przy grzbiecie) – na tył i grzbiet
+    const d = x.getImageData(0, 0, 3, 32).data; let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4;
+    return '#' + [r, g, b].map((v) => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+  } catch { return '#EADFD5'; }
+}
+async function viewGotowe(el) {
+  const list = await api('GET', '/api/admin/gotowe-okladki');
+  const C = window.PT.COUNTRIES;
+  const opts = Object.entries(C).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+  const byC = {};
+  list.forEach((c) => { (byC[c.country] = byC[c.country] || []).push(c); });
+  el.innerHTML = `<div class="card" style="margin-bottom:20px">
+    <h2 style="margin-top:0;font-size:20px">Dodaj gotową okładkę</h2>
+    <p class="small">Plik to cały <strong>przód okładki</strong> razem ze spadem: proporcje 236 × 326 mm, najlepiej min. <strong>1860 × 2570 px</strong> (PNG lub JPG). Ważne rzeczy trzymaj min. 25 mm od górnej, dolnej i prawej krawędzi – tam okładka zawija się na tekturę. Lewa krawędź to grzbiet.</p>
+    <form class="form" id="readyForm" style="max-width:640px">
+      <label>Kraj<select name="country" required><option value="">– wybierz –</option>${opts}</select></label>
+      <label>Nazwa <span class="opt">(widzi ją klient, np. „Błękitne wybrzeże”)</span><input name="name" maxlength="80"></label>
+      <label class="check" style="font-weight:400"><input type="checkbox" name="hasTitle"> Na obrazku jest już nazwa kraju (wtedy nie dodajemy napisu w edytorze)</label>
+      <label>Kolor tyłu i grzbietu <span class="opt">(dobierze się sam z obrazka, możesz zmienić)</span><input name="bg" type="color" value="#EADFD5" style="height:44px;padding:4px"></label>
+      <label>Plik<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+      <button class="s-btn s-btn-primary" type="submit">Dodaj okładkę</button>
+    </form></div>
+    ${Object.keys(byC).length ? Object.entries(byC).sort((a, b) => (C[a[0]] || a[0]).localeCompare(C[b[0]] || b[0], 'pl')).map(([k, items]) => `<section class="card" style="margin-bottom:16px"><h2 style="margin-top:0;font-size:20px">${esc(C[k] || k)} <span class="small">(${items.length})</span></h2>
+      <div class="ready-grid">${items.map((c) => `<figure data-id="${esc(c.id)}" class="${c.active === false ? 'off' : ''}"><img src="${esc(c.url)}" alt="" loading="lazy" style="background:${esc(c.bg)}">
+        <figcaption><input value="${esc(c.name)}" data-f="name" aria-label="Nazwa okładki">
+        <label class="check"><input type="checkbox" data-f="active" ${c.active !== false ? 'checked' : ''}> widoczna</label>
+        <label class="check"><input type="checkbox" data-f="hasTitle" ${c.hasTitle ? 'checked' : ''}> ma nazwę kraju</label>
+        <button type="button" class="linklike" data-act="del">Usuń</button></figcaption></figure>`).join('')}</div></section>`).join('') : '<p class="small">Nie ma jeszcze gotowych okładek. Dopóki kraj nie ma żadnej, klient od razu przechodzi do edytora.</p>'}`;
+  const form = el.querySelector('#readyForm');
+  form.file.addEventListener('change', async () => { const f = form.file.files[0]; if (f) form.bg.value = await averageColor(f); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = form.file.files[0];
+    if (!form.country.value || !f) { flash('Wybierz kraj i plik.', 'err'); return; }
+    form.querySelector('button').disabled = true;
+    const q = new URLSearchParams({ kraj: form.country.value, nazwa: form.name.value.trim(), tlo: form.bg.value, maNazwe: form.hasTitle.checked ? '1' : '0' });
+    try {
+      if (OFFLINE) await api('POST', '/api/admin/gotowe-okladki', { country: form.country.value, name: form.name.value || 'Okładka', url: URL.createObjectURL(f), bg: form.bg.value, hasTitle: form.hasTitle.checked });
+      else await api('POST', `/api/admin/gotowe-okladki?${q}`, null, f);
+      flash('Dodano okładkę.'); viewGotowe(el);
+    } catch (err) { flash(err.message, 'err'); form.querySelector('button').disabled = false; }
+  });
+  el.querySelectorAll('figure[data-id]').forEach((fig) => {
+    const id = fig.dataset.id;
+    fig.querySelectorAll('[data-f]').forEach((inp) => inp.addEventListener('change', async () => {
+      const v = inp.type === 'checkbox' ? inp.checked : inp.value;
+      try { await api('PATCH', `/api/admin/gotowe-okladki/${id}`, { [inp.dataset.f]: v }); flash('Zapisano.'); fig.classList.toggle('off', inp.dataset.f === 'active' ? !v : fig.classList.contains('off')); } catch (err) { flash(err.message, 'err'); }
+    }));
+    fig.querySelector('[data-act=del]').addEventListener('click', async () => {
+      if (!confirmInline(fig)) return;
+      await api('DELETE', `/api/admin/gotowe-okladki/${id}`); flash('Usunięto okładkę.'); viewGotowe(el);
+    });
+  });
+}
+
 async function viewMedia(el) {
   const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowe PNG lub SVG z przezroczystym tłem.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
   const data = await Promise.all(kinds.map(([k]) => api('GET', `/api/admin/media/${k}`)));
@@ -279,7 +350,7 @@ async function viewRabaty(el) {
   });
 }
 
-const VIEWS = { pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
+const VIEWS = { gotowe: viewGotowe, pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
 
 async function show(name) {
   section = name;

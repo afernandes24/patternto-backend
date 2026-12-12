@@ -137,7 +137,7 @@ function render() {
   $('#bookTitle').style.fontSize = name.length > 12 ? '24px' : name.length > 9 ? '30px' : '36px';
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka ${name}, ${st.pages} stron`);
   $('#bookCaption').textContent = `Twarda oprawa, ${st.pages} stron. Na okładce nazwa kraju i rok, w środku Twoje zdjęcia w wybranych układach.`;
-  $('#startBtn').setAttribute('href', `/edytor?kraj=${st.dest}&strony=${st.pages}`);
+  $('#startBtn').setAttribute('href', `${window.PT_OFFLINE_SITE ? '/edytor' : '/okladka'}?kraj=${st.dest}&strony=${st.pages}`);
   const year = new Date().getFullYear();
   $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
   renderPopular();

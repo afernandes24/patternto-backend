@@ -89,6 +89,7 @@ const PAGES = {
   '/zwroty-i-reklamacje': 'legal.html', '/dostawa': 'legal.html', '/nota-prawna': 'legal.html',
 };
 PAGES['/auth/callback'] = 'auth.html';
+PAGES['/okladka'] = 'okladka.html';
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
 for (const [route, file] of Object.entries(PAGES)) {
   app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));
@@ -102,6 +103,7 @@ app.use(shopApi({ dataDir: DATA_DIR, assetsDir: path.join(__dirname, 'assets') }
 // Wzory i grafiki wgrane z panelu admina (Railway Volume) – pod tymi samymi adresami co pliki z repo
 app.use('/assets/wzory', express.static(mediaUploadDir(DATA_DIR, 'wzory')));
 app.use('/assets/okladki', express.static(mediaUploadDir(DATA_DIR, 'okladki')));
+app.use('/assets/gotowe-okladki', express.static(mediaUploadDir(DATA_DIR, 'gotowe-okladki'), { maxAge: '7d' }));
 app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 
 // Listy plików do edytora: naklejki, wzory okładki, grafiki na okładkę.
