@@ -13,7 +13,7 @@ const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month:
 const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane', zwrocone: 'Zwrócone' };
 const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
 const SECTIONS = window.PT_ADMIN_EXTRA && !window.PT_OFFLINE_SITE
-  ? [['pulpit', 'Pulpit'], ['statystyki', 'Statystyki'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['ewidencja', 'Ewidencja'], ['uzytkownicy', 'Użytkownicy'], ['rabaty', 'Kody rabatowe'], ['maile', 'Maile'], ['newsletter', 'Newsletter'], ['qr', 'Kody QR'], ['gotowe', 'Gotowe okładki'], ['media', 'Wzory i grafiki'], ['zapisy', 'Zapisy „Wkrótce”'], ['ceny', 'Ceny']]
+  ? [['pulpit', 'Pulpit'], ['statystyki', 'Statystyki'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['ewidencja', 'Ewidencja'], ['uzytkownicy', 'Użytkownicy'], ['rabaty', 'Kody rabatowe'], ['maile', 'Maile'], ['newsletter', 'Newsletter'], ['gotowe', 'Gotowe okładki'], ['media', 'Wzory i grafiki'], ['zapisy', 'Zapisy „Wkrótce”'], ['ceny', 'Ceny']]
   : [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['zapisy', 'Zapisy „Wkrótce”'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
 let section = 'pulpit';
 

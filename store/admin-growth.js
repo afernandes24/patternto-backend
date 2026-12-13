@@ -194,7 +194,7 @@ async function ewidencja(el, { api, flash }) {
   const d = await api('GET', `/api/admin/ewidencja${ledgerMonth ? `?m=${ledgerMonth}` : ''}`);
   const L = d.ledger, share = d.limitGrosze ? Math.min(1, d.quarterGrosze / d.limitGrosze) : 0;
   const day = (iso) => iso.split('-').reverse().join('.');
-  el.innerHTML = `<div class="row-between"><p class="small" style="margin:0;max-width:640px">Uzupełnia się sama: każda opłacona płatność zapisuje się w dniu zapłaty, a zwrot jako kwota ujemna w dniu zwrotu (czas polski). Na koniec miesiąca pobierz plik i zachowaj go przez 5 lat.</p>
+  el.innerHTML = `<div class="row-between" style="justify-content:flex-end">
     <button type="button" class="s-btn s-btn-primary" id="ledgerCsv">↓ Pobierz ${d.label} (Excel)</button></div>
   <nav class="seg months" aria-label="Miesiące" style="margin:14px 0">${d.months.map((x) => `<button type="button" data-m="${x.m}" aria-pressed="${x.m === L.month}">${x.label}</button>`).join('')}</nav>
   <section class="card limit-card ${share >= 0.8 ? 'warn' : ''}"><div class="row-between"><span>Przychód PatternTo w bieżącym kwartale (limit działalności nierejestrowanej)</span><strong class="mono">${zg(d.quarterGrosze)} / ${zg(d.limitGrosze)}</strong></div>
