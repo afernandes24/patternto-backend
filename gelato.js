@@ -5,7 +5,7 @@
 //   GELATO_MODE            – "draft" (domyślnie: zamówienie czeka w Gelato na Twoje zatwierdzenie)
 //                            albo "order" (od razu do druku)
 //   GELATO_PRODUCT_UID     – produkt (domyślnie album 21×28 cm w twardej oprawie, matowy)
-//   GELATO_PAGECOUNT_EXTRA – ile stron Gelato liczy ponad strony PDF-u bez okładki (domyślnie 2: okładka zewn.+wewn. z przodu i z tyłu = strony albumu + 4; nasze 2 puste wyklejki są już w PDF-ie)
+//   GELATO_PAGECOUNT_EXTRA – korekta pageCount względem stron PDF-u bez okładki. Domyślnie -2: wg supportu Gelato pageCount = n (strony albumu), PDF = n+3 (okładka, pusta, n stron, pusta).
 //   GELATO_WEBHOOK_TOKEN   – dowolny długi ciąg; ten sam dopisz w adresie webhooka w Gelato
 import path from 'path';
 import fs from 'fs/promises';
@@ -50,7 +50,7 @@ export async function sendOrderToGelato(admin, order, { ordersDir, draft } = {})
   const s = order.shipping || {};
   if (!s.line1 || !s.city || !s.postal_code || !s.country) throw new Error('Brak pełnego adresu dostawy.');
   const isDraft = draft ?? (process.env.GELATO_MODE || 'draft') !== 'order';
-  const extra = parseInt(process.env.GELATO_PAGECOUNT_EXTRA ?? '2', 10) || 0;
+  const extra = parseInt(process.env.GELATO_PAGECOUNT_EXTRA ?? '-2', 10) || 0;
   const items = [];
   for (const [i, rel] of order.pdf_urls.entries()) {
     const local = path.join(ordersDir, rel.replace(/^\/zamowienia-pliki\//, ''));
