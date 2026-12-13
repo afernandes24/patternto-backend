@@ -19,7 +19,8 @@
     "express": "^4.19.2",
     "heic-to": "^1.6.7",
     "pg": "^8.23.0",
-    "puppeteer-core": "22.15.0"
+    "puppeteer-core": "22.15.0",
+    "stripe": "^17.7.0"
   },
   "notes": {
     "versions": "@sparticuz/chromium@131 is paired with puppeteer-core@22.x — tested combination. Do NOT upgrade chromium without checking puppeteer-core compatibility."

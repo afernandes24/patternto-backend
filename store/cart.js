@@ -1,7 +1,8 @@
-/* PatternTo – koszyk (na razie zapis w przeglądarce, płatności później) */
+/* PatternTo – koszyk i przejście do płatności Stripe */
 (() => {
 'use strict';
-const { COUNTRIES, price, formatPrice, cart } = window.PT;
+const { COUNTRIES, price, formatPrice, cart, PRICE } = window.PT;
+let discount = null; // { code, percent, amountPLN }
 const $ = (s) => document.querySelector(s);
 
 function render() {
@@ -42,6 +43,7 @@ function render() {
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'linklike'; rm.textContent = 'Usuń';
     rm.addEventListener('click', () => { const all = cart.get(); all.splice(i, 1); cart.set(all); render(); });
     actions.append(edit, rm);
+    if (!it.pdfFile) { const w = document.createElement('span'); w.className = 'small warn-line'; w.textContent = 'Otwórz projekt i kliknij „Dodaj do koszyka” jeszcze raz, żeby przygotować go do druku.'; actions.append(w); }
     info.append(t, d, actions);
 
     const p = document.createElement('span');
@@ -52,14 +54,51 @@ function render() {
   });
 
   const sum = items.reduce((a, it) => a + price(it.pages), 0);
+  let cut = 0;
+  if (discount && items.length) cut = Math.min(sum - items.length, discount.percent ? Math.round(sum * discount.percent) / 100 : discount.amountPLN);
+  const ship = Number(PRICE.shippingPLN || 0);
+  $('#discountRow').hidden = !cut;
+  if (cut) { $('#discountCode').textContent = discount.code; $('#discountValue').textContent = `− ${formatPrice(cut)}`; }
+  $('#sumShip').textContent = ship ? formatPrice(ship) : 'gratis';
   $('#sumCount').textContent = String(items.length);
   $('#sumItems').textContent = formatPrice(sum);
-  $('#sumTotal').textContent = formatPrice(sum);
+  $('#sumTotal').textContent = formatPrice(sum - cut + ship);
   window.PT.updateCartBadge();
 }
 
-$('#checkoutBtn').addEventListener('click', () => $('#payDialog').showModal());
-$('#payClose').addEventListener('click', () => $('#payDialog').close());
+const note = (el, type, text) => { el.innerHTML = ''; if (!text) return; const d = document.createElement('div'); d.className = `form-msg ${type}`; d.textContent = text; el.append(d); };
+
+$('#codeBtn').addEventListener('click', async () => {
+  const code = $('#codeInput').value.trim();
+  if (!code) return;
+  try {
+    const r = await fetch('/api/rabat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Nie udało się sprawdzić kodu.');
+    discount = j; note($('#codeMsg'), 'ok', `Kod ${j.code} dodany.`); render();
+  } catch (err) { discount = null; note($('#codeMsg'), 'err', err.message); render(); }
+});
+
+$('#checkoutForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, out = $('#checkoutMsg'), items = cart.get();
+  if (!items.length) return;
+  if (items.some((it) => !it.pdfFile)) { note(out, 'err', 'Jeden z albumów trzeba dodać do koszyka jeszcze raz z edytora (instrukcja przy albumie).'); return; }
+  if (!f.zgodaRegulamin.checked || !f.zgodaPersonalizacja.checked) { note(out, 'err', 'Zaznacz obie zgody, żeby przejść do płatności.'); return; }
+  const btn = $('#checkoutBtn'); btn.disabled = true; btn.textContent = 'Łączę z płatnościami…';
+  try {
+    const session = await window.PT.getSession().catch(() => null);
+    const r = await fetch('/api/zamowienie', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+      body: JSON.stringify({ items, code: discount?.code || '', zgodaRegulamin: true, zgodaPersonalizacja: true }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) throw new Error(j.error || 'Nie udało się przejść do płatności.');
+    location.href = j.url;
+  } catch (err) { note(out, 'err', err.message); btn.disabled = false; btn.textContent = 'Przejdź do płatności'; }
+});
+if (new URLSearchParams(location.search).get('anulowano')) note($('#checkoutMsg'), 'info', 'Płatność została przerwana. Albumy czekają w koszyku – możesz spróbować ponownie.');
 
 window.PTCart = { render };
 window.addEventListener('pt:prices', render);

@@ -18,20 +18,25 @@
       <aside class="summary" id="cartSummary" aria-label="Podsumowanie">
         <h2>Podsumowanie</h2>
         <div class="sum-row"><span>Albumy (<span id="sumCount">0</span>)</span><span id="sumItems"></span></div>
-        <div class="sum-row"><span>Dostawa</span><span>obliczymy przy płatności</span></div>
+        <div class="sum-row" id="discountRow" hidden><span>Rabat (<span id="discountCode"></span>)</span><span id="discountValue"></span></div>
+        <div class="sum-row"><span>Dostawa</span><span id="sumShip"></span></div>
         <div class="sep"></div>
         <div class="sum-row sum-total"><span>Razem</span><span id="sumTotal"></span></div>
-        <button type="button" class="s-btn s-btn-primary" id="checkoutBtn">Przejdź do płatności</button>
-        <p class="small">Płacisz kartą, BLIK-iem lub przelewem. Adres dostawy podasz na następnym ekranie.</p>
+        <form id="checkoutForm" class="checkout-form" novalidate>
+          <details class="code-box"><summary>Mam kod rabatowy</summary>
+            <div class="code-row"><label class="sr-only" for="codeInput">Kod rabatowy</label><input id="codeInput" name="code" autocomplete="off" maxlength="40" placeholder="KOD"><button type="button" class="s-btn" id="codeBtn">Użyj</button></div>
+            <div id="codeMsg" role="status" aria-live="polite"></div>
+          </details>
+          <label class="check-line"><input type="checkbox" name="zgodaRegulamin" required><span>Akceptuję <a href="/regulamin" target="_blank">regulamin</a> i <a href="/polityka-prywatnosci" target="_blank">politykę prywatności</a>.</span></label>
+          <label class="check-line"><input type="checkbox" name="zgodaPersonalizacja" required><span>Rozumiem, że album jest wykonywany według mojego projektu, dlatego nie przysługuje mi prawo odstąpienia od umowy (<a href="/zwroty-i-reklamacje" target="_blank">szczegóły</a>).</span></label>
+          <div id="checkoutMsg" role="status" aria-live="polite"></div>
+          <button type="submit" class="s-btn s-btn-primary" id="checkoutBtn">Przejdź do płatności</button>
+        </form>
+        <p class="small">Płacisz kartą, BLIK-iem, Przelewy24 albo Apple / Google Pay. Adres dostawy podasz na następnym ekranie.</p>
       </aside>
     </div>
   </main>
   <footer id="siteFooter"></footer>
-  <dialog class="s-dialog" id="payDialog" aria-labelledby="payTitle">
-    <h2 id="payTitle">Płatności wkrótce</h2>
-    <p>Płatności Stripe podłączymy w kolejnym kroku. Koszyk i projekty zostają zapisane w przeglądarce.</p>
-    <div class="row"><button type="button" class="s-btn s-btn-primary" id="payClose">OK</button></div>
-  </dialog>
 </div>
 <!-- END:cart -->
 <script src="/store/common.js"></script>

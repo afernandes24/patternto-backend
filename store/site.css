@@ -375,3 +375,15 @@ dialog.s-dialog .row { display: flex; justify-content: flex-end; gap: 10px; }
 .soon-login summary { cursor: pointer; text-align: center; }
 .soon-login .soon-form { margin-top: 10px; width: min(420px, 90vw); }
 @media (max-width: 640px) { .soon-stamp { display: none; } .soon-card { padding: 34px 20px 28px; } }
+
+/* Koszyk: przejście do płatności */
+.checkout-form { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.check-line { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; }
+.check-line input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent-deep); flex: none; }
+.code-box summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
+.code-row { display: flex; gap: 8px; margin-top: 8px; }
+.code-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 10px; font: inherit; text-transform: uppercase; }
+.warn-line { color: var(--warn); flex-basis: 100%; }
+.thanks { max-width: 680px; }
+.thanks .order-no { font-family: Anton, sans-serif; font-size: 22px; }
+.thanks h1 { margin: 0 0 8px; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(38px, 5vw, 56px); line-height: 1.05; }

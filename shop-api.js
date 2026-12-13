@@ -14,6 +14,7 @@ import express from 'express';
 import fs from 'fs/promises';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
+import { signedFileUrl } from './sign.js';
 import { notifyOwner, emailClientReply, emailContactReceived, emailTest, mailStatus } from './mailer.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
@@ -181,7 +182,8 @@ export function shopApi({ dataDir, assetsDir }) {
     if (ORDER_STATUSES.includes(req.query.status)) q = q.eq('status', req.query.status);
     const { data, error } = await q;
     if (error) return res.status(500).json({ error: error.message });
-    res.json(data);
+    // linki do PDF-ów podpisane – działają bez logowania tylko dla tego pliku
+    res.json(data.map((o) => ({ ...o, pdf_links: (o.pdf_urls || []).map((u) => signedFileUrl(siteUrl(), u)) })));
   });
   a.patch('/zamowienia/:id', async (req, res) => {
     const patch = { updated_at: new Date().toISOString() };
@@ -387,3 +389,7 @@ export function shopApi({ dataDir, assetsDir }) {
 
 // Ścieżki do wgranych plików (żeby /assets/wzory/… znajdowało też pliki z panelu)
 export const mediaUploadDir = (dataDir, dir) => path.join(dataDir, 'media', dir);
+
+// Dla modułu płatności (checkout.js)
+export const getAdminClient = () => admin;
+export { getPrices };

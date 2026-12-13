@@ -1447,22 +1447,44 @@ async function generatePdf() {
 }
 
 // ── Koszyk ───────────────────────────────────────────────────────────────────
-function addToCart() {
-  let cart = [];
-  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
+// Dodanie do koszyka: składamy PDF do druku od razu, żeby zamówienie było dokładnie takie, jak projekt teraz
+async function addToCart() {
   const year = yearText();
-  const item = { albumId: state.id, dest: state.dest, title: COUNTRIES[state.dest].toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, addedAt: Date.now() };
-  const i = cart.findIndex((x) => x.albumId === state.id);
-  if (i >= 0) cart[i] = item; else cart.push(item);
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
-  window.PT?.updateCartBadge?.();
-  modal((box, close) => {
-    box.setAttribute('aria-label', 'Dodano do koszyka');
-    box.append(el('h2', { text: 'Dodano do koszyka' }),
-      el('p', { text: `Album ${COUNTRIES[state.dest]} ${year}, ${state.pages.length} stron. Projekt dalej zapisuje się w przeglądarce, więc możesz go jeszcze poprawić.` }),
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', text: 'Wróć do edycji', onClick: close }),
-        el('a', { class: 'btn btn-primary', href: '/koszyk', text: 'Przejdź do koszyka' })));
-  });
+  const msg = el('p', { text: 'Przygotowuję album do druku…', 'aria-live': 'polite' });
+  const closeModal = modal((box) => { box.setAttribute('aria-label', 'Dodawanie do koszyka'); box.append(el('h2', { text: 'Dodaję do koszyka' }), msg, el('p', { class: 'note', text: 'Składamy album w plik do druku – to trwa zwykle do minuty. Nie zamykaj strony.' })); });
+  try {
+    const html = await buildPrintHtml((t) => { msg.textContent = t; });
+    const mb = html.length / 1024 / 1024;
+    if (mb > 49) throw new Error(`Album ma ${mb.toFixed(0)} MB, a limit to 50 MB. Usuń kilka bardzo dużych zdjęć i spróbuj ponownie.`);
+    msg.textContent = 'Składam album w plik do druku…';
+    const res = await fetch(API_BASE + '/api/generate-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.fileUrl) throw new Error(json.error || `Serwer odpowiedział błędem ${res.status}`);
+    const pdfFile = json.fileUrl.split('/').pop();
+    let cart = [];
+    try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
+    const item = { albumId: state.id, dest: state.dest, title: COUNTRIES[state.dest].toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, addedAt: Date.now() };
+    const i = cart.findIndex((x) => x.albumId === state.id);
+    if (i >= 0) cart[i] = item; else cart.push(item);
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.PT?.updateCartBadge?.();
+    closeModal();
+    modal((box, close) => {
+      box.setAttribute('aria-label', 'Dodano do koszyka');
+      box.append(el('h2', { text: 'Dodano do koszyka' }),
+        el('p', { text: `Album ${COUNTRIES[state.dest]} ${year}, ${state.pages.length} stron. Jeśli coś jeszcze zmienisz w projekcie, kliknij ponownie „Dodaj do koszyka”, żeby zamówić nową wersję.` }),
+        el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', text: 'Wróć do edycji', onClick: close }),
+          el('a', { class: 'btn btn-primary', href: '/koszyk', text: 'Przejdź do koszyka' })));
+    });
+  } catch (err) {
+    console.error(err);
+    closeModal();
+    modal((box, close) => {
+      box.setAttribute('aria-label', 'Błąd');
+      box.append(el('h2', { text: 'Nie udało się dodać albumu' }), el('p', { text: err.message }),
+        el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn btn-primary', text: 'Zamknij', onClick: close })));
+    });
+  }
 }
 
 // ── Nagłówek, klawiatura, start ──────────────────────────────────────────────

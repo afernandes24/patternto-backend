@@ -16,6 +16,7 @@ import { fileURLToPath }    from 'url';
 import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
 import { shopApi, mediaUploadDir } from './shop-api.js';
 import { prelaunchGate } from './gate.js';
+import { checkoutApi } from './checkout.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -67,7 +68,9 @@ const app = express();
 
 // Parse JSON bodies — Railway/Express doesn't have Vercel's automatic parsing.
 // 50 MB limit to accommodate base64-encoded photos embedded in HTML.
-app.use(express.json({ limit: '50mb' }));
+// Webhook Stripe potrzebuje surowego body (podpis), więc omija parser JSON
+const jsonBody = express.json({ limit: '50mb' });
+app.use((req, res, next) => (req.path === '/api/stripe/webhook' ? next() : jsonBody(req, res, next)));
 
 // CORS — tylko domeny sklepu (lista w security.js / ALLOWED_ORIGINS)
 app.set('trust proxy', true);
@@ -99,6 +102,7 @@ const STORE_DIR = path.join(__dirname, 'store');
 const DATA_DIR = process.env.DATA_DIR || path.dirname(PDF_DIR);
 // Przed startem: wszyscy widzą /wkrotce, pełna strona tylko z hasłem (SITE_PASSWORD). Start: SITE_LIVE=1
 app.use(prelaunchGate({ dataDir: DATA_DIR, storeDir: STORE_DIR }));
+app.use(checkoutApi({ pdfDir: PDF_DIR, dataDir: DATA_DIR }));
 const PAGES = {
   '/': 'home.html', '/edytor': 'editor.html', '/koszyk': 'cart.html',
   '/jak-to-dziala': 'jak-to-dziala.html', '/o-nas': 'o-nas.html', '/faq': 'faq.html', '/kontakt': 'kontakt.html',
@@ -109,6 +113,7 @@ const PAGES = {
 };
 PAGES['/auth/callback'] = 'auth.html';
 PAGES['/okladka'] = 'okladka.html';
+PAGES['/zamowienie/dziekujemy'] = 'dziekujemy.html';
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
 for (const [route, file] of Object.entries(PAGES)) {
   app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));

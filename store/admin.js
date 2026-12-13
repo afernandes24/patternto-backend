@@ -136,11 +136,11 @@ async function viewZamowienia(el) {
   ${list.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Nr</th><th>Data</th><th>Klient</th><th>Albumy</th><th>Kwota</th><th>Status</th><th>PDF / Gelato</th><th>Notatka</th></tr></thead><tbody>
   ${list.map((o) => `<tr data-id="${esc(o.id)}">
     <td><strong>${o.number}</strong></td><td>${date(o.created_at)}</td>
-    <td>${esc(o.full_name || '')}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></td>
+    <td>${esc(o.full_name || '')}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>${o.shipping?.city ? `<br><span class="small">${esc([o.shipping.line1, o.shipping.line2].filter(Boolean).join(', '))}<br>${esc(o.shipping.postal_code)} ${esc(o.shipping.city)}, ${esc(o.shipping.country)}${o.shipping.phone ? `<br>tel. ${esc(o.shipping.phone)}` : ''}</span>` : ''}${o.discount_code ? `<br><span class="small">kod: ${esc(o.discount_code)}</span>` : ''}</td>
     <td>${(o.items || []).map((i) => `${esc(window.PT.COUNTRIES[i.dest] || i.dest || '')}, ${i.pages} str.`).join('<br>')}</td>
     <td>${zl(o.total_grosze / 100)}</td>
     <td>${sel(ORDER_STATUS, o.status, 'data-act="status"')}</td>
-    <td>${(o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">${esc(o.gelato_status || 'brak w Gelato')}</span></td>
+    <td>${(o.pdf_links || o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">${esc(o.gelato_status || 'brak w Gelato')}</span></td>
     <td><textarea data-act="note" rows="2">${esc(o.admin_note || '')}</textarea></td></tr>`).join('')}
   </tbody></table></div>` : '<p class="small">Brak zamówień.</p>'}`;
   el.querySelector('#orderFilter').addEventListener('change', (e) => { el.dataset.filter = e.target.value; viewZamowienia(el); });
