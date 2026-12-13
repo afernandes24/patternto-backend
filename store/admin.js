@@ -10,7 +10,7 @@ const go = (href) => { if (window.PT_NAVIGATE) window.PT_NAVIGATE(href); else lo
 const zl = (v) => `${Number(v).toFixed(2).replace('.', ',')} zł`;
 const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane' };
+const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane', zwrocone: 'Zwrócone' };
 const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
 const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['zapisy', 'Zapisy „Wkrótce”'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
 let section = 'pulpit';

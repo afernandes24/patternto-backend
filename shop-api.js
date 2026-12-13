@@ -24,7 +24,7 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const CONTACT_EMAIL = process.env.SHOP_EMAIL || process.env.CONTACT_EMAIL || '';
 
 const DEFAULT_PRICES = { basePLN: 119, perTwoPagesPLN: 3, shippingPLN: 0 };
-const ORDER_STATUSES = ['nowe', 'oplacone', 'w_druku', 'wyslane', 'dostarczone', 'anulowane'];
+const ORDER_STATUSES = ['nowe', 'oplacone', 'w_druku', 'wyslane', 'dostarczone', 'anulowane', 'zwrocone'];
 const MESSAGE_STATUSES = ['nowa', 'przeczytana', 'odpowiedziana', 'zamknieta'];
 
 // Błąd konfiguracji Supabase nie może wyłączyć całego sklepu (edytor i PDF działają dalej)

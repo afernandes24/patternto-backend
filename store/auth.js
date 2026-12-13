@@ -118,7 +118,7 @@ function viewNewPassword() {
   });
 }
 
-const STATUS = { nowe: 'Oczekuje na płatność', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane' };
+const STATUS = { nowe: 'Oczekuje na płatność', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane', zwrocone: 'Zwrócone' };
 
 async function viewAccount() {
   if (!cfg.authReady) {

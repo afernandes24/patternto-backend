@@ -204,6 +204,21 @@ export function checkoutApi({ pdfDir, dataDir }) {
         const id = s.metadata?.order_id || s.client_reference_id;
         if (id) await getAdminClient()?.from('orders').update({ status: 'anulowane', admin_note: event.type === 'checkout.session.expired' ? 'Płatność nie została dokończona.' : 'Płatność odrzucona.' }).eq('id', id).eq('status', 'nowe');
       }
+      // Zwrot zrobiony w panelu Stripe → zamówienie „Zwrócone” + powiadomienie
+      if (event.type === 'charge.refunded') {
+        const ch = event.data.object;
+        let orderId = ch.metadata?.order_id;
+        if (!orderId && ch.payment_intent) { const pi = await st.paymentIntents.retrieve(ch.payment_intent); orderId = pi.metadata?.order_id; }
+        const admin = getAdminClient();
+        if (orderId && admin) {
+          const full = ch.amount_refunded >= ch.amount;
+          const zl = (g) => `${(g / 100).toFixed(2).replace('.', ',')} zł`;
+          const { data: o } = await admin.from('orders').select('number, admin_note').eq('id', orderId).maybeSingle();
+          const note = `${new Date().toLocaleDateString('pl-PL')}: zwrot ${zl(ch.amount_refunded)}${full ? ' (całość)' : ' (część)'}`;
+          await admin.from('orders').update({ ...(full ? { status: 'zwrocone' } : {}), admin_note: [o?.admin_note, note].filter(Boolean).join('\n').slice(0, 2000), updated_at: new Date().toISOString() }).eq('id', orderId);
+          if (o) notifyOwner(`↩️ Zwrot – zamówienie nr ${o.number}`, [note]).catch(() => {});
+        }
+      }
     } catch (err) { console.error('[stripe webhook]', err); return res.status(500).send('Błąd'); }
     res.json({ received: true });
   });
