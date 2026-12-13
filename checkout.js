@@ -16,6 +16,9 @@ import { getAdminClient, getPrices } from './shop-api.js';
 import { notifyOwner, emailOrderConfirmation } from './mailer.js';
 import { checkFileToken } from './sign.js';
 import { gelatoEnabled, sendOrderToGelato, handleGelatoEvent } from './gelato.js';
+import { codeDiscount, codeValid } from './growth/core.js';
+import { channelOf, parseTouch, geoFromReq, visitorHash } from './growth/stats.js';
+import { recordLedger } from './growth/ledger.js';
 
 const COUNTRIES_PL = { AL: 'Albania', AD: 'Andora', AT: 'Austria', BE: 'Belgia', BY: 'Białoruś', BA: 'Bośnia i Hercegowina', BG: 'Bułgaria', HR: 'Chorwacja', CY: 'Cypr', ME: 'Czarnogóra', CZ: 'Czechy', DK: 'Dania', EE: 'Estonia', FI: 'Finlandia', FR: 'Francja', GR: 'Grecja', ES: 'Hiszpania', NL: 'Holandia', IE: 'Irlandia', IS: 'Islandia', XK: 'Kosowo', LI: 'Liechtenstein', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MK: 'Macedonia Północna', MT: 'Malta', MD: 'Mołdawia', MC: 'Monako', DE: 'Niemcy', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RU: 'Rosja', RO: 'Rumunia', SM: 'San Marino', RS: 'Serbia', SK: 'Słowacja', SI: 'Słowenia', CH: 'Szwajcaria', SE: 'Szwecja', TR: 'Turcja', UA: 'Ukraina', VA: 'Watykan', HU: 'Węgry', GB: 'Wielka Brytania', IT: 'Włochy' };
 // Kraje dostawy (Gelato drukuje i wysyła w całej UE i kilku krajach obok)
@@ -90,10 +93,11 @@ export function checkoutApi({ pdfDir, dataDir }) {
     const code = String(b.code || '').trim().toUpperCase().slice(0, 40);
     if (code) {
       const { data } = await admin.from('discount_codes').select('*').eq('code', code).maybeSingle();
-      const today = new Date().toISOString().slice(0, 10);
-      if (!data || !data.active || (data.valid_until && data.valid_until < today) || (data.max_uses != null && data.used >= data.max_uses)) return res.status(400).json({ error: 'Kod rabatowy jest nieprawidłowy albo wygasł.' });
+      if (!codeValid(data)) return res.status(400).json({ error: 'Kod rabatowy jest nieprawidłowy albo wygasł.' });
+      const d = codeDiscount(data, items.map((i) => i.price_grosze));
+      if (d.error) return res.status(400).json({ error: d.error });
       discount = data;
-      discountGrosze = Math.min(subtotal - items.length * 100, data.percent ? Math.round(subtotal * data.percent / 100) : data.amount_grosze);
+      discountGrosze = d.amount;
     }
     // Rabat rozkładamy proporcjonalnie na albumy (Stripe dostaje już obniżone ceny)
     let left = discountGrosze;
@@ -105,12 +109,22 @@ export function checkoutApi({ pdfDir, dataDir }) {
     const shippingGrosze = grosze(prices.shippingPLN || 0);
     const total = items.reduce((a, i) => a + i.paid_grosze, 0) + shippingGrosze;
 
-    const { data: order, error } = await admin.from('orders').insert({
+    // Skąd przyszedł kupujący (pierwsze wejście w tej karcie) i przybliżona lokalizacja – do statystyk
+    const touch = parseTouch(b.touch);
+    const geo = geoFromReq(req);
+    const extra = {
+      visitor: visitorHash(req), src_channel: channelOf(touch), src_source: touch?.s || touch?.ref || null, src_medium: touch?.m || null,
+      src_campaign: touch?.c || null, src_content: touch?.ct || null, src_landing: touch?.lp || null,
+      geo_country: geo.country, geo_region: geo.region, geo_city: geo.city, geo_lat: geo.lat, geo_lon: geo.lon,
+    };
+    const base = {
       user_id: user?.id || null,
       email: user?.email || (isEmail(String(b.email || '')) ? b.email : 'nieznany@patternto.pl'),
       items, total_grosze: total, discount_code: discount?.code || null, status: 'nowe',
       shipping: { price_grosze: shippingGrosze },
-    }).select('*').single();
+    };
+    let { data: order, error } = await admin.from('orders').insert({ ...base, ...extra }).select('*').single();
+    if (error && /column|schema cache/.test(error.message || '')) ({ data: order, error } = await admin.from('orders').insert(base).select('*').single()); // bez supabase/statystyki-newsletter.sql
     if (error) { console.error('[zamowienie]', error.message); return res.status(500).json({ error: 'Nie udało się utworzyć zamówienia. Spróbuj ponownie.' }); }
 
     try {
@@ -124,7 +138,7 @@ export function checkoutApi({ pdfDir, dataDir }) {
         ...(user?.email ? { customer_email: user.email } : {}),
         line_items: items.map((it) => ({
           quantity: 1,
-          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, description: `Album w twardej oprawie 21,6 × 28,6 cm${discount ? ` · rabat ${discount.code}` : ''}` } },
+          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, description: `Album w twardej oprawie 21 × 28 cm${discount ? ` · rabat ${discount.code}` : ''}` } },
         })),
         shipping_address_collection: { allowed_countries: SHIP_TO },
         shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: 'Dostawa kurierem', fixed_amount: { amount: shippingGrosze, currency: 'pln' } } }],
@@ -156,11 +170,15 @@ export function checkoutApi({ pdfDir, dataDir }) {
       price_grosze: session.shipping_cost?.amount_total ?? undefined,
     };
     // Tylko „nowe” → „oplacone”: drugi webhook albo odświeżenie strony nic nie zdubluje
-    const { data: order } = await admin.from('orders').update({
+    const paidUpdate = {
       status: 'oplacone', email: cd.email || undefined, full_name: shipping.name, shipping,
       total_grosze: session.amount_total ?? undefined, updated_at: new Date().toISOString(),
-    }).eq('id', orderId).eq('status', 'nowe').select('*').maybeSingle();
+    };
+    let { data: order, error: upErr } = await admin.from('orders').update({ ...paidUpdate, paid_at: new Date().toISOString() }).eq('id', orderId).eq('status', 'nowe').select('*').maybeSingle();
+    if (upErr && /column|schema cache/.test(upErr.message || '')) ({ data: order } = await admin.from('orders').update(paidUpdate).eq('id', orderId).eq('status', 'nowe').select('*').maybeSingle());
     if (!order) return null;
+    // Ewidencja sprzedaży: wpis w dniu płatności
+    recordLedger({ order, kind: 'sale', amountGrosze: order.total_grosze }).catch(() => {});
 
     // PDF-y do trwałego folderu zamówień (pliki z koszyka są czyszczone po czasie)
     const urls = [];
@@ -225,7 +243,8 @@ export function checkoutApi({ pdfDir, dataDir }) {
         if (orderId && admin) {
           const full = ch.amount_refunded >= ch.amount;
           const zl = (g) => `${(g / 100).toFixed(2).replace('.', ',')} zł`;
-          const { data: o } = await admin.from('orders').select('number, admin_note').eq('id', orderId).maybeSingle();
+          const { data: o } = await admin.from('orders').select('id, number, admin_note, user_id, email').eq('id', orderId).maybeSingle();
+          if (o) recordLedger({ order: o, kind: 'refund', amountGrosze: ch.amount_refunded }).catch(() => {});
           const note = `${new Date().toLocaleDateString('pl-PL')}: zwrot ${zl(ch.amount_refunded)}${full ? ' (całość)' : ' (część)'}`;
           await admin.from('orders').update({ ...(full ? { status: 'zwrocone' } : {}), admin_note: [o?.admin_note, note].filter(Boolean).join('\n').slice(0, 2000), updated_at: new Date().toISOString() }).eq('id', orderId);
           if (o) notifyOwner(`↩️ Zwrot – zamówienie nr ${o.number}`, [note]).catch(() => {});

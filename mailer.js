@@ -24,9 +24,19 @@ export function mailStatus() {
   };
 }
 
-export async function sendEmail(to, subject, html, replyTo) {
+// Licznik maili (limit Resend) – podpina go growth/email-budget.js
+let emailHook = null;
+export const setEmailHook = (fn) => { emailHook = fn; };
+
+// kind: 'order' (zamówienia), 'system' (zapisy, odpowiedzi, powiadomienia), 'marketing' (newsletter, serie)
+export async function sendEmail(to, subject, html, replyTo, kind = 'system') {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
+  if (emailHook && key && from && !(await emailHook.canSend(kind).catch(() => true))) {
+    lastEmailError = `pominięto „${subject}” – limit maili (${kind})`;
+    console.warn('[email]', lastEmailError);
+    return false;
+  }
   if (!key || !from) {
     lastEmailError = 'brak RESEND_API_KEY / EMAIL_FROM';
     console.warn(`[email] Pominięto „${subject}” do ${to} – ${lastEmailError}`);
@@ -39,6 +49,7 @@ export async function sendEmail(to, subject, html, replyTo) {
       body: JSON.stringify({ from, to, subject, html, reply_to: replyTo || process.env.SHOP_EMAIL || process.env.CONTACT_EMAIL || undefined }),
       signal: AbortSignal.timeout(15000),
     });
+    emailHook?.log(kind, res.ok, res.status).catch(() => {});
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
       lastEmailError = res.status === 429 ? 'Resend: wyczerpany limit maili (429)' : `Resend ${res.status}: ${txt.slice(0, 200)}`;
@@ -71,7 +82,7 @@ export async function telegram(title, lines = []) {
 }
 
 // ── Wygląd maili (jak strona: beż, róż, Anton) ──────────────────────────────
-function layout({ eyebrow, title, body, button, footer }) {
+export function layout({ eyebrow, title, body, button, footer }) {
   return `<!doctype html><html lang="pl"><head><meta name="viewport" content="width=device-width"></head>
 <body style="margin:0;padding:0;background:#EEE8E3;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEE8E3;padding:28px 12px;"><tr><td align="center">
@@ -133,7 +144,7 @@ export async function emailOrderConfirmation(order, countries = {}) {
       + `<p style="margin:0;font-size:12px;line-height:1.5;color:#6E5A53">Album jest produktem personalizowanym, wykonanym według Twojego projektu – zgodnie z art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta nie przysługuje prawo odstąpienia od umowy. Reklamacje wad: ${siteUrl() ? `<a href="${siteUrl()}/zwroty-i-reklamacje" style="color:#6E5A53">zwroty i reklamacje</a>. Zamówienie złożone zgodnie z <a href="${siteUrl()}/regulamin" style="color:#6E5A53">regulaminem sklepu</a>` : 'strona Zwroty i reklamacje'}.</p>`,
     button: siteUrl() ? { href: `${siteUrl()}/konto`, label: 'Moje zamówienia' } : null,
   });
-  return sendEmail(order.email, `Zamówienie nr ${order.number} przyjęte – ${SITE_NAME}`, html);
+  return sendEmail(order.email, `Zamówienie nr ${order.number} przyjęte – ${SITE_NAME}`, html, undefined, 'order');
 }
 
 export async function emailTest(to) {

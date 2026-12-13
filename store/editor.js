@@ -1468,6 +1468,7 @@ async function addToCart() {
     if (i >= 0) cart[i] = item; else cart.push(item);
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     window.PT?.updateCartBadge?.();
+    window.PTTrack?.('koszyk');
     closeModal();
     modal((box, close) => {
       box.setAttribute('aria-label', 'Dodano do koszyka');

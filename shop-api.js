@@ -118,11 +118,11 @@ export function shopApi({ dataDir, assetsDir }) {
     if (!code) return res.status(400).json({ error: 'Wpisz kod.' });
     if (!admin) return notReady(res);
     const { data } = await admin.from('discount_codes').select('*').eq('code', code).maybeSingle();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
     if (!data || !data.active || (data.valid_until && data.valid_until < today) || (data.max_uses != null && data.used >= data.max_uses)) {
       return res.status(404).json({ error: 'Ten kod jest nieprawidłowy albo wygasł.' });
     }
-    res.json({ code: data.code, percent: data.percent, amountPLN: data.amount_grosze ? data.amount_grosze / 100 : null });
+    res.json({ code: data.code, percent: data.percent, amountPLN: data.amount_grosze ? data.amount_grosze / 100 : null, secondPercent: data.second_percent || null, minItems: data.min_items || 1 });
   });
 
   // ── Rozmowa klienta (link z maila: /wiadomosc/<token>) ─────────────────────
@@ -293,11 +293,14 @@ export function shopApi({ dataDir, assetsDir }) {
     const code = clean(req.body.code, 40).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
     const percent = req.body.percent ? Math.round(Number(req.body.percent)) : null;
     const amount = req.body.amountPLN ? Math.round(Number(req.body.amountPLN) * 100) : null;
+    const second = req.body.secondPercent ? Math.round(Number(req.body.secondPercent)) : null;
     if (code.length < 3) return res.status(400).json({ error: 'Kod musi mieć min. 3 znaki (litery, cyfry, - _).' });
-    if ((percent ? 1 : 0) + (amount ? 1 : 0) !== 1) return res.status(400).json({ error: 'Podaj albo procent, albo kwotę rabatu.' });
+    if ((percent ? 1 : 0) + (amount ? 1 : 0) + (second ? 1 : 0) !== 1) return res.status(400).json({ error: 'Wybierz jeden rodzaj rabatu: procent, kwotę albo drugi album −%.' });
     if (percent && (percent < 1 || percent > 90)) return res.status(400).json({ error: 'Procent od 1 do 90.' });
+    if (second && (second < 1 || second > 100)) return res.status(400).json({ error: 'Rabat na drugi album: od 1 do 100%.' });
+    const minItems = Math.max(second ? 2 : 1, Math.min(10, Math.round(Number(req.body.minItems) || 1)));
     const row = {
-      code, percent, amount_grosze: amount,
+      code, percent, amount_grosze: amount, ...(second ? { second_percent: second } : {}), ...(minItems > 1 ? { min_items: minItems } : {}),
       max_uses: req.body.maxUses ? Math.max(1, Math.round(Number(req.body.maxUses))) : null,
       valid_until: /^\d{4}-\d{2}-\d{2}$/.test(req.body.validUntil || '') ? req.body.validUntil : null,
       note: clean(req.body.note, 200) || null,
@@ -411,4 +414,5 @@ export const mediaUploadDir = (dataDir, dir) => path.join(dataDir, 'media', dir)
 
 // Dla modułu płatności (checkout.js)
 export const getAdminClient = () => admin;
+export { requireAdmin };
 export { getPrices };

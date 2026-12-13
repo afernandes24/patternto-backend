@@ -12,7 +12,9 @@ const date = (d) => new Date(d).toLocaleString('pl-PL', { day: '2-digit', month:
 
 const ORDER_STATUS = { nowe: 'Nowe (czeka na płatność)', oplacone: 'Opłacone', w_druku: 'W druku', wyslane: 'Wysłane', dostarczone: 'Dostarczone', anulowane: 'Anulowane', zwrocone: 'Zwrócone' };
 const MSG_STATUS = { nowa: 'Nowa', przeczytana: 'Przeczytana', odpowiedziana: 'Odpowiedziana', zamknieta: 'Zamknięta' };
-const SECTIONS = [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['zapisy', 'Zapisy „Wkrótce”'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
+const SECTIONS = window.PT_ADMIN_EXTRA && !window.PT_OFFLINE_SITE
+  ? [['pulpit', 'Pulpit'], ['statystyki', 'Statystyki'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['ewidencja', 'Ewidencja'], ['uzytkownicy', 'Użytkownicy'], ['rabaty', 'Kody rabatowe'], ['maile', 'Maile'], ['newsletter', 'Newsletter'], ['qr', 'Kody QR'], ['gotowe', 'Gotowe okładki'], ['media', 'Wzory i grafiki'], ['zapisy', 'Zapisy „Wkrótce”'], ['ceny', 'Ceny']]
+  : [['pulpit', 'Pulpit'], ['zamowienia', 'Zamówienia'], ['wiadomosci', 'Wiadomości'], ['gotowe', 'Gotowe okładki'], ['zapisy', 'Zapisy „Wkrótce”'], ['media', 'Wzory i grafiki'], ['uzytkownicy', 'Użytkownicy'], ['ceny', 'Ceny'], ['rabaty', 'Kody rabatowe']];
 let section = 'pulpit';
 
 // ── Dane przykładowe (tylko w wersji podglądowej bez serwera) ────────────────
@@ -111,8 +113,9 @@ async function viewPulpit(el) {
     <div class="card stat"><span>Nowe wiadomości</span><strong>${s.newMessages}</strong></div>
     <div class="card stat"><span>Konta klientów</span><strong>${s.users}</strong></div>
   </div>
-  <p class="small" style="margin-top:18px">Zamówienia pojawią się tu po podłączeniu płatności Stripe i wysyłki do Gelato.</p>
+  <div id="pulpitExtra"></div>
   <div class="card" style="margin-top:18px" id="mailCard"><h2 style="margin-top:0;font-size:20px">Maile i powiadomienia</h2><p class="small">Sprawdzam…</p></div>`;
+  if (window.PT_ADMIN_EXTRA?.pulpit && !OFFLINE) window.PT_ADMIN_EXTRA.pulpit(el.querySelector('#pulpitExtra'), { api, flash, esc, zl, date, OFFLINE, show: (n) => show(n) }).catch(() => {});
   const m = await api('GET', '/api/admin/maile');
   const ok = (b) => (b ? '<span class="badge" style="background:#E6F2E4">działa</span>' : '<span class="badge" style="background:#FBE3E0">nie ustawione</span>');
   const card = el.querySelector('#mailCard');
@@ -365,12 +368,14 @@ async function viewRabaty(el) {
     <label>Kod<input name="code" required maxlength="40" placeholder="np. LATO2027" style="text-transform:uppercase"></label>
     <label>Rabat w %<span class="opt">albo kwota poniżej</span><input name="percent" type="number" min="1" max="90"></label>
     <label>Rabat kwotowy (zł)<input name="amountPLN" type="number" min="1" step="0.01"></label>
+    <label>albo: drugi album −% <span class="opt">(tańszy z każdej pary albumów)</span><input name="secondPercent" type="number" min="1" max="100" placeholder="np. 20"></label>
+    <label>Od ilu albumów w koszyku <span class="opt">(puste = od 1; drugi album − zawsze od 2)</span><input name="minItems" type="number" min="1" max="10"></label>
     <label>Limit użyć <span class="opt">(puste = bez limitu)</span><input name="maxUses" type="number" min="1"></label>
     <label>Ważny do <span class="opt">(opcjonalnie)</span><input name="validUntil" type="date"></label>
     <label>Notatka <span class="opt">(opcjonalnie)</span><input name="note" maxlength="200"></label>
     <button class="s-btn s-btn-primary" type="submit">Dodaj kod</button></form>
     <div class="card"><h2 style="margin-top:0;font-size:20px">Kody</h2>${list.length ? `<div class="table-wrap"><table class="admin-table"><thead><tr><th>Kod</th><th>Rabat</th><th>Użycia</th><th>Ważny do</th><th>Aktywny</th><th></th></tr></thead><tbody>
-    ${list.map((c) => `<tr data-code="${esc(c.code)}"><td><strong>${esc(c.code)}</strong>${c.note ? `<br><span class="small">${esc(c.note)}</span>` : ''}</td><td>${c.percent ? `${c.percent}%` : zl(c.amount_grosze / 100)}</td>
+    ${list.map((c) => `<tr data-code="${esc(c.code)}"><td><strong>${esc(c.code)}</strong>${c.note ? `<br><span class="small">${esc(c.note)}</span>` : ''}</td><td>${c.second_percent ? `drugi album −${c.second_percent}%` : c.percent ? `${c.percent}%` : zl(c.amount_grosze / 100)}${c.min_items > 1 && !c.second_percent ? `<br><span class="small">od ${c.min_items} albumów</span>` : ''}</td>
       <td>${c.used}${c.max_uses ? ` / ${c.max_uses}` : ''}</td><td>${c.valid_until || '–'}</td>
       <td><input type="checkbox" data-act="active" ${c.active ? 'checked' : ''} aria-label="Aktywny"></td><td><button type="button" class="linklike" data-act="del">Usuń</button></td></tr>`).join('')}
     </tbody></table></div>` : '<p class="small">Brak kodów.</p>'}</div></div>`;
@@ -387,6 +392,10 @@ async function viewRabaty(el) {
 }
 
 const VIEWS = { zapisy: viewZapisy, gotowe: viewGotowe, pulpit: viewPulpit, zamowienia: viewZamowienia, wiadomosci: viewWiadomosci, media: viewMedia, uzytkownicy: viewUzytkownicy, ceny: viewCeny, rabaty: viewRabaty };
+// Dodatkowe działy jak w Aktach: Statystyki, Ewidencja, Maile, Newsletter, Kody QR (store/admin-growth.js)
+const EXTRA = window.PT_ADMIN_EXTRA || { views: {} };
+const ctx = { api, flash, esc, zl, date, OFFLINE, confirmInline, show: (n) => show(n) };
+Object.entries(EXTRA.views).forEach(([k, fn]) => { VIEWS[k] = (el) => fn(el, ctx); });
 
 async function show(name) {
   section = name;
@@ -408,6 +417,7 @@ async function render() {
       return;
     }
   }
+  try { if (!OFFLINE && !document.cookie.split('; ').includes('pt_nie_licz=1')) document.cookie = `pt_nie_licz=1; Path=/; Max-Age=${60 * 60 * 24 * 400}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } catch { /* bez znaczenia */ }
   root.innerHTML = `<div class="admin-head"><h1>Panel admina</h1>${OFFLINE ? '<span class="badge">Podgląd z przykładowymi danymi</span>' : ''}</div>
     <div class="admin-tabs" role="tablist">${SECTIONS.map(([k, n]) => `<button type="button" role="tab" data-s="${k}" aria-selected="false">${n}</button>`).join('')}</div>
     <div id="adminFlash" role="status" aria-live="polite"></div>

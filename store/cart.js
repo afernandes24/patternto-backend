@@ -55,7 +55,17 @@ function render() {
 
   const sum = items.reduce((a, it) => a + price(it.pages), 0);
   let cut = 0;
-  if (discount && items.length) cut = Math.min(sum - items.length, discount.percent ? Math.round(sum * discount.percent) / 100 : discount.amountPLN);
+  $('#codeHint') && ($('#codeHint').textContent = '');
+  if (discount && items.length) {
+    const need = discount.secondPercent ? Math.max(2, discount.minItems || 1) : (discount.minItems || 1);
+    if (items.length < need) {
+      if ($('#codeHint')) $('#codeHint').textContent = discount.secondPercent ? `Kod ${discount.code}: drugi album −${discount.secondPercent}%. Dodaj drugi album, a rabat naliczy się sam.` : `Kod ${discount.code} działa od ${need} albumów w koszyku.`;
+    } else if (discount.secondPercent) {
+      // co drugi album (tańszy z pary) −X%
+      cut = items.map((it) => price(it.pages)).sort((x, y) => y - x).reduce((acc, v, i) => (i % 2 === 1 ? acc + Math.round(v * discount.secondPercent) / 100 : acc), 0);
+    } else cut = discount.percent ? Math.round(sum * discount.percent) / 100 : discount.amountPLN;
+    cut = Math.max(0, Math.min(sum - items.length, cut));
+  }
   const ship = Number(PRICE.shippingPLN || 0);
   $('#discountRow').hidden = !cut;
   if (cut) { $('#discountCode').textContent = discount.code; $('#discountValue').textContent = `− ${formatPrice(cut)}`; }
@@ -68,16 +78,26 @@ function render() {
 
 const note = (el, type, text) => { el.innerHTML = ''; if (!text) return; const d = document.createElement('div'); d.className = `form-msg ${type}`; d.textContent = text; el.append(d); };
 
-$('#codeBtn').addEventListener('click', async () => {
-  const code = $('#codeInput').value.trim();
+async function applyCode(code, quiet) {
   if (!code) return;
   try {
     const r = await fetch('/api/rabat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Nie udało się sprawdzić kodu.');
-    discount = j; note($('#codeMsg'), 'ok', `Kod ${j.code} dodany.`); render();
-  } catch (err) { discount = null; note($('#codeMsg'), 'err', err.message); render(); }
-});
+    discount = j;
+    note($('#codeMsg'), 'ok', j.secondPercent ? `Kod ${j.code} dodany: drugi album −${j.secondPercent}%.` : `Kod ${j.code} dodany.`);
+    $('#codeInput').value = j.code;
+    const box = $('#codeInput').closest('details'); if (box) box.open = true;
+    render();
+  } catch (err) {
+    discount = null;
+    if (quiet) { try { localStorage.removeItem('pt-kod'); } catch { /* trudno */ } } else note($('#codeMsg'), 'err', err.message);
+    render();
+  }
+}
+$('#codeBtn').addEventListener('click', () => applyCode($('#codeInput').value.trim()));
+// Kod z linku w mailu / reklamie (?kod=…) – zapamiętany przez growth.js, wpisuje się sam
+try { const saved = JSON.parse(localStorage.getItem('pt-kod') || 'null'); if (saved?.code && Date.now() - saved.at < 30 * 864e5) applyCode(saved.code, true); } catch { /* brak pamięci */ }
 
 $('#checkoutForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -85,13 +105,14 @@ $('#checkoutForm').addEventListener('submit', async (e) => {
   if (!items.length) return;
   if (items.some((it) => !it.pdfFile)) { note(out, 'err', 'Jeden z albumów trzeba dodać do koszyka jeszcze raz z edytora (instrukcja przy albumie).'); return; }
   if (!f.zgodaRegulamin.checked || !f.zgodaPersonalizacja.checked) { note(out, 'err', 'Zaznacz obie zgody, żeby przejść do płatności.'); return; }
+  window.PT.track?.('zamawiam');
   const btn = $('#checkoutBtn'); btn.disabled = true; btn.textContent = 'Łączę z płatnościami…';
   try {
     const session = await window.PT.getSession().catch(() => null);
     const r = await fetch('/api/zamowienie', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
-      body: JSON.stringify({ items, code: discount?.code || '', zgodaRegulamin: true, zgodaPersonalizacja: true }),
+      body: JSON.stringify({ items, code: discount?.code || '', zgodaRegulamin: true, zgodaPersonalizacja: true, touch: window.PT.touch?.() || null }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) throw new Error(j.error || 'Nie udało się przejść do płatności.');

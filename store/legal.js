@@ -83,7 +83,8 @@ ${sellerBlock(s)}
 <ol>
 <li>Ceny podane w Sklepie są cenami brutto w złotych polskich. Cena albumu zależy od liczby stron. Koszt dostawy jest pokazywany przed złożeniem zamówienia.</li>
 <li>Płatności obsługuje Stripe Payments Europe, Ltd. Dostępne metody płatności są widoczne na stronie płatności.</li>
-<li>Kody rabatowe można wykorzystać zgodnie z warunkami podanymi przy kodzie. Kodów nie można wymienić na gotówkę ani łączyć, chyba że warunki kodu stanowią inaczej.</li>
+<li>Kody rabatowe można wykorzystać zgodnie z warunkami podanymi przy kodzie. Kodów nie można wymienić na gotówkę ani łączyć, chyba że warunki kodu stanowią inaczej. Kod typu „drugi album −X%” obniża o X% cenę tańszego albumu z każdej pary albumów w zamówieniu.</li>
+<li>Osobisty kod z newslettera (np. kod powitalny) jest jednorazowy i ważny do daty podanej w mailu.</li>
 </ol>
 <h2>§8. Realizacja i dostawa</h2>
 <ol>
@@ -128,6 +129,9 @@ ${sellerBlock(s)}
 <li><strong>Projekt albumu</strong> – zdjęcia i teksty Klienta: wydruk albumu. Podczas pracy Projekt zapisuje się tylko w przeglądarce Klienta. Po kliknięciu „Dodaj do koszyka” tworzymy z niego plik do druku na naszym serwerze.</li>
 <li><strong>Płatności i rozliczenia</strong> – dane o transakcji: obowiązki podatkowe i rachunkowe (art. 6 ust. 1 lit. c RODO).</li>
 <li><strong>Kontakt i reklamacje</strong> – dane z wiadomości: odpowiedź i obsługa reklamacji (art. 6 ust. 1 lit. b, c i f RODO).</li>
+<li><strong>Newsletter</strong> – adres e-mail i data zgody: wysyłka newslettera z inspiracjami, promocjami i kodami rabatowymi, na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO). Zapis potwierdzasz linkiem w mailu. Zgodę możesz wycofać w każdej chwili linkiem „Wypisz się” w każdym mailu – nie wpływa to na zgodność z prawem wcześniejszej wysyłki.</li>
+<li><strong>Mail po zakupie</strong> – kilka dni po wysyłce albumu możemy zapytać, jak się podoba, i poprosić o opinię (nasz prawnie uzasadniony interes, art. 6 ust. 1 lit. f RODO). Możesz się temu sprzeciwić, odpisując na maila.</li>
+<li><strong>Statystyki odwiedzin</strong> – odwiedzona strona, skąd przyszedłeś (np. wyszukiwarka, reklama, link w mailu), rodzaj urządzenia oraz przybliżona lokalizacja (kraj, region, miasto) ustalana przez Cloudflare z adresu IP. Nie zapisujemy adresu IP ani nie używamy do tego plików cookies – rozpoznajemy tylko odwiedziny z tego samego dnia za pomocą skrótu, który codziennie się zmienia i nie pozwala ustalić, kim jesteś. Cel: sprawdzenie, które strony i reklamy działają (art. 6 ust. 1 lit. f RODO). Przy zamówieniu zapisujemy też, skąd przyszedł kupujący.</li>
 </ul>
 <h2>3. Komu przekazujemy dane</h2>
 <p>Dane przekazujemy tylko firmom, które pomagają nam prowadzić sklep:</p>
@@ -148,6 +152,8 @@ ${sellerBlock(s)}
 <li>Pliki do druku z opłaconych zamówień – do 180 dni (na wypadek reklamacji i ponownego druku), potem są usuwane automatycznie.</li>
 <li>Dane zamówień – przez okres wymagany przepisami podatkowymi i przedawnienia roszczeń (zwykle 5–6 lat).</li>
 <li>Wiadomości z formularza – do zakończenia sprawy, nie dłużej niż 3 lata.</li>
+<li>Newsletter – do wypisania się; potem przechowujemy tylko informację o wypisie i zgodzie (na wypadek pytań o jej udzielenie).</li>
+<li>Statystyki odwiedzin – 13 miesięcy, potem są usuwane automatycznie.</li>
 </ul>
 <h2>5. Twoje prawa</h2>
 <p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz sprzeciwu. Napisz na ${s.email}. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
@@ -166,8 +172,11 @@ ${sellerBlock(s)}
 <li><strong>Projekt albumu</strong> – układ stron, teksty i Twoje zdjęcia, żeby projekt nie zniknął po zamknięciu karty.</li>
 <li><strong>Koszyk</strong> – lista albumów dodanych do koszyka.</li>
 <li><strong>Sesja logowania</strong> – informacja o zalogowaniu (Supabase).</li>
+<li><strong>Kod rabatowy z linku</strong> – jeśli wejdziesz przez link z kodem (np. z newslettera), zapamiętujemy go, żeby wpisał się sam w koszyku.</li>
+<li><strong>Źródło wejścia</strong> – na czas otwartej karty (sessionStorage) zapamiętujemy, skąd przyszedłeś (np. link w mailu), żeby przypisać zamówienie do właściwego źródła.</li>
+<li><strong>Newsletter</strong> – informacja, że już się zapisałeś albo zamknąłeś okienko zapisu, żeby nie pokazywać go ponownie.</li>
 </ul>
-<p>Nie używamy obecnie plików cookies reklamowych ani analitycznych. Jeżeli to się zmieni, poprosimy o zgodę i zaktualizujemy tę stronę.</p>
+<p>Nie używamy plików cookies reklamowych ani analitycznych. Statystyki odwiedzin działają bez cookies (szczegóły w <a href="/polityka-prywatnosci">Polityce prywatności</a>). Jeżeli to się zmieni, poprosimy o zgodę i zaktualizujemy tę stronę.</p>
 <h2>Jak usunąć dane</h2>
 <p>Możesz je usunąć w ustawieniach przeglądarki (czyszczenie danych witryny). Uwaga: usunie to też niezamówiony projekt albumu.</p>
 <p>Pytania: ${s.email}.</p>`,

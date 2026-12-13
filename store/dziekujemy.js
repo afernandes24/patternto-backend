@@ -26,7 +26,10 @@ async function check() {
     <p class="lead">Płatność przyszła. Potwierdzenie wysłaliśmy na <strong>${esc(o.email)}</strong>. Album trafia teraz do druku – numer przesyłki dostaniesz mailem, gdy zostanie nadany.</p>
     <div class="card" style="margin:22px 0"><ul style="margin:0;padding-left:20px;line-height:1.8">${o.items.map((i) => `<li>Album ${esc(COUNTRIES[i.dest] || i.dest)}, ${i.pages} stron</li>`).join('')}</ul>
     <p style="margin:12px 0 0"><strong>Razem: ${formatPrice(o.total_grosze / 100)}</strong></p></div>
-    <p><a class="s-btn s-btn-primary" href="/">Wróć na stronę główną</a></p>`;
+    <p><a class="s-btn s-btn-primary" href="/">Wróć na stronę główną</a></p>
+    ${localStorage.getItem('pt-newsletter') ? '' : '<div class="card nl-card" data-newsletter="po-zakupie"></div>'}`;
+  try { localStorage.removeItem('pt-kod'); } catch { /* trudno */ }
+  window.PT.fillNewsletter?.(root);
 }
 if (!sid) root.innerHTML = '<h1>Brak numeru zamówienia</h1><p class="lead"><a href="/">Wróć na stronę główną</a></p>';
 else check();

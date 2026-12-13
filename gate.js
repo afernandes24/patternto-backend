@@ -13,7 +13,9 @@ import { notifyOwner } from './mailer.js';
 const COOKIE = 'pt_podglad';
 const OPEN_PATHS = [/^\/health$/, /^\/robots\.txt$/, /^\/wkrotce/, /^\/api\/wkrotce\//, /^\/store\/(fonts\/|img\/|fonts\.css$|site\.css$|wkrotce\.)/, /^\/files\//, /^\/api\/stripe\/webhook$/, /^\/api\/gelato\/webhook$/, /^\/zamowienia-pliki\//, /^\/favicon/,
   // Dokumenty prawne są widoczne także przed startem (Stripe i klienci z listy mogą je przeczytać)
-  /^\/(regulamin|polityka-prywatnosci|polityka-cookies|zwroty-i-reklamacje|dostawa|nota-prawna)\/?$/, /^\/store\/(common|legal)\.js$/, /^\/api\/(config|ustawienia)$/];
+  /^\/(regulamin|polityka-prywatnosci|polityka-cookies|zwroty-i-reklamacje|dostawa|nota-prawna)\/?$/, /^\/store\/(common|legal)\.js$/, /^\/api\/(config|ustawienia)$/,
+  // Licznik wejść, newsletter (zapis z „Wkrótce”, potwierdzenie, wypis) i kody QR działają też przed startem
+  /^\/api\/stat$/, /^\/api\/newsletter(\/|$)/, /^\/newsletter\/(potwierdz|wypisz)$/, /^\/store\/(newsletter|growth)\.js$/, /^\/qr\//];
 
 const isLive = () => process.env.SITE_LIVE === '1';
 const token = () => crypto.createHmac('sha256', String(process.env.SITE_PASSWORD || '')).update('patternto-podglad').digest('hex').slice(0, 40);

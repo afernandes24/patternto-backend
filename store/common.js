@@ -86,6 +86,7 @@ function renderChrome() {
       <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
       <nav class="f-col" aria-label="Pomoc"><h2>Pomoc</h2><a href="/faq">FAQ</a><a href="/kontakt">Kontakt</a><a href="/dostawa">Dostawa</a><a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a><a href="/o-nas">O nas</a></nav>
       <nav class="f-col" aria-label="Dokumenty"><h2>Dokumenty</h2>${LEGAL_LINKS.filter(([h]) => !['/dostawa', '/zwroty-i-reklamacje'].includes(h)).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
+      <div class="f-news" data-newsletter="stopka"></div>
       <p class="f-copy">© ${new Date().getFullYear()} PatternTo · Album jest produktem personalizowanym, dlatego nie podlega zwrotowi.</p>
     </div>`;
   });

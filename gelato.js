@@ -120,5 +120,5 @@ async function emailShipped(order, t) {
     <h1 style="font-family:Georgia,serif;font-size:26px;margin:0 0 14px">Twój album jest w drodze!</h1>
     <p style="font-size:15px;line-height:1.6;margin:0">Zamówienie nr ${esc(order.number)} zostało wydrukowane i nadane.${t.trackingCode ? ` Numer przesyłki: <strong>${esc(t.trackingCode)}</strong>.` : ''}</p>${link}
     <p style="font-size:13px;color:#6E5A53;margin:16px 0 0">Gdyby z albumem było coś nie tak, odpisz na tego maila – pomożemy.</p></div></div>`;
-  return sendEmail(order.email, `Album wysłany – zamówienie nr ${order.number} – PatternTo`, html);
+  return sendEmail(order.email, `Album wysłany – zamówienie nr ${order.number} – PatternTo`, html, undefined, 'order');
 }

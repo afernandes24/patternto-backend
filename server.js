@@ -18,6 +18,7 @@ import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js
 import { shopApi, mediaUploadDir } from './shop-api.js';
 import { prelaunchGate } from './gate.js';
 import { checkoutApi } from './checkout.js';
+import { growthApi } from './growth/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -117,6 +118,7 @@ const DATA_DIR = process.env.DATA_DIR || path.dirname(PDF_DIR);
 // Przed startem: wszyscy widzą /wkrotce, pełna strona tylko z hasłem (SITE_PASSWORD). Start: SITE_LIVE=1
 app.use(prelaunchGate({ dataDir: DATA_DIR, storeDir: STORE_DIR }));
 app.use(checkoutApi({ pdfDir: PDF_DIR, dataDir: DATA_DIR }));
+app.use(growthApi({ storeDir: STORE_DIR, dataDir: DATA_DIR }));
 const PAGES = {
   '/': 'home.html', '/edytor': 'editor.html', '/koszyk': 'cart.html',
   '/jak-to-dziala': 'jak-to-dziala.html', '/o-nas': 'o-nas.html', '/faq': 'faq.html', '/kontakt': 'kontakt.html',

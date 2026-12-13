@@ -30,6 +30,7 @@
           <details class="code-box"><summary>Mam kod rabatowy</summary>
             <div class="code-row"><label class="sr-only" for="codeInput">Kod rabatowy</label><input id="codeInput" name="code" autocomplete="off" maxlength="40" placeholder="KOD"><button type="button" class="s-btn" id="codeBtn">Użyj</button></div>
             <div id="codeMsg" role="status" aria-live="polite"></div>
+            <p id="codeHint" class="small" aria-live="polite"></p>
           </details>
           <label class="check-line"><input type="checkbox" name="zgodaRegulamin" required><span>Akceptuję <a href="/regulamin" target="_blank">regulamin</a> i <a href="/polityka-prywatnosci" target="_blank">politykę prywatności</a>.</span></label>
           <label class="check-line"><input type="checkbox" name="zgodaPersonalizacja" required><span>Rozumiem, że album jest wykonywany według mojego projektu, dlatego nie przysługuje mi prawo odstąpienia od umowy (<a href="/zwroty-i-reklamacje" target="_blank">szczegóły</a>).</span></label>
@@ -44,6 +45,7 @@
 </div>
 <!-- END:cart -->
 <script src="/store/common.js"></script>
+<script src="/store/growth.js"></script>
 <script src="/store/cart.js"></script>
 </body>
 </html>

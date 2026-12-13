@@ -20,6 +20,7 @@
     "heic-to": "^1.6.7",
     "pg": "^8.23.0",
     "puppeteer-core": "22.15.0",
+    "qrcode": "^1.5.4",
     "stripe": "^17.7.0"
   },
   "notes": {
