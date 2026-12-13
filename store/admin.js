@@ -157,7 +157,8 @@ async function viewZamowienia(el) {
     <td>${zl(o.total_grosze / 100)}</td>
     <td>${sel(ORDER_STATUS, o.status, 'data-act="status"')}</td>
     <td>${(o.pdf_links || o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">Gelato: ${esc(o.gelato_status || 'nie wysłano')}</span>
-      ${['oplacone', 'w_druku'].includes(o.status) && (!o.gelato_order_id || o.gelato_status === 'błąd') ? `<br><button type="button" class="linklike" data-act="gelato-draft">Szkic w Gelato</button> · <button type="button" class="linklike" data-act="gelato-order">Do druku</button>` : ''}</td>
+      ${['oplacone', 'w_druku'].includes(o.status) && (!o.gelato_order_id || o.gelato_status === 'błąd') ? `<br><button type="button" class="linklike" data-act="gelato-draft">Szkic w Gelato</button> · <button type="button" class="linklike" data-act="gelato-order">Do druku</button>` : ''}
+      ${['oplacone'].includes(o.status) && o.gelato_order_id && o.gelato_status === 'draft' ? `<br><button type="button" class="linklike" data-act="gelato-redraft">Wyślij szkic ponownie</button>` : ''}</td>
     <td><textarea data-act="note" rows="2">${esc(o.admin_note || '')}</textarea></td></tr>`).join('')}
   </tbody></table></div>` : '<p class="small">Brak zamówień.</p>'}`;
   el.querySelector('#orderFilter').addEventListener('change', (e) => { el.dataset.filter = e.target.value; viewZamowienia(el); });
@@ -165,10 +166,11 @@ async function viewZamowienia(el) {
     tr.querySelector('[data-act=status]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { status: e.target.value }); flash('Zapisano status.'); });
     tr.querySelector('[data-act=note]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { admin_note: e.target.value }); flash('Zapisano notatkę.'); });
     tr.querySelectorAll('[data-act^=gelato]').forEach((b) => b.addEventListener('click', async () => {
-      const draft = b.dataset.act === 'gelato-draft';
+      const redraft = b.dataset.act === 'gelato-redraft';
+      const draft = b.dataset.act === 'gelato-draft' || redraft;
       if (!draft && !confirmInline(tr)) return;
       b.disabled = true;
-      try { const r = await api('POST', `/api/admin/zamowienia/${tr.dataset.id}/gelato`, { draft }); flash(draft ? 'Szkic jest w Gelato – sprawdź podgląd w ich panelu.' : 'Zamówienie poszło do druku.'); viewZamowienia(el); }
+      try { const r = await api('POST', `/api/admin/zamowienia/${tr.dataset.id}/gelato`, { draft, force: redraft }); flash(draft ? 'Szkic jest w Gelato – sprawdź podgląd w ich panelu.' : 'Zamówienie poszło do druku.'); viewZamowienia(el); }
       catch (err) { flash(err.message, 'err'); b.disabled = false; }
     }));
   });
