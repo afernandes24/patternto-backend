@@ -1490,7 +1490,7 @@ async function addToCart() {
 // ── Nagłówek, klawiatura, start ──────────────────────────────────────────────
 function updateHeader() {
   $('#albumTitle').textContent = `Album: ${COUNTRIES[state.dest]}`;
-  $('#albumInfo').textContent = `${state.pages.length} stron, twarda oprawa ${PAGE_W} × ${PAGE_H} mm`;
+  $('#albumInfo').textContent = `${state.pages.length} stron, twarda oprawa 21 × 28 cm`;
 }
 
 function onKeyDown(ev) {

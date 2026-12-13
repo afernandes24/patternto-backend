@@ -36,7 +36,7 @@ function render() {
     t.textContent = `Album ${(it.title || '').charAt(0) + (it.title || '').slice(1).toLowerCase()} ${it.year || ''}`.trim();
     const d = document.createElement('span');
     d.className = 'small';
-    d.textContent = `${it.pages} stron, twarda oprawa, 216 × 286 mm`;
+    d.textContent = `${it.pages} stron, twarda oprawa 21 × 28 cm`;
     const actions = document.createElement('div');
     actions.className = 'actions';
     const edit = document.createElement('a'); edit.href = '/edytor'; edit.textContent = 'Edytuj projekt';

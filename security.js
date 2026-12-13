@@ -11,6 +11,8 @@ import net from 'net';
 // ALLOWED_ORIGINS="https://patternto.com,https://www.patternto.com"  – własna lista
 // ALLOWED_ORIGINS="*"                                                 – wyłącza sprawdzanie (awaryjnie)
 const DEFAULT_ORIGINS = [
+  'https://patternto.pl',
+  'https://www.patternto.pl',
   'https://patternto.com',
   'https://www.patternto.com',
 ];

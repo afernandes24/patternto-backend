@@ -13,12 +13,12 @@ const SELLER = {
   name: 'Aleksander Fernandes',
   businessType: 'działalność nierejestrowana (art. 5 ustawy Prawo przedsiębiorców)',
   address: 'ul. Ogrodowa 43G, 81-198 Mosty',
-  email: '',               // e-mail kontaktowy sklepu – podmieni się też z CONTACT_EMAIL na serwerze
+  email: 'kontakt@patternto.pl',
   phone: '',
   shopName: 'PatternTo',
-  shopUrl: 'https://patternto.com',
-  effectiveDate: '',       // np. '1 stycznia 2027 r.'
-  shipDays: '',            // np. '3–7 dni roboczych od zaakceptowania projektu'
+  shopUrl: 'https://patternto.pl',
+  effectiveDate: '13 grudnia 2026 r', // zmień na dzień startu sklepu
+  shipDays: 'zwykle 7–14 dni roboczych od opłacenia zamówienia (druk 2–5 dni roboczych, potem dostawa)',
 };
 
 const S = () => {
@@ -125,7 +125,7 @@ ${sellerBlock(s)}
 <ul>
 <li><strong>Konto</strong> – e-mail, imię, hasło (zaszyfrowane): prowadzenie konta (art. 6 ust. 1 lit. b RODO).</li>
 <li><strong>Zamówienie</strong> – imię i nazwisko, adres dostawy, e-mail, telefon (jeśli podany), treść zamówienia: zawarcie i wykonanie umowy, w tym druk i wysyłka (art. 6 ust. 1 lit. b RODO).</li>
-<li><strong>Projekt albumu</strong> – zdjęcia i teksty Klienta: wydruk albumu. Do momentu zamówienia Projekt zapisuje się tylko w przeglądarce Klienta, na jego urządzeniu.</li>
+<li><strong>Projekt albumu</strong> – zdjęcia i teksty Klienta: wydruk albumu. Podczas pracy Projekt zapisuje się tylko w przeglądarce Klienta. Po kliknięciu „Dodaj do koszyka” tworzymy z niego plik do druku na naszym serwerze.</li>
 <li><strong>Płatności i rozliczenia</strong> – dane o transakcji: obowiązki podatkowe i rachunkowe (art. 6 ust. 1 lit. c RODO).</li>
 <li><strong>Kontakt i reklamacje</strong> – dane z wiadomości: odpowiedź i obsługa reklamacji (art. 6 ust. 1 lit. b, c i f RODO).</li>
 </ul>
@@ -136,13 +136,16 @@ ${sellerBlock(s)}
 <li><strong>Railway Corporation</strong> – serwer strony i przechowywanie plików do druku.</li>
 <li><strong>Supabase Inc.</strong> – baza danych i logowanie (serwery w UE).</li>
 <li><strong>Stripe Payments Europe, Ltd.</strong> (Irlandia) – obsługa płatności, jako odrębny administrator danych płatniczych.</li>
-<li>${TODO('dostawca wysyłki e-maili, jeśli będzie używany')}</li>
+<li><strong>Resend Inc.</strong> (USA, Data Privacy Framework / standardowe klauzule umowne) – wysyłka e-maili z potwierdzeniami i odpowiedziami.</li>
+<li><strong>Cloudflare Inc.</strong> – obsługa domeny, ochrona strony i przekazywanie poczty na adres sklepu.</li>
+<li><strong>Telegram</strong> – powiadomienia dla obsługi sklepu o nowych zamówieniach i wiadomościach (imię, e-mail, treść wiadomości).</li>
 </ul>
 <p>Jeżeli dane trafiają poza Europejski Obszar Gospodarczy, odbywa się to na podstawie standardowych klauzul umownych Komisji Europejskiej lub programu Data Privacy Framework.</p>
 <h2>4. Jak długo przechowujemy dane</h2>
 <ul>
 <li>Dane konta – do usunięcia konta.</li>
-<li>Pliki albumów do druku – do 60 dni od wygenerowania, potem są usuwane automatycznie.</li>
+<li>Pliki albumów, które nie zostały zamówione – do 60 dni od wygenerowania, potem są usuwane automatycznie.</li>
+<li>Pliki do druku z opłaconych zamówień – do 180 dni (na wypadek reklamacji i ponownego druku), potem są usuwane automatycznie.</li>
 <li>Dane zamówień – przez okres wymagany przepisami podatkowymi i przedawnienia roszczeń (zwykle 5–6 lat).</li>
 <li>Wiadomości z formularza – do zakończenia sprawy, nie dłużej niż 3 lata.</li>
 </ul>
@@ -162,7 +165,7 @@ ${sellerBlock(s)}
 <ul>
 <li><strong>Projekt albumu</strong> – układ stron, teksty i Twoje zdjęcia, żeby projekt nie zniknął po zamknięciu karty.</li>
 <li><strong>Koszyk</strong> – lista albumów dodanych do koszyka.</li>
-<li><strong>Sesja logowania</strong> – informacja, że jesteś zalogowany (Supabase).</li>
+<li><strong>Sesja logowania</strong> – informacja o zalogowaniu (Supabase).</li>
 </ul>
 <p>Nie używamy obecnie plików cookies reklamowych ani analitycznych. Jeżeli to się zmieni, poprosimy o zgodę i zaktualizujemy tę stronę.</p>
 <h2>Jak usunąć dane</h2>
@@ -201,7 +204,7 @@ ${sellerBlock(s)}
 <h2>Czas realizacji</h2>
 <p>${s.shipDays}. Numer przesyłki wyślemy e-mailem, gdy tylko album zostanie nadany.</p>
 <h2>Gdzie wysyłamy</h2>
-<p>Do Polski i krajów Unii Europejskiej. ${TODO('lista krajów, jeśli ma być węższa lub szersza')}</p>
+<p>Do Polski i większości krajów Europy: wszystkie kraje Unii Europejskiej oraz Norwegia, Szwajcaria i Wielka Brytania. Przy wysyłce poza UE odbiorca może zapłacić cło lub podatek importowy.</p>
 <h2>Koszt dostawy</h2>
 <p>Koszt dostawy widzisz w koszyku przed zapłatą.</p>
 <h2>Uszkodzona paczka</h2>

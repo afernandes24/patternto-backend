@@ -128,9 +128,9 @@ export async function emailOrderConfirmation(order, countries = {}) {
   const rows = (order.items || []).map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #F1E4DC;font-size:14px">Album ${esc(countries[i.dest] || i.dest)}, ${i.pages} stron, twarda oprawa</td><td style="padding:8px 0;border-bottom:1px solid #F1E4DC;font-size:14px;text-align:right">${zl(i.price_grosze || 0)}</td></tr>`).join('');
   const html = layout({
     eyebrow: `Zamówienie nr ${order.number}`, title: 'Dziękujemy za zamówienie!',
-    body: P('Płatność przyjęta. Twój album trafia teraz do druku – numer przesyłki wyślemy, gdy tylko album zostanie nadany.')
+    body: P('Płatność przyjęta. Twój album trafia teraz do druku – numer przesyłki wyślemy, gdy tylko album zostanie nadany. Zwykle album dociera w 7–14 dni roboczych.')
       + `<table role="presentation" width="100%" style="border-collapse:collapse;margin:8px 0 14px">${rows}<tr><td style="padding:10px 0;font-weight:bold">Razem</td><td style="padding:10px 0;font-weight:bold;text-align:right">${zl(order.total_grosze)}</td></tr></table>`
-      + `<p style="margin:0;font-size:12px;line-height:1.5;color:#6E5A53">Album jest produktem personalizowanym, wykonanym według Twojego projektu – zgodnie z art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta nie przysługuje prawo odstąpienia od umowy. Reklamacje wad: ${siteUrl() ? `<a href="${siteUrl()}/zwroty-i-reklamacje" style="color:#6E5A53">zwroty i reklamacje</a>` : 'strona Zwroty i reklamacje'}.</p>`,
+      + `<p style="margin:0;font-size:12px;line-height:1.5;color:#6E5A53">Album jest produktem personalizowanym, wykonanym według Twojego projektu – zgodnie z art. 38 ust. 1 pkt 3 ustawy o prawach konsumenta nie przysługuje prawo odstąpienia od umowy. Reklamacje wad: ${siteUrl() ? `<a href="${siteUrl()}/zwroty-i-reklamacje" style="color:#6E5A53">zwroty i reklamacje</a>. Zamówienie złożone zgodnie z <a href="${siteUrl()}/regulamin" style="color:#6E5A53">regulaminem sklepu</a>` : 'strona Zwroty i reklamacje'}.</p>`,
     button: siteUrl() ? { href: `${siteUrl()}/konto`, label: 'Moje zamówienia' } : null,
   });
   return sendEmail(order.email, `Zamówienie nr ${order.number} przyjęte – ${SITE_NAME}`, html);

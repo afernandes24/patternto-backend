@@ -387,3 +387,6 @@ dialog.s-dialog .row { display: flex; justify-content: flex-end; gap: 10px; }
 .thanks { max-width: 680px; }
 .thanks .order-no { font-family: Anton, sans-serif; font-size: 22px; }
 .thanks h1 { margin: 0 0 8px; font-family: Anton, sans-serif; font-weight: 400; font-size: clamp(38px, 5vw, 56px); line-height: 1.05; }
+
+.soon-foot { text-align: center; padding: 0 16px 28px; color: var(--ink-2); }
+.soon-foot a { color: inherit; }

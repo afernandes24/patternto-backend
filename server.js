@@ -12,6 +12,7 @@ import puppeteer            from 'puppeteer-core';
 import { existsSync }       from 'fs';
 import fs                   from 'fs/promises';
 import path                 from 'path';
+import crypto               from 'crypto';
 import { fileURLToPath }    from 'url';
 import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
 import { shopApi, mediaUploadDir } from './shop-api.js';
@@ -49,14 +50,27 @@ async function cleanupOldFiles() {
     for (const f of files) {
       const fp = path.join(PDF_DIR, f);
       const stat = await fs.stat(fp);
+      if (!stat.isFile()) continue;
       const ageDays = (now - stat.mtimeMs) / (1000 * 60 * 60 * 24);
       if (ageDays > RETENTION_DAYS) {
         await fs.unlink(fp);
         removed++;
       }
     }
+    // Pliki do druku z opłaconych zamówień (DATA_DIR/zamowienia/<nr>/) – dłużej, na wypadek reklamacji
+    const ORDER_DAYS = parseInt(process.env.ORDER_FILES_RETENTION_DAYS || '180', 10);
+    const ordersDir = path.join(process.env.DATA_DIR || path.dirname(PDF_DIR), 'zamowienia');
+    for (const dir of await fs.readdir(ordersDir).catch(() => [])) {
+      const dp = path.join(ordersDir, dir);
+      for (const f of await fs.readdir(dp).catch(() => [])) {
+        const fp = path.join(dp, f);
+        const st = await fs.stat(fp).catch(() => null);
+        if (st?.isFile() && (now - st.mtimeMs) / 86_400_000 > ORDER_DAYS) { await fs.unlink(fp); removed++; }
+      }
+      await fs.rmdir(dp).catch(() => {}); // usuwa tylko pusty folder
+    }
     if (removed > 0) {
-      console.log(`[cleanup] usunięto ${removed} plik(ów) starszych niż ${RETENTION_DAYS} dni`);
+      console.log(`[cleanup] usunięto ${removed} plik(ów) (albumy: ${RETENTION_DAYS} dni, zamówienia: ${ORDER_DAYS} dni)`);
     }
   } catch (err) {
     console.error('[cleanup] błąd:', err);
@@ -114,6 +128,7 @@ const PAGES = {
 PAGES['/auth/callback'] = 'auth.html';
 PAGES['/okladka'] = 'okladka.html';
 PAGES['/zamowienie/dziekujemy'] = 'dziekujemy.html';
+app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(STORE_DIR, 'img', 'favicon-32.png'), { maxAge: '7d' }));
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
 for (const [route, file] of Object.entries(PAGES)) {
   app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));
@@ -251,7 +266,7 @@ app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {
     await ensurePdfDir();
 
     const timestamp = Date.now();
-    const suffix    = Math.random().toString(36).slice(2, 8);
+    const suffix    = crypto.randomBytes(12).toString('hex'); // nie do odgadnięcia – w pliku są zdjęcia klienta
     const filename  = `album_${timestamp}_${suffix}.pdf`;
     const filePath  = path.join(PDF_DIR, filename);
 
@@ -296,6 +311,14 @@ app.get('/files/:filename', async (req, res) => {
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
   res.sendFile(filePath);
+});
+
+// ── 404: ładna strona dla ludzi, JSON dla API ─────────────────────────────────
+app.use((req, res) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api/') && req.accepts('html')) {
+    return res.status(404).sendFile(path.join(STORE_DIR, '404.html'));
+  }
+  res.status(404).json({ error: 'Not found' });
 });
 
 // ── Start ─────────────────────────────────────────────────────────────────────
