@@ -15,11 +15,12 @@ import Stripe from 'stripe';
 import { getAdminClient, getPrices } from './shop-api.js';
 import { notifyOwner, emailOrderConfirmation } from './mailer.js';
 import { checkFileToken } from './sign.js';
+import { gelatoEnabled, sendOrderToGelato, handleGelatoEvent } from './gelato.js';
 
 const COUNTRIES_PL = { AL: 'Albania', AD: 'Andora', AT: 'Austria', BE: 'Belgia', BY: 'Białoruś', BA: 'Bośnia i Hercegowina', BG: 'Bułgaria', HR: 'Chorwacja', CY: 'Cypr', ME: 'Czarnogóra', CZ: 'Czechy', DK: 'Dania', EE: 'Estonia', FI: 'Finlandia', FR: 'Francja', GR: 'Grecja', ES: 'Hiszpania', NL: 'Holandia', IE: 'Irlandia', IS: 'Islandia', XK: 'Kosowo', LI: 'Liechtenstein', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MK: 'Macedonia Północna', MT: 'Malta', MD: 'Mołdawia', MC: 'Monako', DE: 'Niemcy', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RU: 'Rosja', RO: 'Rumunia', SM: 'San Marino', RS: 'Serbia', SK: 'Słowacja', SI: 'Słowenia', CH: 'Szwajcaria', SE: 'Szwecja', TR: 'Turcja', UA: 'Ukraina', VA: 'Watykan', HU: 'Węgry', GB: 'Wielka Brytania', IT: 'Włochy' };
 // Kraje dostawy (Gelato drukuje i wysyła w całej UE i kilku krajach obok)
 const SHIP_TO = ['PL', 'DE', 'CZ', 'SK', 'AT', 'LT', 'LV', 'EE', 'FR', 'IT', 'ES', 'PT', 'NL', 'BE', 'LU', 'IE', 'DK', 'SE', 'FI', 'HU', 'RO', 'BG', 'HR', 'SI', 'GR', 'CY', 'MT', 'NO', 'CH', 'GB'];
-const MIN_PAGES = 20, MAX_PAGES = 100, MAX_ITEMS = 10;
+const MIN_PAGES = 30, MAX_PAGES = 100, MAX_ITEMS = 10;
 
 let stripe = null;
 const getStripe = () => {
@@ -172,6 +173,17 @@ export function checkoutApi({ pdfDir, dataDir }) {
       }
       await admin.from('orders').update({ pdf_urls: urls }).eq('id', order.id);
     } catch (err) { console.error('[zamowienie] kopiowanie PDF', err.message); await admin.from('orders').update({ admin_note: `Brak pliku PDF – sprawdź! ${err.message}`.slice(0, 500) }).eq('id', order.id); }
+    // Do druku w Gelato (domyślnie jako szkic do zatwierdzenia – GELATO_MODE=order wysyła od razu)
+    if (urls.length && gelatoEnabled() && process.env.GELATO_AUTO !== '0') {
+      try {
+        const g = await sendOrderToGelato(admin, { ...order, pdf_urls: urls }, { ordersDir });
+        console.log(`[gelato] zamówienie ${order.number} → ${g.draft ? 'szkic' : 'druk'} ${g.id}`);
+      } catch (err) {
+        console.error('[gelato]', err.message);
+        await admin.from('orders').update({ gelato_status: 'błąd', admin_note: `Gelato: ${err.message}`.slice(0, 500) }).eq('id', order.id);
+        notifyOwner(`⚠️ Zamówienie nr ${order.number} nie poszło do Gelato`, [err.message, 'Wyślij je ręcznie z panelu admina.']).catch(() => {});
+      }
+    }
     if (order.discount_code) {
       const { data: dc } = await admin.from('discount_codes').select('used').eq('code', order.discount_code).maybeSingle();
       if (dc) await admin.from('discount_codes').update({ used: (dc.used || 0) + 1 }).eq('code', order.discount_code);
@@ -235,6 +247,15 @@ export function checkoutApi({ pdfDir, dataDir }) {
       if (!order) return res.status(404).json({ error: 'Nie znaleziono zamówienia.' });
       res.json({ number: order.number, status: order.status, paid: order.status !== 'nowe' && order.status !== 'anulowane', total_grosze: order.total_grosze, email: order.email, items: (order.items || []).map((i) => ({ dest: i.dest, title: i.title, pages: i.pages })) });
     } catch (err) { console.error('[zamowienie status]', err.message); res.status(404).json({ error: 'Nie znaleziono zamówienia.' }); }
+  });
+
+  // Webhook Gelato (statusy druku i wysyłki). Adres: /api/gelato/webhook?token=GELATO_WEBHOOK_TOKEN
+  r.post('/api/gelato/webhook', express.json({ limit: '1mb' }), async (req, res) => {
+    const tok = process.env.GELATO_WEBHOOK_TOKEN;
+    if (!tok || req.query.token !== tok) return res.status(401).send('Zły token');
+    try { const admin = getAdminClient(); if (admin) await handleGelatoEvent(admin, req.body || {}); }
+    catch (err) { console.error('[gelato webhook]', err.message); }
+    res.json({ ok: true });
   });
 
   r.get('/api/platnosci/status', (_req, res) => res.json({ enabled: Boolean(process.env.STRIPE_SECRET_KEY && getAdminClient()), webhook: Boolean(process.env.STRIPE_WEBHOOK_SECRET), mode: (process.env.STRIPE_SECRET_KEY || '').startsWith('sk_live') ? 'live' : 'test' }));

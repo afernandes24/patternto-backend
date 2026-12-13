@@ -11,7 +11,7 @@ import express from 'express';
 import { notifyOwner } from './mailer.js';
 
 const COOKIE = 'pt_podglad';
-const OPEN_PATHS = [/^\/health$/, /^\/robots\.txt$/, /^\/wkrotce/, /^\/api\/wkrotce\//, /^\/store\/(fonts\/|img\/|fonts\.css$|site\.css$|wkrotce\.)/, /^\/files\//, /^\/api\/stripe\/webhook$/, /^\/zamowienia-pliki\//, /^\/favicon/];
+const OPEN_PATHS = [/^\/health$/, /^\/robots\.txt$/, /^\/wkrotce/, /^\/api\/wkrotce\//, /^\/store\/(fonts\/|img\/|fonts\.css$|site\.css$|wkrotce\.)/, /^\/files\//, /^\/api\/stripe\/webhook$/, /^\/api\/gelato\/webhook$/, /^\/zamowienia-pliki\//, /^\/favicon/];
 
 const isLive = () => process.env.SITE_LIVE === '1';
 const token = () => crypto.createHmac('sha256', String(process.env.SITE_PASSWORD || '')).update('patternto-podglad').digest('hex').slice(0, 40);

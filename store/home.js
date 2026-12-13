@@ -115,7 +115,7 @@ function renderPopular() {
 
 // ── Liczba stron ─────────────────────────────────────────────────────────────
 const range = $('#pagesRange');
-const setPages = (n) => { st.pages = Math.max(20, Math.min(100, n - (n % 2))); render(); };
+const setPages = (n) => { st.pages = Math.max(30, Math.min(100, n - (n % 2))); render(); };
 range.addEventListener('input', () => setPages(+range.value));
 $('#pagesMinus').addEventListener('click', () => setPages(st.pages - 2));
 $('#pagesPlus').addEventListener('click', () => setPages(st.pages + 2));
@@ -125,7 +125,7 @@ function render() {
   const name = COUNTRIES[st.dest];
   $('#destName').textContent = name;
   range.value = String(st.pages);
-  range.style.setProperty('--fill', `${((st.pages - 20) / 80) * 100}%`);
+  range.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
   $('#pagesNum').textContent = String(st.pages);
   $('#priceTag').textContent = formatPrice(price(st.pages));
   $('#bookTitle').textContent = name;

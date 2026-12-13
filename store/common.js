@@ -18,7 +18,7 @@ const coverColor = (code) => COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).ind
 
 // Cennik – domyślny, nadpisywany z panelu admina (/api/ustawienia)
 const PRICE = { base: 119, perTwoPages: 3, shipping: 0, currency: 'zł' };
-const price = (pages) => PRICE.base + Math.max(0, (pages - 20) / 2) * PRICE.perTwoPages;
+const price = (pages) => PRICE.base + Math.max(0, (pages - 30) / 2) * PRICE.perTwoPages;
 const formatPrice = (v) => `${(Math.round(v * 100) / 100).toFixed(2).replace('.', ',').replace(',00', '')} ${PRICE.currency}`;
 
 const CART_KEY = 'pt-cart-v1';

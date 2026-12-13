@@ -57,6 +57,7 @@ async function demoApi(method, url, body) {
   }
   if (res === 'podsumowanie') return { orders: demo.orders.length, newMessages: demo.messages.filter((m) => m.status === 'nowa').length, users: demo.users.length, revenue30PLN: demo.orders.reduce((s, o) => s + o.total_grosze, 0) / 100, orders30: demo.orders.length };
   if (res?.startsWith('zamowienia')) { if (method === 'PATCH') return Object.assign(find(demo.orders), body); return demo.orders; }
+  if (res === 'gelato') return { enabled: false, mode: 'draft', webhook: false };
   if (res === 'maile') return url.endsWith('/test') ? { ok: true } : { resend: false, from: '', ownerEmail: '', telegram: false, lastError: '' };
   if (res === 'wiadomosci' && id && method === 'GET') { const m = find(demo.messages); return { ...m, replies: m.replies || [] }; }
   if (res === 'wiadomosci' && url.endsWith('/odpowiedz')) { const m = demo.messages.find((x) => x.id === id); m.replies = [...(m.replies || []), { author: 'admin', body: body.body, created_at: new Date().toISOString() }]; m.status = 'odpowiedziana'; return { ok: true, sent: false, warning: 'Podgląd: w prawdziwym sklepie klient dostałby tę odpowiedź mailem.' }; }
@@ -122,6 +123,21 @@ async function viewPulpit(el) {
     ${m.lastError ? `<p class="small" style="color:var(--warn)">Ostatni błąd: ${esc(m.lastError)}</p>` : ''}
     <form class="row-gap" id="mailTest"><input name="to" type="email" placeholder="e-mail do testu (domyślnie Twój)" style="flex:1 1 220px;padding:10px;border:1px solid var(--line-2);border-radius:8px;font:inherit">
     <button class="s-btn" type="submit">Wyślij maila testowego</button></form>`;
+  const gcard = document.createElement('div');
+  gcard.className = 'card'; gcard.style.marginTop = '18px';
+  const g = await api('GET', '/api/admin/gelato').catch(() => ({ enabled: false }));
+  gcard.innerHTML = `<h2 style="margin-top:0;font-size:20px">Druk w Gelato</h2>
+    <p>Połączenie: ${ok(g.enabled)} ${g.enabled ? `<span class="small">tryb: ${g.mode === 'order' ? 'od razu do druku' : 'szkic do zatwierdzenia'}</span>` : '<span class="small">ustaw GELATO_API_KEY</span>'}</p>
+    <p>Statusy przesyłek (webhook): ${ok(g.webhook)}</p>
+    ${g.enabled ? `<form class="row-gap" id="coverCheck"><input name="n" type="number" min="30" max="100" step="2" value="40" style="width:90px;padding:10px;border:1px solid var(--line-2);border-radius:8px;font:inherit"> <button class="s-btn" type="submit">Sprawdź wymiary okładki</button></form><div id="coverOut" class="small" style="margin-top:8px"></div>` : ''}`;
+  card.after(gcard);
+  gcard.querySelector('#coverCheck')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const n = parseInt(e.target.n.value, 10);
+    const ourSpine = n <= 50 ? 6 : 6 + (n - 50) * (5 / 50);
+    const r = await api('GET', `/api/admin/gelato?strony=${n}`).catch((err) => ({ coverError: err.message }));
+    gcard.querySelector('#coverOut').innerHTML = r.coverError ? `Błąd: ${esc(r.coverError)}` : `<pre style="white-space:pre-wrap;background:#fff;padding:10px;border-radius:8px;max-height:260px;overflow:auto">${esc(JSON.stringify(r.cover, null, 1))}</pre>Nasz edytor: grzbiet ${ourSpine.toFixed(1)} mm, okładka ${(472 + ourSpine).toFixed(1)} × 326 mm.`;
+  });
   card.querySelector('#mailTest').addEventListener('submit', async (e) => {
     e.preventDefault();
     try { await api('POST', '/api/admin/maile/test', { to: e.target.to.value.trim() }); flash('Mail testowy wysłany – sprawdź skrzynkę (też spam).'); }
@@ -140,13 +156,21 @@ async function viewZamowienia(el) {
     <td>${(o.items || []).map((i) => `${esc(window.PT.COUNTRIES[i.dest] || i.dest || '')}, ${i.pages} str.`).join('<br>')}</td>
     <td>${zl(o.total_grosze / 100)}</td>
     <td>${sel(ORDER_STATUS, o.status, 'data-act="status"')}</td>
-    <td>${(o.pdf_links || o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">${esc(o.gelato_status || 'brak w Gelato')}</span></td>
+    <td>${(o.pdf_links || o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">Gelato: ${esc(o.gelato_status || 'nie wysłano')}</span>
+      ${['oplacone', 'w_druku'].includes(o.status) && (!o.gelato_order_id || o.gelato_status === 'błąd') ? `<br><button type="button" class="linklike" data-act="gelato-draft">Szkic w Gelato</button> · <button type="button" class="linklike" data-act="gelato-order">Do druku</button>` : ''}</td>
     <td><textarea data-act="note" rows="2">${esc(o.admin_note || '')}</textarea></td></tr>`).join('')}
   </tbody></table></div>` : '<p class="small">Brak zamówień.</p>'}`;
   el.querySelector('#orderFilter').addEventListener('change', (e) => { el.dataset.filter = e.target.value; viewZamowienia(el); });
   el.querySelectorAll('tr[data-id]').forEach((tr) => {
     tr.querySelector('[data-act=status]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { status: e.target.value }); flash('Zapisano status.'); });
     tr.querySelector('[data-act=note]').addEventListener('change', async (e) => { await api('PATCH', `/api/admin/zamowienia/${tr.dataset.id}`, { admin_note: e.target.value }); flash('Zapisano notatkę.'); });
+    tr.querySelectorAll('[data-act^=gelato]').forEach((b) => b.addEventListener('click', async () => {
+      const draft = b.dataset.act === 'gelato-draft';
+      if (!draft && !confirmInline(tr)) return;
+      b.disabled = true;
+      try { const r = await api('POST', `/api/admin/zamowienia/${tr.dataset.id}/gelato`, { draft }); flash(draft ? 'Szkic jest w Gelato – sprawdź podgląd w ich panelu.' : 'Zamówienie poszło do druku.'); viewZamowienia(el); }
+      catch (err) { flash(err.message, 'err'); b.disabled = false; }
+    }));
   });
 }
 
@@ -320,10 +344,10 @@ async function viewUzytkownicy(el) {
 
 async function viewCeny(el) {
   const p = await api('GET', '/api/admin/ceny');
-  const calc = (pages, b, s) => b + Math.max(0, (pages - 20) / 2) * s;
-  const table = (b, s, ship) => [20, 30, 40, 50, 60, 80, 100].map((n) => `<tr><td>${n} stron</td><td>${zl(calc(n, b, s))}</td><td>${zl(calc(n, b, s) + ship)}</td></tr>`).join('');
+  const calc = (pages, b, s) => b + Math.max(0, (pages - 30) / 2) * s;
+  const table = (b, s, ship) => [30, 40, 50, 60, 80, 100].map((n) => `<tr><td>${n} stron</td><td>${zl(calc(n, b, s))}</td><td>${zl(calc(n, b, s) + ship)}</td></tr>`).join('');
   el.innerHTML = `<div class="two-col"><form class="form card" id="pricesForm" style="max-width:none"><h2 style="margin:0;font-size:20px">Cennik albumów</h2>
-    <label>Cena za 20 stron (zł)<input name="basePLN" type="number" step="0.01" min="1" value="${p.basePLN}" required></label>
+    <label>Cena za 30 stron (zł)<input name="basePLN" type="number" step="0.01" min="1" value="${p.basePLN}" required></label>
     <label>Dopłata za każde kolejne 2 strony (zł)<input name="perTwoPagesPLN" type="number" step="0.01" min="0" value="${p.perTwoPagesPLN}" required></label>
     <label>Koszt dostawy (zł)<input name="shippingPLN" type="number" step="0.01" min="0" value="${p.shippingPLN}" required></label>
     <button class="s-btn s-btn-primary" type="submit">Zapisz cennik</button></form>

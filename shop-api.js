@@ -15,6 +15,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { signedFileUrl } from './sign.js';
+import { gelatoEnabled, sendOrderToGelato, gelatoCoverDimensions, DEFAULT_PRODUCT_UID } from './gelato.js';
 import { notifyOwner, emailClientReply, emailContactReceived, emailTest, mailStatus } from './mailer.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
@@ -195,6 +196,24 @@ export function shopApi({ dataDir, assetsDir }) {
     const { data, error } = await admin.from('orders').update(patch).eq('id', req.params.id).select().maybeSingle();
     if (error) return res.status(500).json({ error: error.message });
     res.json(data);
+  });
+
+  // Gelato: ręczne wysłanie zamówienia (szkic albo od razu do druku)
+  a.post('/zamowienia/:id/gelato', async (req, res) => {
+    const { data: order } = await admin.from('orders').select('*').eq('id', req.params.id).maybeSingle();
+    if (!order) return res.status(404).json({ error: 'Nie znaleziono.' });
+    if (!['oplacone', 'w_druku'].includes(order.status)) return res.status(400).json({ error: 'Do druku można wysłać tylko opłacone zamówienie.' });
+    if (order.gelato_order_id && order.gelato_status !== 'błąd' && !req.body?.force) return res.status(409).json({ error: 'To zamówienie jest już w Gelato. Sprawdź je w panelu Gelato.' });
+    try { res.json(await sendOrderToGelato(admin, order, { ordersDir: path.join(dataDir, 'zamowienia'), draft: req.body?.draft !== false })); }
+    catch (err) { res.status(502).json({ error: err.message }); }
+  });
+  // Gelato: wymiary okładki z ich API – porównanie z edytorem
+  a.get('/gelato', async (req, res) => {
+    const out = { enabled: gelatoEnabled(), mode: process.env.GELATO_MODE || 'draft', productUid: process.env.GELATO_PRODUCT_UID || DEFAULT_PRODUCT_UID, webhook: Boolean(process.env.GELATO_WEBHOOK_TOKEN) };
+    if (gelatoEnabled() && req.query.strony) {
+      try { out.cover = await gelatoCoverDimensions(parseInt(req.query.strony, 10)); } catch (err) { out.coverError = err.message; }
+    }
+    res.json(out);
   });
 
   a.get('/wiadomosci', async (_req, res) => {
