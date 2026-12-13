@@ -1427,7 +1427,7 @@ async function generatePdf() {
     msg.textContent = `Wysyłam do serwera (${mb.toFixed(1)} MB) i składam PDF… to może potrwać do minuty.`;
     const res = await fetch(API_BASE + '/api/generate-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.fileUrl) throw new Error(json.error || `Serwer odpowiedział błędem ${res.status}`);
+    if (!res.ok || !json.fileUrl) throw new Error([json.error || `Serwer odpowiedział błędem ${res.status}`, json.detail].filter(Boolean).join(' – '));
     closeModal();
     modal((box, close) => {
       box.setAttribute('aria-label', 'PDF gotowy');
@@ -1459,7 +1459,7 @@ async function addToCart() {
     msg.textContent = 'Składam album w plik do druku…';
     const res = await fetch(API_BASE + '/api/generate-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json.fileUrl) throw new Error(json.error || `Serwer odpowiedział błędem ${res.status}`);
+    if (!res.ok || !json.fileUrl) throw new Error([json.error || `Serwer odpowiedział błędem ${res.status}`, json.detail].filter(Boolean).join(' – '));
     const pdfFile = json.fileUrl.split('/').pop();
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
