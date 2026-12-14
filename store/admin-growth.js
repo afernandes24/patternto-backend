@@ -334,6 +334,30 @@ async function qr(el, ctx) {
   }));
 }
 
+// ── Opinie ────────────────────────────────────────────────────────────────
+let revFilter = 'pending';
+async function opinie(el, ctx) {
+  const { api, flash, esc, date } = ctx;
+  const d = await api('GET', `/api/admin/opinie${revFilter ? `?status=${revFilter}` : ''}`);
+  const label = { pending: 'Do sprawdzenia', approved: 'Na stronie', rejected: 'Odrzucone' };
+  el.innerHTML = `<div class="row-between"><nav class="seg">${[['pending', `Do sprawdzenia (${d.counts.pending})`], ['approved', `Na stronie (${d.counts.approved})`], ['rejected', `Odrzucone (${d.counts.rejected})`], ['', 'Wszystkie']].map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${revFilter === k}">${l}</button>`).join('')}</nav>
+    <form class="row-gap" id="revSet"><label class="small">Kod za opinię −<input name="thanksPercent" type="number" min="0" max="90" value="${d.settings.thanksPercent}" class="inp" style="width:70px">%</label><label class="small">ważny<input name="thanksDays" type="number" min="7" max="365" value="${d.settings.thanksDays}" class="inp" style="width:80px">dni</label><button class="s-btn" type="submit">Zapisz</button></form></div>
+  <p class="small">Klient dostaje link w mailu po zakupie (gwiazdki). Za każdą opinię – także krytyczną – dostaje jednorazowy kod rabatowy (0 = bez kodu). Na stronie pokazują się tylko zatwierdzone: na stronie głównej i przy wyborze okładki (najpierw opinie albumów z tego kraju).</p>
+  ${d.reviews.map((r) => `<section class="card rev-admin" data-id="${esc(r.id)}">
+    ${r.photo ? `<a href="${esc(r.photo)}" target="_blank" rel="noopener"><img src="${esc(r.photo)}" alt="Zdjęcie albumu od klienta"></a>` : '<div class="noimg">bez zdjęcia</div>'}
+    <div><div class="row-between"><span><span class="stars">${'★'.repeat(r.rating)}<span class="stars-off">${'★'.repeat(5 - r.rating)}</span></span> <strong>${esc(r.author_name)}</strong></span><span class="small">${label[r.status]} · ${date(r.created_at)}</span></div>
+      <blockquote>${esc(r.body)}</blockquote>
+      <p class="small" style="margin:0">Zamówienie nr ${esc(r.order_number)} · ${esc(r.email)}${r.dests.length ? ` · ${esc(r.dests.join(', '))}` : ''}</p>
+      <div class="row-gap" style="margin-top:10px">${r.status !== 'approved' ? '<button type="button" class="s-btn s-btn-primary" data-st="approved">Pokaż na stronie</button>' : ''}${r.status !== 'rejected' ? `<button type="button" class="s-btn" data-st="rejected">${r.status === 'approved' ? 'Ukryj' : 'Odrzuć'}</button>` : ''}${r.status === 'rejected' ? '<button type="button" class="s-btn" data-st="pending">Przywróć</button>' : ''}<button type="button" class="linklike" data-act="del">Usuń</button></div></div>
+  </section>`).join('') || '<p class="small" style="margin-top:18px">Brak opinii w tym widoku.</p>'}`;
+  el.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { revFilter = b.dataset.f; opinie(el, ctx); }));
+  el.querySelector('#revSet').addEventListener('submit', async (e) => { e.preventDefault(); try { await api('PUT', '/api/admin/opinie-ustawienia', { thanksPercent: e.target.thanksPercent.value, thanksDays: e.target.thanksDays.value }); flash('Zapisano.'); } catch (err) { flash(err.message, 'err'); } });
+  el.querySelectorAll('.rev-admin').forEach((card) => {
+    card.querySelectorAll('[data-st]').forEach((b) => b.addEventListener('click', async () => { try { await api('PATCH', `/api/admin/opinie/${card.dataset.id}`, { status: b.dataset.st }); flash(b.dataset.st === 'approved' ? 'Opinia jest na stronie.' : 'Zapisano.'); opinie(el, ctx); } catch (err) { flash(err.message, 'err'); } }));
+    card.querySelector('[data-act=del]').addEventListener('click', async () => { if (!ctx.confirmInline(card)) return; try { await api('DELETE', `/api/admin/opinie/${card.dataset.id}`); flash('Usunięto opinię.'); opinie(el, ctx); } catch (err) { flash(err.message, 'err'); } });
+  });
+}
+
 const stopFirst = (fn) => (el, ctx) => { stopLive(); return fn(el, ctx); };
-window.PT_ADMIN_EXTRA = { pulpit, views: { statystyki, ewidencja: stopFirst(ewidencja), newsletter: stopFirst(newsletter), maile: stopFirst(maile), qr: stopFirst(qr) } };
+window.PT_ADMIN_EXTRA = { pulpit, views: { statystyki, ewidencja: stopFirst(ewidencja), newsletter: stopFirst(newsletter), maile: stopFirst(maile), qr: stopFirst(qr), opinie: stopFirst(opinie) } };
 })();

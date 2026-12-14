@@ -425,7 +425,7 @@ dialog.s-dialog .row { display: flex; justify-content: flex-end; gap: 10px; }
 .nl-close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; font-size: 28px; line-height: 1; color: var(--ink-2); cursor: pointer; }
 .nl-close:hover { background: var(--accent-soft); color: var(--ink); }
 .nl-code { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 22px 0; max-width: 420px; text-align: center; border: 2px dashed var(--accent-deep); background: var(--accent-soft); }
-.nl-code strong { font-family: 'Courier New', monospace; font-size: 30px; letter-spacing: 4px; }
+.nl-code strong { font-family: "Courier New", monospace; font-size: clamp(20px, 6.5vw, 30px); letter-spacing: 3px; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .f-news { grid-template-columns: 1fr; }
   .f-news .nl-form { grid-column: 1; grid-row: auto; }
@@ -514,3 +514,45 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 @media (max-width: 860px) {
   .stats-grid, .meta-split, .map-split { grid-template-columns: 1fr; }
 }
+
+/* ── Opinie ───────────────────────────────────────────────────────────── */
+.stars { color: #E0A03C; letter-spacing: 1px; font-size: 17px; }
+.stars-off { color: #E2D6CE; }
+.reviews { margin-top: 56px; }
+.rev-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-bottom: 18px; }
+.rev-head .sec-title { margin: 0; }
+.rev-avg { margin: 0; color: var(--ink-2); }
+.rev-avg strong { color: var(--ink); font-size: 18px; }
+.rev-grid { columns: 3 280px; column-gap: 18px; }
+.rev-card { break-inside: avoid; margin: 0 0 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 0 rgba(69,51,46,.06); }
+.rev-card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--bg-2); }
+.rev-card figcaption { padding: 16px 18px 18px; }
+.rev-card blockquote { margin: 8px 0 10px; font-size: 15.5px; line-height: 1.6; }
+.rev-meta { margin: 0; font-size: 13px; color: var(--ink-2); }
+.review-page { max-width: 680px; }
+.review-list { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
+.review-form { display: flex; flex-direction: column; gap: 14px; }
+.review-form .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.review-form textarea, .review-form input:not([type]) { font: inherit; font-weight: 400; font-size: 16px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: #fff; color: var(--ink); }
+.review-form textarea:focus, .review-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(242,188,201,.45); }
+.stars-pick { border: 0; padding: 0; margin: 0; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.stars-pick legend { font-weight: 700; font-size: 14px; margin-bottom: 4px; width: 100%; }
+.stars-pick label { cursor: pointer; font-size: 38px; line-height: 1; color: #E2D6CE; padding: 0 2px; }
+.stars-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.stars-pick:has(input[value="1"]:checked) label:nth-of-type(-n+1),
+.stars-pick:has(input[value="2"]:checked) label:nth-of-type(-n+2),
+.stars-pick:has(input[value="3"]:checked) label:nth-of-type(-n+3),
+.stars-pick:has(input[value="4"]:checked) label:nth-of-type(-n+4),
+.stars-pick:has(input[value="5"]:checked) label:nth-of-type(-n+5) { color: #E0A03C; }
+.stars-pick label:has(input:focus-visible) { outline: 3px solid var(--accent); border-radius: 6px; }
+.stars-label { margin-left: 10px; font-weight: 700; color: var(--accent-deep); }
+.photo-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.photo-pick label.s-btn { cursor: pointer; }
+.photo-prev { width: 100%; max-width: 320px; border-radius: 12px; border: 1px solid var(--line); }
+.review-done h2 { margin: 4px 0 8px; }
+/* panel: opinie */
+.rev-admin { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
+.rev-admin img { width: 140px; height: 105px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.rev-admin .noimg { width: 140px; height: 105px; border-radius: 10px; background: var(--bg-2); display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 12px; }
+.rev-admin blockquote { margin: 6px 0; white-space: pre-wrap; }
+@media (max-width: 600px) { .rev-admin { grid-template-columns: 1fr; } .stars-pick label { font-size: 44px; } }

@@ -131,6 +131,7 @@ ${sellerBlock(s)}
 <li><strong>Kontakt i reklamacje</strong> – dane z wiadomości: odpowiedź i obsługa reklamacji (art. 6 ust. 1 lit. b, c i f RODO).</li>
 <li><strong>Newsletter</strong> – adres e-mail i data zgody: wysyłka newslettera z inspiracjami, promocjami i kodami rabatowymi, na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO). Zapis potwierdzasz linkiem w mailu. Zgodę możesz wycofać w każdej chwili linkiem „Wypisz się” w każdym mailu – nie wpływa to na zgodność z prawem wcześniejszej wysyłki.</li>
 <li><strong>Mail po zakupie</strong> – kilka dni po wysyłce albumu możemy zapytać, jak się podoba, i poprosić o opinię (nasz prawnie uzasadniony interes, art. 6 ust. 1 lit. f RODO). Możesz się temu sprzeciwić, odpisując na maila.</li>
+<li><strong>Opinie</strong> – ocena, treść, podpis i (jeśli dodasz) zdjęcie albumu: publikacja opinii na stronie po naszym sprawdzeniu, na podstawie Twojej zgody wyrażonej przez wysłanie opinii (art. 6 ust. 1 lit. a RODO). Na stronie nie pokazujemy adresu e-mail. Opinię usuniemy na Twoją prośbę – wystarczy napisać.</li>
 <li><strong>Statystyki odwiedzin</strong> – odwiedzona strona, skąd przyszedłeś (np. wyszukiwarka, reklama, link w mailu), rodzaj urządzenia oraz przybliżona lokalizacja (kraj, region, miasto) ustalana przez Cloudflare z adresu IP. Nie zapisujemy adresu IP ani nie używamy do tego plików cookies – rozpoznajemy tylko odwiedziny z tego samego dnia za pomocą skrótu, który codziennie się zmienia i nie pozwala ustalić, kim jesteś. Cel: sprawdzenie, które strony i reklamy działają (art. 6 ust. 1 lit. f RODO). Przy zamówieniu zapisujemy też, skąd przyszedł kupujący.</li>
 </ul>
 <h2>3. Komu przekazujemy dane</h2>
@@ -154,6 +155,7 @@ ${sellerBlock(s)}
 <li>Wiadomości z formularza – do zakończenia sprawy, nie dłużej niż 3 lata.</li>
 <li>Newsletter – do wypisania się; potem przechowujemy tylko informację o wypisie i zgodzie (na wypadek pytań o jej udzielenie).</li>
 <li>Statystyki odwiedzin – 13 miesięcy, potem są usuwane automatycznie.</li>
+<li>Opinie i zdjęcia albumów – do czasu usunięcia na Twoją prośbę albo zamknięcia sklepu.</li>
 </ul>
 <h2>5. Twoje prawa</h2>
 <p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz sprzeciwu. Napisz na ${s.email}. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>

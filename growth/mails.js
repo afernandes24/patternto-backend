@@ -3,6 +3,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { sendEmail, layout } from '../mailer.js';
+import { starsHtml } from './reviews.js';
 import {
   db, siteUrl, esc, zl, warsawNow, warsawDate, getSetting, personalCode, marketingAllowance, COUNTRIES_PL, COUNTRY_GEN, getAdmins, isAdminOrder,
 } from './core.js';
@@ -285,7 +286,8 @@ export async function followupHtml(order, settings, subToken) {
     html: layout({
       eyebrow: `Zamówienie nr ${order.number}`, title: `${first ? `${esc(first)}, j` : 'J'}ak wyszedł album?`,
       body: P(`Mam nadzieję, że ${esc(what)} już do Ciebie dotarł i wygląda tak, jak go sobie wyobrażałeś(-aś).`)
-        + P('Będzie mi bardzo miło, jeśli odpiszesz na tego maila i napiszesz, jak Ci się podoba – albo wyślesz zdjęcie albumu. Możesz też oznaczyć nas na Instagramie. Każda opinia pomaga nam robić lepsze albumy.')
+        + P('Będzie mi bardzo miło, jeśli ocenisz album – kilka zdań i, jeśli chcesz, zdjęcie albumu. Każda opinia pomaga nam robić lepsze albumy, a innym zdecydować się na swój. W podziękowaniu wyślę Ci kod rabatowy na kolejny album.')
+        + starsHtml(order.email, order.number)
         + P('Coś jest nie tak z wydrukiem? Napisz od razu – wszystko naprawimy.')
         + (promo ? codeBox('NA KOLEJNĄ PODRÓŻ', promo.code, `${esc(promo.label.charAt(0).toUpperCase() + promo.label.slice(1))}. Kod wpisze się sam po kliknięciu przycisku.`) : '')
         + sign(),

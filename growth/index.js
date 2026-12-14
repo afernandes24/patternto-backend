@@ -12,6 +12,7 @@ import {
   CONSENT_TEXT, subscribe, confirm, unsubscribe, welcomeMail, getSubscribers, getWeeklySettings, weekKey, weeklyDest, weeklyPromo, weeklyHtml, sendWeekly,
   getFollowupSettings, getFollowupQueue, followupHtml, sendFollowups, startMailScheduler, dayName,
 } from './mails.js';
+import { reviewsApi } from './reviews.js';
 import { getLedgerMonth, listLedgerMonths, getQuarterNet, ledgerCsv, isMonth, currentMonth, monthLabel } from './ledger.js';
 
 function limiter(max, windowMs) {
@@ -255,5 +256,6 @@ export function growthApi({ storeDir, dataDir }) {
   });
 
   r.use('/api/admin', a);
+  r.use(reviewsApi({ storeDir, dataDir }));
   return r;
 }

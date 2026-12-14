@@ -123,9 +123,27 @@ function popup() {
   if (window.matchMedia('(hover: none)').matches) setTimeout(() => { armed = true; open(); }, 45000);
 }
 
+// ── Opinie klientów (zatwierdzone w panelu) ──────────────────────────────
+const stars = (n) => `<span class="stars" aria-label="${n} z 5">${'★'.repeat(n)}<span class="stars-off">${'★'.repeat(5 - n)}</span></span>`;
+async function fillReviews() {
+  for (const box of document.querySelectorAll('[data-reviews]:not([data-ready])')) {
+    box.dataset.ready = '1';
+    const kraj = box.dataset.kraj || new URLSearchParams(location.search).get('kraj') || '';
+    let j = null;
+    try { j = await fetch(`/api/opinie?ile=${box.dataset.ile || 6}${kraj ? `&kraj=${encodeURIComponent(kraj)}` : ''}`).then((r) => (r.ok ? r.json() : null)); } catch { j = null; }
+    if (!j || !j.count) { box.hidden = true; continue; }
+    box.hidden = false;
+    box.innerHTML = `<div class="rev-head"><h2 class="sec-title">${esc(box.dataset.title || 'Co mówią podróżnicy')}</h2>
+      <p class="rev-avg">${stars(Math.round(j.avg))} <strong>${String(j.avg).replace('.', ',')}</strong> / 5 · ${j.count} ${j.count === 1 ? 'opinia' : j.count % 10 >= 2 && j.count % 10 <= 4 && (j.count % 100 < 10 || j.count % 100 >= 20) ? 'opinie' : 'opinii'}</p></div>
+      <div class="rev-grid">${j.reviews.map((r) => `<figure class="rev-card">${r.photo ? `<img src="${esc(r.photo)}" alt="Album od klienta: ${esc(r.dests.join(', '))}" loading="lazy" width="400" height="300">` : ''}
+        <figcaption>${stars(r.rating)}<blockquote>${esc(r.body)}</blockquote><p class="rev-meta"><strong>${esc(r.author)}</strong>${r.dests.length ? ` · album: ${esc(r.dests.join(', '))}` : ''}</p></figcaption></figure>`).join('')}</div>`;
+  }
+}
+
 const start = () => {
   send({ p: vpath(), q: location.search.slice(1, 1000), r: document.referrer || '' });
   infoP.then(() => { fill(); popup(); });
+  fillReviews();
 };
 if (window.PT) Object.assign(window.PT, { track, touch, fillNewsletter: fill });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
