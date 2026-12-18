@@ -23,13 +23,13 @@ SVG = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', SVG)
 ET.register_namespace('xlink', 'http://www.w3.org/1999/xlink')
 PT = 25.4 / 72                      # 1 pt (jednostka Canvy w SVG) w mm
-CANVA_WRAP = 12                     # zawinięcie w plikach z Canvy (mm) – do sprawdzenia
+CANVA_WRAP = 12                     # zawinięcie w plikach z Canvy (mm) – po przeskalowaniu do Gelato ok. 20 mm
 CANVA_SPINE = 6                     # grzbiet w plikach z Canvy (mm) – do sprawdzenia
 # Geometria okładki w edytorze przy 30 stronach (zgodnie z editor.js)
 ED_W, ED_H, ED_WRAP, ED_SP = 478, 326, 20, 6
 ED_BACK = (ED_W - ED_SP) / 2
 ED_FRONT_CX = ED_BACK + ED_SP + (ED_BACK - ED_WRAP) / 2
-ANTON_CAP = 1760 / 2048             # wysokość wielkich liter Anton / rozmiar czcionki
+TITLE_FONT, TITLE_CAP = 'block', 0.704   # Lilita One (darmowy odpowiednik Berthold Block z Canvy); wys. wielkich liter / rozmiar
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -136,11 +136,15 @@ def main():
     front_cx = ((spine_c + CANVA_SPINE / 2) + (Wmm - CANVA_WRAP)) / 2
     front_cy = Hmm / 2
 
+    # Pliki z Canvy są mniejsze niż szablon Gelato (np. 458 × 310 zamiast 478 × 326 mm) – Gelato rozciąga je do
+    # swojego rozmiaru, więc skalujemy tak samo (wg wysokości), względem środka przodu.
+    S = ED_H / Hmm
+
     def to_editor(x, y):
-        return round(x - front_cx + ED_FRONT_CX, 1), round(y - front_cy + ED_H / 2, 1)
+        return round((x - front_cx) * S + ED_FRONT_CX, 1), round((y - front_cy) * S + ED_H / 2, 1)
 
     cover = {'bg': '#FFFFFF', 'pattern': None, 'patternSize': 40, 'patternOpacity': 100, 'patternColor': None, 'patternZoom': 100,
-             'spine': {'color': None, 'font': 'display', 'pos': 'center'}, 'elements': []}
+             'spine': {'color': None, 'font': TITLE_FONT, 'pos': 'center'}, 'elements': []}
     report = []
     uid = iter(range(1, 999))
 
@@ -169,7 +173,7 @@ def main():
         if not b:
             continue
         x0, y0, x1, y1 = b
-        wmm, hmm = (x1 - x0) * PT, (y1 - y0) * PT
+        wmm, hmm = (x1 - x0) * PT * S, (y1 - y0) * PT * S
         px = max(800, round(wmm / 25.4 * 300))      # 300 dpi przy oryginalnym rozmiarze
         full_px = min(9000, round(px * W / (x1 - x0)))
         big = render(a.svg, {it['i']}, full_px)
@@ -210,14 +214,14 @@ def main():
             lines.append({'fill': it['fill'], 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1})
     lines.sort(key=lambda l: (l['y1'] - l['y0']), reverse=True)
     for n, ln in enumerate(lines):
-        cap = ln['y1'] - ln['y0']
-        size = round(cap / ANTON_CAP, 1)
+        cap = (ln['y1'] - ln['y0']) * S
+        size = round(cap / TITLE_CAP, 1)
         hbox = round(size * 1.25, 1)
         cx = (ln['x0'] + ln['x1']) / 2
         ex, ey = to_editor(cx, (ln['y0'] + ln['y1']) / 2)
-        w = round(ln['x1'] - ln['x0'] + 4, 1)
+        w = round((ln['x1'] - ln['x0']) * S + 4, 1)
         el = {'id': f't{next(uid)}', 'rot': 0, 'x': round(ex - w / 2, 1), 'y': round(ey - hbox / 2, 1), 'w': w, 'h': hbox,
-              'size': size, 'color': ln['fill'].upper(), 'align': 'center', 'font': 'display'}
+              'size': size, 'color': ln['fill'].upper(), 'align': 'center', 'font': TITLE_FONT}
         if n == 0:
             el['type'] = 'title'
         else:

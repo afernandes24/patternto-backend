@@ -37,6 +37,7 @@ const FONT_FILES = [
   ['Caveat', 600, 'caveat-latin-600-normal.woff2', LATIN], ['Caveat', 600, 'caveat-latin-ext-600-normal.woff2', LATIN_EXT],
   ['Playfair Display', 700, 'playfair-display-latin-700-normal.woff2', LATIN], ['Playfair Display', 700, 'playfair-display-latin-ext-700-normal.woff2', LATIN_EXT],
   ['Pacifico', 400, 'pacifico-latin-400-normal.woff2', LATIN], ['Pacifico', 400, 'pacifico-latin-ext-400-normal.woff2', LATIN_EXT],
+  ['Lilita One', 400, 'lilita-one-latin-400-normal.woff2', LATIN], ['Lilita One', 400, 'lilita-one-latin-ext-400-normal.woff2', LATIN_EXT],
 ];
 
 // Grubość grzbietu: 6 mm do 50 stron, potem liniowo do 11 mm przy 100 stronach.
@@ -68,9 +69,10 @@ const FONTS = {
   serif: { name: 'Elegancka', css: "'Playfair Display', serif", family: 'Playfair Display', weight: 700 },
   hand: { name: 'Odręczna', css: 'Caveat, cursive', family: 'Caveat', weight: 600 },
   retro: { name: 'Retro', css: 'Pacifico, cursive', family: 'Pacifico', weight: 400 },
+  block: { name: 'Blokowa', css: "'Lilita One', sans-serif", family: 'Lilita One', weight: 400 },
 };
 const fontOf = (k) => FONTS[k] || FONTS.sans;
-const tight = (k) => k === 'display' || k === 'retro' || k === 'serif';
+const tight = (k) => k === 'display' || k === 'retro' || k === 'serif' || k === 'block';
 
 const SHAPES = {
   rect:    { name: 'Prostokąt',   svg: "<rect width='100' height='100'/>" },
@@ -1851,7 +1853,13 @@ async function applyReadyCover(id) {
       delete d.template;
       state.cover = { ...d, readyId: t.id };
       const tt = state.cover.elements.find((e) => e.type === 'title');
-      if (tt && t.country === '*') fitTitleBox(tt, false);
+      if (tt) {
+        // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
+        await loadFont(tt.font || 'display');
+        const target = Math.min(tt.w, g.visW - 24), wNow = measureTitle(tt);
+        if (wNow > target) tt.size = r1(tt.size * target / wNow);
+        fitTitleBox(tt, false);
+      }
       return;
     }
     const c = state.cover;
