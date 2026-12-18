@@ -234,6 +234,7 @@ const mediaSrc = (kind, name) => (window.PT_MEDIA ? window.PT_MEDIA[kind]?.[name
 // tylko rozciągane raz na całą okładkę – inaczej na łączeniach kafelków widać „szwy”.
 const FULL_PATTERN_PX = 2000;
 let patternSizes = {};
+const patternMM = (name) => patternSizes[name]?.[2] || 0; // domyślna szerokość kafelka (mm), z pliku SVG
 const isFullPattern = (name) => (patternSizes[name]?.[0] || 0) >= FULL_PATTERN_PX;
 // Rozmiar dużego wzoru w mm: 100% = pokrywa całą okładkę, więcej = powiększony (wycinek ze środka, bez szwów)
 function fullPatternSize(name, w, h, zoom = 100) {
@@ -1125,7 +1126,7 @@ function renderCoverPanel(body) {
   media.wzory.forEach((name) => grid.append(el('button', {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
     style: { backgroundColor: c.bg, position: 'relative' },
-    onClick: () => mutate(() => { c.pattern = name; }),
+    onClick: () => mutate(() => { c.pattern = name; const d = patternMM(name); if (d) c.patternSize = d; else if (c.patternSize > 150) c.patternSize = 40; }),
   }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto', 1, isFullPattern(name)) } }))));
   const wz = group('Wzór okładki', grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
@@ -1134,7 +1135,7 @@ function renderCoverPanel(body) {
     pc.prepend(el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': String(!c.patternColor), text: 'Oryginalny', onClick: () => mutate(() => { c.patternColor = null; }) }));
     wz.append(el('h3', { text: 'Kolor wzoru', style: { margin: '6px 0 0', fontSize: '15px' } }), pc);
     if (isFullPattern(c.pattern)) wz.append(...liveRange('Wielkość wzoru', { min: '100', max: '400', step: '5' }, () => c.patternZoom ?? 100, (v) => { c.patternZoom = v; }));
-    else wz.append(...liveRange('Wielkość wzoru', { min: '10', max: '150', step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
+    else wz.append(...liveRange('Wielkość wzoru', { min: '10', max: String(Math.max(150, patternMM(c.pattern))), step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
     wz.append(...liveRange('Widoczność wzoru', { min: '10', max: '100', step: '5' }, () => c.patternOpacity ?? 100, (v) => { c.patternOpacity = v; }));
   }
   body.append(wz);

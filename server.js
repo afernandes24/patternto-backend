@@ -158,6 +158,13 @@ async function imageSize(file) {
     fh = await fs.open(file, 'r');
     const { buffer: b, bytesRead } = await fh.read(Buffer.alloc(65536), 0, 65536, 0);
     if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    // SVG-kafelek: data-pt-mm = domyślna szerokość kafelka na okładce (mm)
+    const head = b.toString('utf8', 0, Math.min(bytesRead, 4096));
+    const svg = head.match(/<svg\b[^>]*>/);
+    if (svg) {
+      const num = (k) => Number((svg[0].match(new RegExp(`\\s${k}="([\\d.]+)`)) || [])[1]) || 0;
+      return [num('width'), num('height'), num('data-pt-mm')];
+    }
     if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
       const t = b.toString('ascii', 12, 16);
       if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
