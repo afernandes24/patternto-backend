@@ -29,6 +29,7 @@ CANVA_SPINE = 6                     # grzbiet w plikach z Canvy (mm) – do spra
 ED_W, ED_H, ED_WRAP, ED_SP = 478, 326, 20, 6
 ED_BACK = (ED_W - ED_SP) / 2
 ED_FRONT_CX = ED_BACK + ED_SP + (ED_BACK - ED_WRAP) / 2
+TITLE_Y = 48.8                      # górna krawędź pola nazwy kraju (mm, jak na Turcji) – ta sama na każdej okładce
 TITLE_FONT, TITLE_CAP = 'display', 1760 / 2048   # Anton („Nagłówkowa”); wys. wielkich liter / rozmiar czcionki
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -224,6 +225,12 @@ def main():
               'size': size, 'color': ln['fill'].upper(), 'align': 'center', 'font': TITLE_FONT}
         if n == 0:
             el['type'] = 'title'
+            # Nazwa kraju na tej samej wysokości na każdej okładce (jak na Turcji), chyba że wpadłaby na grafikę
+            graphics_top = min([e['y'] for e in cover['elements'] if e['type'] == 'sticker' and e['x'] < el['x'] + el['w'] and e['x'] + e['w'] > el['x']] or [999])
+            if TITLE_Y + hbox <= graphics_top - 2:
+                el['y'] = TITLE_Y
+            else:
+                report.append('UWAGA: nazwa kraju zostaje wyżej/niżej niż standard, bo pod standardem jest grafika')
         else:
             el.update(type='text', text='', bold=False)
         cover['elements'].append(el)

@@ -1724,7 +1724,7 @@ function fitTitleBox(t, center = false) {
   t.x = r1(cx - t.w / 2);
   const lines = w + 2 > maxW ? Math.ceil((w + 2) / maxW) : 1;
   t.h = r1(t.size * 1.25 * lines);
-  if (y) { y.x = t.x; y.w = t.w; y.y = y.y < t.y ? r1(t.y - y.h - 1) : r1(t.y + t.h + 1); }   // rok zostaje nad albo pod nazwą
+  if (y) { y.x = t.x; y.w = t.w; if (y.y >= t.y) y.y = r1(t.y + t.h + 1); }   // rok nad nazwą zostaje tam, gdzie był
 }
 function fitCoverTitle() {
   const t = state.cover.elements.find((e) => e.type === 'title');
@@ -1864,16 +1864,12 @@ async function applyReadyCover(id) {
       const tt = state.cover.elements.find((e) => e.type === 'title');
       // Rok jest na każdej okładce: pod nazwą kraju, trochę mniejszy, w jej kolorze (można go potem zmienić albo usunąć)
       if (tt && !state.cover.elements.some((e) => e.role === 'year')) {
-        // Rok NAD nazwą kraju, wyśrodkowany, ok. połowy jej wielkości. Gdy nad nazwą brakuje miejsca,
-        // nazwa zjeżdża trochę w dół (o ile pod nią jest wolne miejsce), a dopiero potem rok się zmniejsza.
-        const want = tt.size * 0.5, minTop = COVER_WRAP + 6;
-        const bottom = tt.y + tt.h;
-        const below = state.cover.elements.filter((e) => e !== tt && e.y >= bottom - 2 && e.x < tt.x + tt.w && e.x + e.w > tt.x).map((e) => e.y);
-        const freeBelow = Math.max(0, Math.min(COVER_H - COVER_WRAP - 8, ...below) - bottom - 2);
-        const shift = Math.min(freeBelow, Math.max(0, want * 1.15 + 1 - (tt.y - minTop)));
-        tt.y = r1(tt.y + shift);
-        const size = r1(Math.max(tt.size * 0.25, Math.min(want, (tt.y - minTop - 1) / 1.15)));
-        state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(tt.y - size * 1.15 - 1), w: tt.w, h: r1(size * 1.15), size, font: tt.font || 'display', align: 'center', color: tt.color }));
+        // Rok tuż NAD nazwą kraju, wyśrodkowany, czcionka Szeryfowa, ok. połowy wielkości nazwy.
+        // Nazwa kraju zostaje na swoim miejscu; gdy nad nią mało miejsca, rok jest mniejszy.
+        // (Anton: górna krawędź liter ≈ 0,11 rozmiaru od góry pola; DM Serif: linia bazowa ≈ 0,90, wysokość cyfr ≈ 0,68.)
+        const T = tt.size, minTop = COVER_WRAP + 6;
+        const ys = r1(Math.max(T * 0.25, Math.min(T * 0.5, (tt.y + 0.01 * T - minTop) / 0.68)));
+        state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(tt.y + 0.01 * T - 0.9 * ys), w: tt.w, h: r1(ys * 1.15), size: ys, font: 'dmserif', align: 'center', color: tt.color }));
       }
       if (tt) {
         // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
