@@ -307,7 +307,7 @@ async function viewZapisy(el) {
 }
 
 async function viewMedia(el) {
-  const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowe PNG lub SVG z przezroczystym tłem.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
+  const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowy kafelek PNG (ok. 1500 × 1500 px) lub SVG, jednokolorowy na przezroczystym tle – kolor wybiera się w edytorze.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
   const data = await Promise.all(kinds.map(([k]) => api('GET', `/api/admin/media/${k}`)));
   el.innerHTML = kinds.map(([k, title, tip], i) => `<section class="card" data-kind="${k}" style="margin-bottom:20px">
     <h2 style="margin-top:0;font-size:20px">${title}</h2><p class="small">${tip} Pliki wgrane tutaj od razu pojawiają się w edytorze.</p>
@@ -316,20 +316,83 @@ async function viewMedia(el) {
       <figcaption>${esc(m.name)}<br>${m.source === 'panel' ? '<button type="button" class="linklike" data-act="del">Usuń</button>' : '<span class="small">z repozytorium</span>'}</figcaption></figure>`).join('') || '<p class="small">Brak plików.</p>'}</div></section>`).join('');
   el.querySelectorAll('section[data-kind]').forEach((sec) => {
     const kind = sec.dataset.kind;
-    sec.querySelector('input[type=file]').addEventListener('change', async (e) => {
+    const grid = sec.querySelector('.media-grid');
+    // Pasek narzędzi: duplikaty, zaznaczanie, usuwanie wielu naraz
+    const bar = document.createElement('div');
+    bar.className = 'row-gap'; bar.style.margin = '12px 0';
+    bar.innerHTML = `<span class="small" data-status></span>
+      <button type="button" class="s-btn" data-act="dupes">Usuń duplikaty</button>
+      <button type="button" class="s-btn" data-act="all">Zaznacz wszystkie</button>
+      <button type="button" class="s-btn danger" data-act="bulk" disabled>Usuń zaznaczone (0)</button>`;
+    grid.before(bar);
+    const status = bar.querySelector('[data-status]');
+    const bulkBtn = bar.querySelector('[data-act=bulk]');
+    grid.querySelectorAll('figure[data-name]').forEach((fig) => {
+      if (!fig.querySelector('[data-act=del]')) return; // pliki z repozytorium – bez zaznaczania
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.pick = '1'; cb.setAttribute('aria-label', `Zaznacz ${fig.dataset.name}`);
+      fig.querySelector('figcaption').prepend(cb);
+    });
+    const picked = () => [...grid.querySelectorAll('input[data-pick]:checked')].map((c) => c.closest('figure'));
+    const refreshBulk = () => { const n = picked().length; bulkBtn.disabled = !n; bulkBtn.textContent = `Usuń zaznaczone (${n})`; delete bulkBtn.dataset.sure; };
+    grid.addEventListener('change', (e) => { if (e.target.dataset.pick) refreshBulk(); });
+    const removeFigs = (figs) => { figs.forEach((f) => f.remove()); refreshBulk(); };
+
+    bar.querySelector('[data-act=all]').addEventListener('click', () => {
+      const boxes = [...grid.querySelectorAll('input[data-pick]')];
+      const on = boxes.some((b) => !b.checked);
+      boxes.forEach((b) => { b.checked = on; });
+      refreshBulk();
+    });
+    bulkBtn.addEventListener('click', async () => {
+      const figs = picked();
+      if (!bulkBtn.dataset.sure) { bulkBtn.dataset.sure = '1'; bulkBtn.textContent = `Kliknij ponownie, aby usunąć ${figs.length}`; setTimeout(refreshBulk, 4000); return; }
+      bulkBtn.disabled = true;
+      const names = figs.map((f) => f.dataset.name);
+      try {
+        if (OFFLINE) for (const n of names) await api('DELETE', `/api/admin/media/${kind}/${encodeURIComponent(n)}`);
+        else await api('POST', `/api/admin/media/${kind}/usun`, { names });
+        removeFigs(figs); flash(`Usunięto ${names.length} plik(i).`);
+      } catch (err) { flash(err.message, 'err'); refreshBulk(); }
+    });
+    bar.querySelector('[data-act=dupes]').addEventListener('click', async (e) => {
+      if (OFFLINE) { flash('W podglądzie bez serwera to nie działa.', 'err'); return; }
+      e.target.disabled = true; status.textContent = 'Szukam duplikatów…';
+      try {
+        const r = await api('POST', `/api/admin/media/${kind}/duplikaty`);
+        const gone = new Set(r.names || []);
+        removeFigs([...grid.querySelectorAll('figure[data-name]')].filter((f) => gone.has(f.dataset.name)));
+        flash(r.removed ? `Usunięto ${r.removed} duplikat(y).` : 'Nie ma duplikatów.');
+      } catch (err) { flash(err.message, 'err'); }
+      status.textContent = ''; e.target.disabled = false;
+    });
+
+    const input = sec.querySelector('input[type=file]');
+    const label = input.closest('label');
+    input.addEventListener('change', async (e) => {
       const files = [...e.target.files];
-      for (const f of files) {
-        if (OFFLINE) await api('POST', `/api/admin/media/${kind}`, { name: f.name, preview: URL.createObjectURL(f) });
-        else await api('POST', `/api/admin/media/${kind}`, null, f);
-      }
-      flash(`Wgrano ${files.length} plik(i).`);
+      if (!files.length) return;
+      input.disabled = true; label.style.opacity = '.5'; label.style.pointerEvents = 'none';
+      let done = 0, dup = 0, failed = 0;
+      status.textContent = `Wgrywam 0 / ${files.length}…`;
+      const queue = [...files];
+      const worker = async () => {
+        for (let f = queue.shift(); f; f = queue.shift()) {
+          try {
+            const r = OFFLINE ? await api('POST', `/api/admin/media/${kind}`, { name: f.name, preview: URL.createObjectURL(f) }) : await api('POST', `/api/admin/media/${kind}`, null, f);
+            if (r.duplicate) dup++;
+          } catch { failed++; }
+          status.textContent = `Wgrywam ${++done} / ${files.length}…`;
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]); // 3 pliki naraz
+      flash(`Wgrano ${done - dup - failed} plik(i).${dup ? ` Pominięto ${dup} – już były wgrane.` : ''}${failed ? ` Błąd przy ${failed} (max 15 MB).` : ''}`, failed ? 'err' : 'ok');
       viewMedia(el);
     });
     sec.querySelectorAll('[data-act=del]').forEach((b) => b.addEventListener('click', async () => {
-      const name = b.closest('figure').dataset.name;
-      await api('DELETE', `/api/admin/media/${kind}/${encodeURIComponent(name)}`);
-      flash('Usunięto plik.');
-      viewMedia(el);
+      const fig = b.closest('figure');
+      fig.style.opacity = '.4';
+      try { await api('DELETE', `/api/admin/media/${kind}/${encodeURIComponent(fig.dataset.name)}`); removeFigs([fig]); flash('Usunięto plik.'); }
+      catch (err) { fig.style.opacity = ''; flash(err.message, 'err'); }
     }));
   });
 }

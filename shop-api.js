@@ -86,6 +86,13 @@ export function shopApi({ dataDir, assetsDir }) {
   const r = express.Router();
   const MEDIA = { wzory: 'wzory', okladki: 'okladki' };
   const uploadDir = (kind) => path.join(dataDir, 'media', MEDIA[kind]);
+  const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
+  const mediaHashes = async (kind) => {
+    const dir = uploadDir(kind);
+    let names = [];
+    try { names = (await fs.readdir(dir)).filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f)); } catch { return []; }
+    return Promise.all(names.map(async (name) => { const buf = await fs.readFile(path.join(dir, name)); return { name, size: buf.length, hash: sha1(buf) }; }));
+  };
 
   // ── Publiczne ──────────────────────────────────────────────────────────────
   r.get('/api/config', (_req, res) => {
@@ -339,10 +346,30 @@ export function shopApi({ dataDir, assetsDir }) {
     const base = original.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L')
       .replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'plik';
     await fs.mkdir(uploadDir(req.params.kind), { recursive: true });
+    // Ten sam plik wgrany drugi raz → nie zapisujemy kopii, zwracamy istniejący
+    const hash = sha1(req.body);
+    const same = (await mediaHashes(req.params.kind)).find((f) => f.size === req.body.length && f.hash === hash);
+    if (same) return res.json({ name: same.name, source: 'panel', duplicate: true });
     let name = `${base}.${ext}`, i = 1;
     while (await fs.access(path.join(uploadDir(req.params.kind), name)).then(() => true, () => false)) name = `${base}-${++i}.${ext}`;
     await fs.writeFile(path.join(uploadDir(req.params.kind), name), req.body);
     res.json({ name, source: 'panel' });
+  });
+  // Usuwanie wielu plików naraz (zaznaczone w panelu)
+  a.post('/media/:kind/usun', express.json({ limit: '200kb' }), async (req, res) => {
+    if (!MEDIA[req.params.kind]) return res.status(404).json({ error: 'Nieznany rodzaj.' });
+    const names = Array.isArray(req.body?.names) ? req.body.names.slice(0, 2000).map((n) => path.basename(String(n))) : [];
+    const results = await Promise.allSettled(names.map((n) => fs.unlink(path.join(uploadDir(req.params.kind), n))));
+    res.json({ removed: results.filter((r) => r.status === 'fulfilled').length });
+  });
+  // Usuwa kopie: pliki o identycznej zawartości (zostaje jeden, z najkrótszą nazwą)
+  a.post('/media/:kind/duplikaty', async (req, res) => {
+    if (!MEDIA[req.params.kind]) return res.status(404).json({ error: 'Nieznany rodzaj.' });
+    const files = (await mediaHashes(req.params.kind)).sort((x, y) => x.name.length - y.name.length || x.name.localeCompare(y.name));
+    const seen = new Set(), dupes = [];
+    for (const f of files) { const k = `${f.size}:${f.hash}`; if (seen.has(k)) dupes.push(f.name); else seen.add(k); }
+    await Promise.allSettled(dupes.map((n) => fs.unlink(path.join(uploadDir(req.params.kind), n))));
+    res.json({ removed: dupes.length, names: dupes });
   });
   a.delete('/media/:kind/:name', async (req, res) => {
     const dir = MEDIA[req.params.kind];
