@@ -1854,6 +1854,15 @@ async function applyReadyCover(id) {
       delete d.template;
       state.cover = { ...d, readyId: t.id };
       const tt = state.cover.elements.find((e) => e.type === 'title');
+      // Rok jest na każdej okładce: pod nazwą kraju, trochę mniejszy, w jej kolorze (można go potem zmienić albo usunąć)
+      if (tt && !state.cover.elements.some((e) => e.role === 'year')) {
+        // Wielkość: ok. 60% nazwy kraju, ale mniej, jeśli pod nazwą jest mało miejsca (np. grafika tuż pod spodem)
+        const top = tt.y + tt.h + 1;
+        const below = state.cover.elements.filter((e) => e !== tt && e.y >= top - 2 && e.x < tt.x + tt.w && e.x + e.w > tt.x).map((e) => e.y);
+        const gap = Math.min(COVER_H - COVER_WRAP - 8, ...below) - top - 2;
+        const size = r1(Math.max(tt.size * 0.3, Math.min(tt.size * 0.6, gap / 1.15)));
+        state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(top), w: tt.w, h: r1(size * 1.15), size, font: tt.font || 'display', align: 'center', color: tt.color }));
+      }
       if (tt) {
         // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
         await loadFont(tt.font || 'display');

@@ -29,7 +29,7 @@ CANVA_SPINE = 6                     # grzbiet w plikach z Canvy (mm) – do spra
 ED_W, ED_H, ED_WRAP, ED_SP = 478, 326, 20, 6
 ED_BACK = (ED_W - ED_SP) / 2
 ED_FRONT_CX = ED_BACK + ED_SP + (ED_BACK - ED_WRAP) / 2
-TITLE_FONT, TITLE_CAP = 'block', 0.704   # Lilita One (darmowy odpowiednik Berthold Block z Canvy); wys. wielkich liter / rozmiar
+TITLE_FONT, TITLE_CAP = 'display', 1760 / 2048   # Anton („Nagłówkowa”); wys. wielkich liter / rozmiar czcionki
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 

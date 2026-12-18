@@ -15,7 +15,7 @@
    "patternZoom": 100,
    "spine": {
     "color": null,
-    "font": "block",
+    "font": "display",
     "pos": "start"
    },
    "elements": [
@@ -34,13 +34,13 @@
      "id": "t2",
      "rot": 0,
      "x": 261.6,
-     "y": 36.0,
+     "y": 43.0,
      "w": 177.0,
-     "h": 77.6,
-     "size": 62.1,
+     "h": 63.6,
+     "size": 50.9,
      "color": "#DC6140",
      "align": "center",
-     "font": "block",
+     "font": "display",
      "type": "title"
     }
    ]
