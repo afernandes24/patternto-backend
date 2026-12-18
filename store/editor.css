@@ -225,7 +225,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .pg .el .txt { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; height: 100%; outline: none; }
 .pg .frame { position: absolute; inset: 0; pointer-events: none; }
 .pg .spine-text { position: absolute; font-family: Anton, sans-serif; white-space: nowrap; text-transform: uppercase; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.pg .back-logo { position: absolute; text-align: center; font-family: Anton, sans-serif; opacity: .8; pointer-events: none; }
+.pg .back-logo { position: absolute; text-align: center; font-family: Anton, sans-serif; opacity: 1; pointer-events: none; }
 
 .editing .el { cursor: move; }
 .editing .el-photo.empty { outline: .5mm dashed #C4A99C; outline-offset: -.5mm; cursor: pointer; }
@@ -297,7 +297,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .pg .spine-text { padding: 0 4mm; }
 .pg .spine-text.clickable { pointer-events: auto; cursor: pointer; }
 .pg .spine-text.clickable:hover { outline: .5mm dashed var(--accent-deep); }
-.pg .back-logo { opacity: .9; }
+.pg .back-logo { opacity: 1; }
 .font-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .font-pick button { min-height: 44px; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 17px; line-height: 1.1; cursor: pointer; }
 .font-pick button[aria-pressed="true"] { border: 2px solid var(--accent-deep); background: var(--accent-soft); }

@@ -300,7 +300,16 @@ function spineOf() {
   return sp;
 }
 const titleColor = () => state.cover.elements.find((e) => e.type === 'title')?.color || '#45332E';
-const LOGO_SRC = `${API_BASE}/store/img/logo.png`;
+const LOGO_SRC = `${API_BASE}/store/img/logo-znak.svg`;
+// Kolor znaku wodnego: jak nazwa kraju z przodu, ale nigdy zlany z tłem okładki
+function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function luminance(rgb) { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+function contrast(a, b) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+function logoColor() {
+  const c = titleColor(), bg = hexRgb(state.cover.bg) || [255, 255, 255], rgb = hexRgb(c);
+  if (rgb && contrast(rgb, bg) >= 1.8) return c;
+  return contrast([69, 51, 46], bg) >= contrast([255, 255, 255], bg) ? '#45332E' : '#FFFFFF';
+}
 
 // Okładka: nazwa kierunku, pod nią rok (mniejszy, po prawej), pole na środku przodu
 function coverGeom(pages) {
@@ -488,12 +497,13 @@ function decorateCover(root, opts) {
     style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(Math.max(2.8, g.sp * (sp.font === 'hand' ? 0.7 : 0.55))), letterSpacing: '.04em', color: sp.color || color, fontFamily: f.css, fontWeight: String(f.weight), textTransform: sp.font === 'hand' || sp.font === 'retro' ? 'none' : 'uppercase', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[sp.pos] || 'center' },
     text: `${COUNTRIES[state.dest]}  ${yearText()}`,
   }));
-  // Logo PATTERN.TO z tyłu – w kolorze napisu z przodu okładki
+  // Znak wodny PatternTo: lewy górny róg tyłu (dół tyłu musi zostać pusty – wymóg Gelato).
+  // Zawsze na wierzchu, w kolorze nazwy kraju (albo kontrastowym, gdy kolor zlewa się z tłem).
   const logoSrc = opts.mode === 'print' ? opts.printMedia.get('logo') : LOGO_SRC;
-  const lw = 62, lh = lw * 130 / 1070;
+  const lw = 38, lh = lw * 176 / 212;
   if (logoSrc) root.append(el('div', {
     class: 'back-logo', role: 'img', 'aria-label': 'PatternTo',
-    style: { left: mm(COVER_WRAP + (g.back - COVER_WRAP) / 2 - lw / 2), width: mm(lw), height: mm(lh), top: mm(COVER_H - COVER_WRAP - 20), backgroundColor: color, webkitMaskImage: `url("${logoSrc}")`, maskImage: `url("${logoSrc}")`, webkitMaskSize: 'contain', maskSize: 'contain', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', webkitMaskPosition: 'center', maskPosition: 'center' },
+    style: { left: mm(COVER_WRAP + 19), width: mm(lw), height: mm(lh), top: mm(COVER_WRAP + 22), backgroundColor: logoColor(), webkitMaskImage: `url("${logoSrc}")`, maskImage: `url("${logoSrc}")`, webkitMaskSize: 'contain', maskSize: 'contain', webkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', webkitMaskPosition: 'center', maskPosition: 'center' },
   }));
   if (opts.mode === 'edit') {
     const guide = (x, y, w, h) => root.append(el('div', { class: 'guide', style: { left: mm(x), top: mm(y), width: mm(w), height: mm(h) } }));
@@ -1535,7 +1545,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .el .txt { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; height: 100%; }
 .frame { position: absolute; inset: 0; }
 .spine-text { position: absolute; white-space: nowrap; display: flex; align-items: center; padding: 0 4mm; }
-.back-logo { position: absolute; opacity: .9; }`;
+.back-logo { position: absolute; }`;
 
 async function buildPrintHtml(progress) {
   const printImgs = new Map();
