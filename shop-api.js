@@ -385,10 +385,10 @@ export function shopApi({ dataDir, assetsDir }) {
   const readyFile = path.join(dataDir, 'gotowe-okladki.json');
   const readReady = async () => { try { return JSON.parse(await fs.readFile(readyFile, 'utf8')); } catch { return []; } };
   const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list, null, 1)); };
-  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0 });
+  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0, design: c.design || null, geom: c.geom || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
-    const list = (await readReady()).filter((c) => c.active !== false && (!kraj || c.country === kraj)).sort((x, y) => (x.order || 0) - (y.order || 0));
+    const list = (await readReady()).filter((c) => c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));
     res.set('Cache-Control', 'no-store').json(list.map(pub));
   });
   a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).map((c) => ({ ...pub(c), active: c.active !== false }))));
@@ -410,6 +410,27 @@ export function shopApi({ dataDir, assetsDir }) {
     await writeReady(list);
     res.json(pub(item));
   });
+  // Gotowy projekt z edytora: cały stan okładki (każdy element do edycji) + podgląd przodu (JPG)
+  a.post('/gotowe-okladki/projekt', express.json({ limit: '15mb' }), async (req, res) => {
+    const b = req.body || {};
+    const country = String(b.country || '').toUpperCase();
+    if (!/^([A-Z]{2}|\*)$/.test(country)) return res.status(400).json({ error: 'Wybierz kraj.' });
+    const m = String(b.preview || '').match(/^data:image\/(jpeg|png);base64,(.+)$/);
+    if (!m) return res.status(400).json({ error: 'Brak podglądu okładki.' });
+    const d = b.design;
+    if (!d || typeof d !== 'object' || !Array.isArray(d.elements) || d.elements.length > 200) return res.status(400).json({ error: 'Nieprawidłowy projekt okładki.' });
+    const geom = b.geom && Number.isFinite(b.geom.back) && Number.isFinite(b.geom.sp) ? { back: b.geom.back, sp: b.geom.sp } : null;
+    const id = crypto.randomUUID().slice(0, 8);
+    const file = `${country === '*' ? 'ALL' : country}-${id}.${m[1] === 'png' ? 'png' : 'jpg'}`;
+    await fs.mkdir(readyDir, { recursive: true });
+    await fs.writeFile(path.join(readyDir, file), Buffer.from(m[2], 'base64'));
+    const list = await readReady();
+    const bg = /^#[0-9a-f]{6}$/i.test(b.bg || '') ? b.bg : '#EADFD5';
+    const item = { id, country, name: clean(b.name, 80) || `Okładka ${list.filter((c) => c.country === country).length + 1}`, file, hasTitle: b.hasTitle !== false, bg, design: d, geom, active: true, order: list.length, created_at: new Date().toISOString() };
+    list.push(item);
+    await writeReady(list);
+    res.json(pub(item));
+  });
   a.patch('/gotowe-okladki/:id', express.json(), async (req, res) => {
     const list = await readReady();
     const c = list.find((x) => x.id === req.params.id);
@@ -419,7 +440,7 @@ export function shopApi({ dataDir, assetsDir }) {
     if (typeof b.hasTitle === 'boolean') c.hasTitle = b.hasTitle;
     if (typeof b.active === 'boolean') c.active = b.active;
     if (/^#[0-9a-f]{6}$/i.test(b.bg || '')) c.bg = b.bg;
-    if (/^[A-Z]{2}$/.test(b.country || '')) c.country = b.country;
+    if (/^([A-Z]{2}|\*)$/.test(b.country || '')) c.country = b.country;
     await writeReady(list);
     res.json(pub(c));
   });

@@ -254,6 +254,7 @@ async function viewGotowe(el) {
   list.forEach((c) => { (byC[c.country] = byC[c.country] || []).push(c); });
   el.innerHTML = `<div class="card" style="margin-bottom:20px">
     <h2 style="margin-top:0;font-size:20px">Dodaj gotową okładkę</h2>
+    <p><strong>Najlepiej:</strong> zaprojektuj okładkę w <a href="/edytor">edytorze</a> (wzór, grafiki, napisy) i kliknij tam „Zapisz jako gotową okładkę” na dole panelu okładki. Wtedy klient może zmienić każdy element. Poniżej możesz też wgrać okładkę jako jeden obrazek – wtedy da się zmienić tylko napis.</p>
     <p class="small">Plik to cały <strong>przód okładki</strong> razem ze spadem: proporcje 236 × 326 mm, najlepiej min. <strong>1860 × 2570 px</strong> (PNG lub JPG). Ważne rzeczy trzymaj min. 25 mm od górnej, dolnej i prawej krawędzi – tam okładka zawija się na tekturę. Lewa krawędź to grzbiet.</p>
     <form class="form" id="readyForm" style="max-width:640px">
       <label>Kraj<select name="country" required><option value="">– wybierz –</option>${opts}</select></label>
@@ -263,7 +264,7 @@ async function viewGotowe(el) {
       <label>Plik<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
       <button class="s-btn s-btn-primary" type="submit">Dodaj okładkę</button>
     </form></div>
-    ${Object.keys(byC).length ? Object.entries(byC).sort((a, b) => (C[a[0]] || a[0]).localeCompare(C[b[0]] || b[0], 'pl')).map(([k, items]) => `<section class="card" style="margin-bottom:16px"><h2 style="margin-top:0;font-size:20px">${esc(C[k] || k)} <span class="small">(${items.length})</span></h2>
+    ${Object.keys(byC).length ? Object.entries(byC).sort((a, b) => (C[a[0]] || ' ' + a[0]).localeCompare(C[b[0]] || ' ' + b[0], 'pl')).map(([k, items]) => `<section class="card" style="margin-bottom:16px"><h2 style="margin-top:0;font-size:20px">${esc(C[k] || (k === '*' ? 'Wszystkie kraje' : k))} <span class="small">(${items.length})</span></h2>
       <div class="ready-grid">${items.map((c) => `<figure data-id="${esc(c.id)}" class="${c.active === false ? 'off' : ''}"><img src="${esc(c.url)}" alt="" loading="lazy" style="background:${esc(c.bg)}">
         <figcaption><input value="${esc(c.name)}" data-f="name" aria-label="Nazwa okładki">
         <label class="check"><input type="checkbox" data-f="active" ${c.active !== false ? 'checked' : ''}> widoczna</label>
@@ -307,7 +308,7 @@ async function viewZapisy(el) {
 }
 
 async function viewMedia(el) {
-  const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowy kafelek PNG (ok. 1500 × 1500 px) lub SVG, jednokolorowy na przezroczystym tle – kolor wybiera się w edytorze.'], ['okladki', 'Grafiki na środek okładki', 'Najlepiej kwadratowe, min. 1500 × 1500 px.']];
+  const kinds = [['wzory', 'Wzory okładki', 'Powtarzają się jak kafelki na tle okładki. Najlepiej bezszwowy kafelek PNG (ok. 1500 × 1500 px) lub SVG, jednokolorowy na przezroczystym tle – kolor wybiera się w edytorze.'], ['okladki', 'Grafiki na okładkę', 'Np. brzoskwinia, choinka. PNG z przezroczystym tłem, min. 1500 px po dłuższym boku. W edytorze klient doda je w panelu okładki, przesunie i zmieni rozmiar.']];
   const data = await Promise.all(kinds.map(([k]) => api('GET', `/api/admin/media/${k}`)));
   el.innerHTML = kinds.map(([k, title, tip], i) => `<section class="card" data-kind="${k}" style="margin-bottom:20px">
     <h2 style="margin-top:0;font-size:20px">${title}</h2><p class="small">${tip} Pliki wgrane tutaj od razu pojawiają się w edytorze.</p>

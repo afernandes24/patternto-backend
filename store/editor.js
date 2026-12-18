@@ -470,7 +470,8 @@ function buildEl(e, opts) {
 
   if (e.type === 'shape') box.innerHTML = shapeSvg(e.shape, e.color, (e.opacity ?? 100) / 100);
   if (e.type === 'sticker') {
-    const src = print ? opts.printMedia.get('naklejki/' + e.src) : mediaSrc('naklejki', e.src);
+    const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki';
+    const src = print ? opts.printMedia.get(lib + '/' + e.src) : mediaSrc(lib, e.src);
     box.append(el('img', { src, alt: '', draggable: 'false' }));
   }
   return box;
@@ -979,11 +980,14 @@ function duplicateSelected() {
 }
 
 function renderElementPanel(body, e) {
-  const titles = { photo: e.graphic || e.useGraphic ? 'Grafika' : 'Zdjęcie', text: e.role === 'year' ? 'Rok' : 'Tekst', title: 'Nazwa kierunku', shape: `Kształt: ${SHAPES[e.shape]?.name || ''}`, sticker: 'Naklejka' };
+  const titles = { photo: e.graphic || e.useGraphic ? 'Grafika' : 'Zdjęcie', text: e.role === 'year' ? 'Rok' : 'Tekst', title: 'Nazwa kierunku', shape: `Kształt: ${SHAPES[e.shape]?.name || ''}`, sticker: e.lib === 'okladki' ? 'Grafika' : 'Naklejka' };
   body.append(el('div', { class: 'panel-head' },
     el('h2', { text: titles[e.type] }),
     el('button', { type: 'button', class: 'btn btn-small', text: 'Gotowe', onClick: () => { if (editingText) finishTextEdit(); selected = null; cropMode = null; renderStage(); renderPanel(); } })));
 
+  if (e.type === 'sticker' && e.lib === 'okladki') {
+    body.append(group('Zamień grafikę', graphicsGrid(e.src, (name) => replaceGraphic(e, name))));
+  }
   if (e.type === 'photo') {
     if (current === 'cover') {
       body.append(group('Co ma być w polu', seg([['photo', 'Zdjęcie'], ['graphic', 'Grafika']], e.graphic || e.useGraphic ? 'graphic' : 'photo', (k) => mutate(() => {
@@ -1161,8 +1165,129 @@ function renderCoverPanel(body) {
   spineGroup.id = 'spineGroup';
   body.append(spineGroup);
   if (!c.elements.some((e) => e.type === 'photo')) {
-    body.append(group('', el('button', { type: 'button', class: 'btn btn-small', text: 'Dodaj pole na zdjęcie lub grafikę', onClick: () => addElement('photo') })));
+    body.append(group('', el('button', { type: 'button', class: 'btn btn-small', text: 'Dodaj pole na zdjęcie', onClick: () => addElement('photo') })));
   }
+  body.append(group('Grafiki na okładkę', el('p', { class: 'note', text: 'Kliknij grafikę, żeby dodać ją na przód. Potem możesz ją przesuwać, zmniejszać, obracać albo usunąć.' }), graphicsGrid(null, addGraphic)));
+  if (isAdmin) body.append(group('Panel admina', el('p', { class: 'note', text: 'Zapisz tę okładkę jako gotowy projekt. Klient wybierze ją przed edytorem i będzie mógł zmienić każdy element.' }),
+    el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Zapisz jako gotową okładkę', onClick: saveAsReadyCover })));
+}
+
+// ── Grafiki na okładkę (pliki z assets/okladki) jako swobodne elementy ──────
+function graphicsGrid(active, onPick) {
+  const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki na okładkę' });
+  if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
+  media.okladki.forEach((name) => grid.append(el('button', {
+    type: 'button', 'aria-pressed': String(active === name), 'aria-label': `Grafika ${name}`, onClick: () => onPick(name),
+  }, el('img', { src: mediaSrc('okladki', name), alt: '', loading: 'lazy' }))));
+  return grid;
+}
+function imageRatio(src) {
+  return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalHeight / i.naturalWidth || 1); i.onerror = () => res(1); i.src = src; });
+}
+async function addGraphic(name) {
+  const g = coverGeom(state.pages.length);
+  const ratio = await imageRatio(mediaSrc('okladki', name));
+  let w = 120, h = w * ratio;
+  if (h > 170) { h = 170; w = h / ratio; }
+  const e = makeEl({ type: 'sticker', lib: 'okladki', src: name, x: r1(g.frontX + g.visW / 2 - w / 2), y: r1(COVER_H * 0.62 - h / 2), w: r1(w), h: r1(h) });
+  mutate(() => state.cover.elements.push(e));
+  selected = e.id;
+  renderStage(); renderPanel();
+}
+async function replaceGraphic(e, name) {
+  const ratio = await imageRatio(mediaSrc('okladki', name));
+  mutate(() => { const cx = e.x + e.w / 2, cy = e.y + e.h / 2; const area = e.w * e.h; e.w = r1(Math.sqrt(area / ratio)); e.h = r1(e.w * ratio); e.x = r1(cx - e.w / 2); e.y = r1(cy - e.h / 2); e.src = name; });
+  renderStage(); renderPanel();
+}
+
+// ── Admin: zapis okładki jako gotowego projektu ─────────────────────────────
+let isAdmin = false;
+function adminToken() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (/^sb-.*-auth-token$/.test(k)) return JSON.parse(localStorage.getItem(k))?.access_token || null;
+    }
+  } catch {}
+  return null;
+}
+async function checkAdmin() {
+  const t = adminToken();
+  if (!t || window.PT_MEDIA) return;
+  try { const r = await fetch(`${API_BASE}/api/admin/gotowe-okladki`, { headers: { Authorization: `Bearer ${t}` } }); isAdmin = r.ok; } catch { isAdmin = false; }
+  if (isAdmin && state && current === 'cover') renderPanel();
+}
+// Podgląd przodu okładki (JPG) – rysowany w przeglądarce z tego samego HTML co druk
+async function coverFrontPreview(hideTitle) {
+  const c = state.cover;
+  const printMedia = new Map();
+  for (const e of c.elements) {
+    if (e.type === 'sticker') { const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki'; printMedia.set(lib + '/' + e.src, await mediaDataUrl(lib, e.src)); }
+    if (e.type === 'photo' && e.graphic) printMedia.set('okladki/' + e.graphic, await mediaDataUrl('okladki', e.graphic));
+  }
+  if (c.pattern) printMedia.set('wzory/' + c.pattern, await mediaDataUrl('wzory', c.pattern));
+  const hidden = c.elements.filter((e) => hideTitle && (e.type === 'title' || e.role === 'year'));
+  const was = hidden.map((e) => e.hidden);
+  hidden.forEach((e) => { e.hidden = true; });
+  let page;
+  try { page = buildPage('cover', { mode: 'print', printImgs: new Map(), printMedia }); } finally { hidden.forEach((e, i) => { e.hidden = was[i]; }); }
+  const g = coverGeom(state.pages.length);
+  const fw = g.W - g.frontX, PX = 96 / 25.4;
+  const wrap = document.createElement('div');
+  wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  wrap.style.cssText = `width:${fw}mm;height:${COVER_H}mm;position:relative;overflow:hidden`;
+  const st = document.createElement('style');
+  st.textContent = (await embeddedFontCss()) + PRINT_CSS;
+  const inner = document.createElement('div');
+  inner.style.cssText = `position:absolute;left:-${g.frontX}mm;top:0`;
+  inner.append(page);
+  wrap.append(st, inner);
+  const W = Math.round(fw * PX), H = Math.round(COVER_H * PX);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="100%" height="100%">${new XMLSerializer().serializeToString(wrap)}</foreignObject></svg>`;
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode();
+  await new Promise((r) => setTimeout(r, 300));
+  const cv = document.createElement('canvas');
+  cv.width = 900; cv.height = Math.round(900 * H / W);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = c.bg || '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.88);
+}
+function saveAsReadyCover() {
+  const opts = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, n]) => el('option', { value: k, text: n, selected: k === state.dest }));
+  modal((box, close) => {
+    const name = el('input', { class: 'field', maxlength: '80', placeholder: 'np. Brzoskwiniowe paski' });
+    const kraj = el('select', { class: 'field' }, el('option', { value: '*', text: 'Wszystkie kraje' }), ...opts);
+    const msg = el('p', { class: 'note' });
+    const btn = el('button', { type: 'button', class: 'btn btn-primary', text: 'Zapisz' });
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; msg.textContent = 'Zapisuję…';
+      try {
+        const all = kraj.value === '*';
+        const preview = await coverFrontPreview(all);
+        const g = coverGeom(state.pages.length);
+        const design = JSON.parse(JSON.stringify(state.cover));
+        delete design.template; delete design.readyId;
+        design.elements.forEach((e) => { if (e.type === 'photo') e.photo = null; });
+        const r = await fetch(`${API_BASE}/api/admin/gotowe-okladki/projekt`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
+          body: JSON.stringify({ country: kraj.value, name: name.value.trim(), bg: state.cover.bg, preview, design, geom: { back: g.back, sp: g.sp }, hasTitle: !all }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || `Błąd ${r.status}`);
+        close(); toast('Zapisano gotową okładkę. Znajdziesz ją w panelu admina w „Gotowe okładki”.');
+      } catch (err) { console.error(err); msg.textContent = `Nie udało się zapisać: ${err.message}`; btn.disabled = false; }
+    });
+    box.setAttribute('aria-label', 'Zapisz jako gotową okładkę');
+    box.append(el('h2', { text: 'Zapisz jako gotową okładkę' }),
+      el('label', { style: { display: 'grid', gap: '6px', margin: '10px 0' } }, el('span', { text: 'Nazwa (widzi ją klient)' }), name),
+      el('label', { style: { display: 'grid', gap: '6px', margin: '10px 0' } }, el('span', { text: 'Dla kraju' }), kraj),
+      el('p', { class: 'note', text: '„Wszystkie kraje”: nazwa kraju na okładce podmieni się sama na kraj klienta. Zdjęcia z ramek nie są zapisywane – ramki zostaną puste.' }),
+      msg,
+      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', text: 'Anuluj', onClick: close }), btn));
+  });
 }
 
 // ── Dodatki: tekst, ramka, kształty, naklejki ────────────────────────────────
@@ -1395,6 +1520,23 @@ async function embeddedFontCss() {
   return out.join('\n');
 }
 
+const PRINT_CSS = `
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pg { position: relative; overflow: hidden; break-after: page; page-break-after: always; }
+.pg:last-child { break-after: auto; page-break-after: auto; }
+.cover-page { page: cover; }
+.pattern { position: absolute; inset: 0; background-repeat: repeat; }
+.el { position: absolute; transform-origin: center; }
+.el-photo { overflow: hidden; }
+.el-photo img { position: absolute; display: block; }
+.el-sticker img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.el .txt { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; height: 100%; }
+.frame { position: absolute; inset: 0; }
+.spine-text { position: absolute; white-space: nowrap; display: flex; align-items: center; padding: 0 4mm; }
+.back-logo { position: absolute; opacity: .9; }`;
+
 async function buildPrintHtml(progress) {
   const printImgs = new Map();
   const printMedia = new Map();
@@ -1405,7 +1547,7 @@ async function buildPrintHtml(progress) {
   for (const e of photos) { printImgs.set(e.id, await cropForPrint(e, cache)); progress(`Przygotowuję zdjęcia: ${++done} z ${photos.length}`); }
   cache.forEach((b) => b.close?.());
   for (const p of all) for (const e of p.elements) {
-    if (e.type === 'sticker' && !printMedia.has('naklejki/' + e.src)) printMedia.set('naklejki/' + e.src, await mediaDataUrl('naklejki', e.src));
+    if (e.type === 'sticker') { const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki'; if (!printMedia.has(lib + '/' + e.src)) printMedia.set(lib + '/' + e.src, await mediaDataUrl(lib, e.src)); }
     if (e.type === 'photo' && e.graphic && !printMedia.has('okladki/' + e.graphic)) printMedia.set('okladki/' + e.graphic, await mediaDataUrl('okladki', e.graphic));
   }
   if (state.cover.pattern) printMedia.set('wzory/' + state.cover.pattern, await mediaDataUrl('wzory', state.cover.pattern));
@@ -1425,21 +1567,7 @@ async function buildPrintHtml(progress) {
   const css = `
 @page { size: ${PAGE_W}mm ${PAGE_H}mm; margin: 0; }
 @page cover { size: ${W}mm ${COVER_H}mm; margin: 0; }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.pg { position: relative; overflow: hidden; break-after: page; page-break-after: always; }
-.pg:last-child { break-after: auto; page-break-after: auto; }
-.cover-page { page: cover; }
-.pattern { position: absolute; inset: 0; background-repeat: repeat; }
-.el { position: absolute; transform-origin: center; }
-.el-photo { overflow: hidden; }
-.el-photo img { position: absolute; display: block; }
-.el-sticker img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.el .txt { white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; height: 100%; }
-.frame { position: absolute; inset: 0; }
-.spine-text { position: absolute; white-space: nowrap; display: flex; align-items: center; padding: 0 4mm; }
-.back-logo { position: absolute; opacity: .9; }`;
+` + PRINT_CSS;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${await embeddedFontCss()}${css}</style></head><body>${parts.join('\n')}</body></html>`;
 }
 
@@ -1704,6 +1832,18 @@ async function applyReadyCover(id) {
     const list = await (await fetch(`${API_BASE}/api/gotowe-okladki?kraj=${state.dest}`)).json();
     const t = list.find((x) => x.id === id);
     if (!t) return;
+    if (t.design) {
+      const d = JSON.parse(JSON.stringify(t.design));
+      const g = coverGeom(state.pages.length);
+      const dx = t.geom ? (g.back + g.sp) - (t.geom.back + t.geom.sp) : 0;
+      const mid = t.geom ? t.geom.back + t.geom.sp / 2 : g.back + g.sp / 2;
+      d.elements.forEach((e) => { e.id = uid(); if (e.x + e.w / 2 >= mid) e.x = r1(e.x + dx); if (e.type === 'photo') e.photo = null; });
+      delete d.template;
+      state.cover = { ...d, readyId: t.id };
+      const tt = state.cover.elements.find((e) => e.type === 'title');
+      if (tt && t.country === '*') fitTitleBox(tt, false);
+      return;
+    }
     const c = state.cover;
     c.template = { id: t.id, url: `${API_BASE}${t.url}`, name: t.name };
     c.bg = t.bg;
@@ -1729,6 +1869,7 @@ let mediaReady = null;
 async function init() {
   mediaReady = mediaReady || loadMedia();
   await mediaReady;
+  checkAdmin();
   const params = new URLSearchParams(window.PT_PARAMS || location.search);
   const qDest = (params.get('kraj') || '').toUpperCase();
   const qPages = parseInt(params.get('strony') || '', 10);
@@ -1743,7 +1884,7 @@ async function init() {
     await Promise.all(saved.photos.map((p) => loadViewUrl(p.id).catch(() => null)));
     saved.photos = saved.photos.filter((p) => viewUrls.has(p.id));
   }
-  const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length) || (wantCover && saved.cover.template?.id !== wantCover));
+  const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length) || (wantCover && (saved.cover.readyId || saved.cover.template?.id) !== wantCover));
   if (!saved) await startFresh(wantDest || 'GR', wantPages || 40, wantCover);
   else if (differs) {
     state = saved;
