@@ -175,6 +175,10 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .shape-btn:hover { border-color: var(--accent); }
 .shape-btn span { width: 100%; flex: 1; display: block; }
 .patterns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pattern-cats { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.pattern-cats .chip { min-height: 30px; padding: 0 11px; border-radius: 15px; font-size: 13px; border: 1px solid #e3d6cf; background: #fff; color: inherit; cursor: pointer; font-family: inherit; }
+.pattern-cats .chip:hover { border-color: #c98a74; }
+.pattern-cats .chip[aria-pressed="true"] { background: #45332E; border-color: #45332E; color: #fff; font-weight: 600; }
 .pattern-btn { aspect-ratio: 1; border: 1px solid var(--line-2); border-radius: 8px; padding: 0; position: relative; overflow: hidden; }
 .pattern-btn[aria-pressed="true"] { border: 3px solid var(--accent-deep); }
 .pattern-btn .pname { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; background: rgba(255,249,245,.9); padding: 1px 0; }

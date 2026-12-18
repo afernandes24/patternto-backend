@@ -274,7 +274,14 @@ async function loadMedia() {
     } catch { media[kind] = []; }
   }
   if (!window.PT_MEDIA) { try { patternSizes = await (await fetch(`${API_BASE}/api/media-rozmiary/wzory`)).json(); } catch { patternSizes = {}; } }
+  if (!window.PT_MEDIA) { try { patternCats = await (await fetch(`${API_BASE}/assets/wzory/kategorie.json`)).json(); } catch { patternCats = {}; } }
 }
+// Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
+let patternCats = {};
+let patternFilter = 'all';
+const PATTERN_CATS = [['paski', 'Paski'], ['kropki', 'Kropki'], ['fale', 'Fale i linie'], ['zygzaki', 'Zygzaki'], ['kratka', 'Kratka'],
+  ['kwiaty', 'Kwiaty i liście'], ['serduszka', 'Serduszka i kokardki'], ['gwiazdki', 'Gwiazdki'], ['zwierzece', 'Zwierzęce'], ['inne', 'Inne']];
+const patternCat = (name) => patternCats[name] || 'inne';
 
 // ── Stan ─────────────────────────────────────────────────────────────────────
 let state = null;
@@ -1171,12 +1178,18 @@ function renderCoverPanel(body) {
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
   const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
   grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
-  media.wzory.forEach((name) => grid.append(el('button', {
+  const cats = PATTERN_CATS.filter(([k]) => media.wzory.some((n) => patternCat(n) === k));
+  const chips = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Rodzaj wzoru' });
+  [['all', 'Wszystkie'], ...cats].forEach(([k, label]) => chips.append(el('button', {
+    type: 'button', class: 'chip', 'aria-pressed': String(patternFilter === k), text: label,
+    onClick: () => { patternFilter = k; renderPanel(); },
+  })));
+  media.wzory.filter((name) => patternFilter === 'all' || patternCat(name) === patternFilter || name === c.pattern).forEach((name) => grid.append(el('button', {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
     style: { backgroundColor: c.bg, position: 'relative' },
     onClick: () => mutate(() => { c.pattern = name; const d = patternMM(name); if (d) c.patternSize = d; else if (c.patternSize > 150) c.patternSize = 40; }),
   }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto', 1, isFullPattern(name)) } }))));
-  const wz = group('Wzór okładki', grid);
+  const wz = group('Wzór okładki', chips, grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
     const pc = swatches(c.patternColor || '', (v) => mutate(() => { c.patternColor = v; }), 'Kolor wzoru');

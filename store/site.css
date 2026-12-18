@@ -95,7 +95,7 @@ body.site-body { margin: 0; background: var(--bg); }
 .map-card figcaption { position: absolute; left: 14px; bottom: 4px; font-size: 24px; color: var(--accent-deep); }
 .book { position: absolute; right: 0; top: 120px; width: 250px; height: 330px; }
 .book .cover-wrap { position: absolute; inset: 0; }
-.book .spine { position: absolute; top: 6px; bottom: -6px; background: #D9C2B6; border-radius: 6px 0 0 6px; }
+.book .spine { position: absolute; top: 0; bottom: 0; background: #D9C2B6; border-radius: 6px 0 0 6px; }
 .book .cover { position: absolute; inset: 0; padding: 26px 22px 22px 26px; display: flex; flex-direction: column; border-radius: 3px 8px 8px 3px; box-shadow: 0 22px 40px -10px rgba(59,42,46,.35); transition: background-color .3s; }
 .book .head { display: inline-flex; flex-direction: column; align-items: flex-end; align-self: center; max-width: 100%; text-align: center; }
 .book .title { font-family: Anton, sans-serif; font-size: 36px; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere; }
@@ -352,8 +352,8 @@ dialog.s-dialog .row { display: flex; justify-content: flex-end; gap: 10px; }
 /* Wybór okładki */
 .cover-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px; }
 .cover-card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); }
-.cover-card .cover-img { position: relative; display: block; aspect-ratio: 236 / 326; border-radius: 4px 10px 10px 4px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; border-left: 6px solid rgba(0,0,0,.08); }
-.cover-card:hover .cover-img, .cover-card:focus-visible .cover-img { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 18px 34px -14px rgba(69,51,46,.45); }
+.cover-card .cover-img { position: relative; display: block; aspect-ratio: 216 / 286; border-radius: 4px 10px 10px 4px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; border-left: 6px solid rgba(0,0,0,.08); }
+.cover-card:hover .cover-img, .cover-card:focus-visible .cover-img { transform: translateY(-4px); box-shadow: 0 18px 34px -14px rgba(69,51,46,.45); }
 @media (prefers-reduced-motion: reduce) { .cover-card .cover-img { transition: none; } .cover-card:hover .cover-img { transform: none; } }
 .cover-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cover-card strong { font-size: 17px; margin-top: 6px; }

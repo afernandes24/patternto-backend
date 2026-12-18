@@ -26,8 +26,10 @@ for (const s of todo) {
   await new Promise((r) => setTimeout(r, 2500));
   const pg = await p.$('#stageBox .pg');
   const b = await pg.boundingBox();
-  const W = 478, frontX = 242;                 // 30 stron: tył 236 + grzbiet 6
-  const clip = { x: b.x + (b.width * frontX) / W, y: b.y, width: (b.width * (W - frontX)) / W, height: b.height };
+  // Tylko widoczny przód (bez zawinięcia 20 mm na tekturę) – tak okładka wygląda na gotowej książce
+  const W = 478, H = 326, WRAP = 20, frontX = 242;   // 30 stron: tył 236 + grzbiet 6
+  const k = b.width / W;
+  const clip = { x: b.x + frontX * k, y: b.y + WRAP * k, width: (W - frontX - WRAP) * k, height: (H - 2 * WRAP) * k };
   await p.screenshot({ path: path.join(DIR, s.file), type: 'jpeg', quality: 88, clip });
   console.log('podgląd:', s.file);
   await p.close();

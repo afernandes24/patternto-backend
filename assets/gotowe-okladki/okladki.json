@@ -165,10 +165,10 @@
   "bg": "#FFE7F2",
   "design": {
    "bg": "#FFE7F2",
-   "pattern": "c-a697ddaf92.png",
+   "pattern": "c-b422d37142.png",
    "patternSize": 40,
    "patternOpacity": 100,
-   "patternColor": null,
+   "patternColor": "#FFFFFF",
    "patternZoom": 100,
    "spine": {
     "color": null,
@@ -181,11 +181,11 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-ae6e8e222a.png",
+     "src": "g-588f42650d.png",
      "x": 283.9,
-     "y": 117.6,
-     "w": 135.5,
-     "h": 182.3
+     "y": 106.6,
+     "w": 136.2,
+     "h": 193.3
     },
     {
      "id": "t1",
@@ -1113,7 +1113,7 @@
   "bg": "#FBE6F0",
   "design": {
    "bg": "#FBE6F0",
-   "pattern": "c-de6ac437fb.png",
+   "pattern": "c-bdb0a309f6.png",
    "patternSize": 40,
    "patternOpacity": 70,
    "patternColor": "#FFFFFF",
@@ -1129,7 +1129,7 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-8f60bf5c5d.png",
+     "src": "g-456d3c3e07.png",
      "x": 259.8,
      "y": 115.6,
      "w": 179.5,
@@ -2005,10 +2005,10 @@
   "bg": "#D7D7D7",
   "design": {
    "bg": "#D7D7D7",
-   "pattern": "c-f6fbad2c10.png",
+   "pattern": "c-bcc4a5954e.png",
    "patternSize": 40,
    "patternOpacity": 100,
-   "patternColor": null,
+   "patternColor": "#B4636C",
    "patternZoom": 100,
    "spine": {
     "color": null,
@@ -2021,11 +2021,11 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-64f0f92e98.png",
-     "x": 310.0,
-     "y": 139.6,
-     "w": 79.1,
-     "h": 161.6
+     "src": "g-6e09fe55b5.png",
+     "x": 309.3,
+     "y": 125.2,
+     "w": 79.8,
+     "h": 176.1
     },
     {
      "id": "t1",
@@ -2130,7 +2130,7 @@
   "bg": "#E6D9CB",
   "design": {
    "bg": "#E6D9CB",
-   "pattern": "c-6c3f6a0cce.png",
+   "pattern": "c-9d6e5a6b2d.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": null,
@@ -2146,11 +2146,11 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-0f8c9f1d46.png",
-     "x": 266.0,
+     "src": "g-d9df7d4381.png",
+     "x": 263.9,
      "y": 136.9,
-     "w": 171.3,
-     "h": 136.2
+     "w": 173.3,
+     "h": 137.6
     },
     {
      "id": "t1",
@@ -2990,7 +2990,7 @@
   "bg": "#FFFAF7",
   "design": {
    "bg": "#FFFAF7",
-   "pattern": "c-a97d57b0c4.png",
+   "pattern": "c-fc27c1b731.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": null,
@@ -3006,7 +3006,7 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-2bd8dcaa8e.png",
+     "src": "g-dcb698b891.png",
      "x": 274.9,
      "y": 91.5,
      "w": 145.8,
@@ -4158,7 +4158,7 @@
   "bg": "#F2BED7",
   "design": {
    "bg": "#F2BED7",
-   "pattern": "c-0ce7df4b09.png",
+   "pattern": "c-388cb80cce.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": null,
@@ -4174,7 +4174,7 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-7309303e57.png",
+     "src": "g-19882550dc.png",
      "x": 268.8,
      "y": 138.3,
      "w": 157.5,
@@ -4471,10 +4471,10 @@
   "bg": "#F3F3F3",
   "design": {
    "bg": "#F3F3F3",
-   "pattern": "c-59ae61323f.png",
+   "pattern": "c-eedb2bdc3f.png",
    "patternSize": 40,
-   "patternOpacity": 100,
-   "patternColor": null,
+   "patternOpacity": 33,
+   "patternColor": "#DD8889",
    "patternZoom": 100,
    "spine": {
     "color": null,
@@ -4487,11 +4487,11 @@
      "rot": 0,
      "type": "sticker",
      "lib": "okladki",
-     "src": "g-e65424feb3.png",
+     "src": "g-813439ea57.png",
      "x": 255.7,
-     "y": 142.4,
+     "y": 131.4,
      "w": 183.0,
-     "h": 139.6
+     "h": 150.6
     },
     {
      "id": "t1",

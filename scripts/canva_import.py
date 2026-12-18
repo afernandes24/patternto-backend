@@ -128,11 +128,22 @@ def classify(path, r, vb):
     # Napis zamieniony w Canvie na jeden kształt: inny kolor niż wzór, z przodu, niewysoki -> to napis, nie wzór
     from collections import Counter
     # kolor wzoru = najczęstszy kolor kształtów, które leżą też na tyle okładki (wzór pokrywa całą okładkę)
-    cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern' and it['box'][0] < W / 2 - 10) or Counter(it['fill'] for it in out if it['kind'] == 'pattern')
+    cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern' and it['box'][0] < W / 2 - 10)
+    if not cnt:
+        # Wzór to obrazek (albo go nie ma): kształty wektorowe tylko z przodu to rysunek
+        for it in out:
+            if it['kind'] == 'pattern' and it['box'][0] > W / 2 + 3 and (it['box'][2] - it['box'][0]) < 0.45 * W:
+                it['kind'] = 'glyph'
+        cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern')
     if cnt:
         main_fill = cnt.most_common(1)[0][0]
         back = [it for it in out if it['kind'] == 'pattern' and it['box'][0] < W / 2 - 10]
         main_op = Counter(it['opacity'] for it in back).most_common(1)[0][0] if back else None
+        # Kształty narysowane PO pierwszym napisie/grafice z przodu leżą nad nimi – to rysunek, nie wzór
+        first_front = min([it['i'] for it in out if it['kind'] in ('image', 'glyph') and it['box'][0] > W / 2 + 3] or [10 ** 6])
+        for it in out:
+            if it['kind'] == 'pattern' and it['i'] > first_front and it['box'][0] > W / 2 + 3 and (it['box'][2] - it['box'][0]) < 0.45 * W:
+                it['kind'] = 'glyph'
         for it in out:
             if it['kind'] == 'pattern' and (it['fill'] != main_fill or (main_op is not None and abs(it['opacity'] - main_op) > 0.01)):
                 x0, y0, x1, y1 = it['box']
@@ -257,7 +268,7 @@ def main():
     if big:
         title_ln = min(big, key=lambda l: l['y0'])
         chosen = [title_ln]
-        below = sorted([l for l in text_lines if l is not title_ln and 0 <= l['y0'] - title_ln['y1'] < 20 and len(l['items']) >= 2], key=lambda l: l['y0'])
+        below = sorted([l for l in text_lines if l is not title_ln and 0 <= l['y0'] - title_ln['y1'] < 20 and len(l['items']) >= 2 and (l['y1'] - l['y0']) <= 1.2 * (title_ln['y1'] - title_ln['y0'])], key=lambda l: l['y0'])
         if below:
             chosen.append(below[0])
     else:
