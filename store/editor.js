@@ -230,12 +230,18 @@ async function processFile(file) {
 const media = { naklejki: [], wzory: [], okladki: [] };
 const MEDIA_DIR = { naklejki: 'stickers', wzory: 'wzory', okladki: 'okladki' };
 const mediaSrc = (kind, name) => (window.PT_MEDIA ? window.PT_MEDIA[kind]?.[name] || '' : `${API_BASE}/assets/${MEDIA_DIR[kind]}/${encodeURIComponent(name)}`);
+// Wzory szersze niż FULL_PATTERN_PX (np. eksport z Canvy na całą okładkę) nie są powtarzane,
+// tylko rozciągane raz na całą okładkę – inaczej na łączeniach kafelków widać „szwy”.
+const FULL_PATTERN_PX = 2000;
+let patternSizes = {};
+const isFullPattern = (name) => (patternSizes[name]?.[0] || 0) >= FULL_PATTERN_PX;
 async function loadMedia() {
   for (const kind of Object.keys(media)) {
     try {
       media[kind] = window.PT_MEDIA ? Object.keys(window.PT_MEDIA[kind] || {}) : await (await fetch(`${API_BASE}/api/media/${kind}`)).json();
     } catch { media[kind] = []; }
   }
+  if (!window.PT_MEDIA) { try { patternSizes = await (await fetch(`${API_BASE}/api/media-rozmiary/wzory`)).json(); } catch { patternSizes = {}; } }
 }
 
 // ── Stan ─────────────────────────────────────────────────────────────────────
@@ -270,10 +276,14 @@ function newPage(layoutId = 'blank') {
 }
 
 // Wzór okładki: bez koloru – oryginalny plik, z kolorem – plik jako maska wypełniona kolorem
-function patternStyle(src, color, size, opacity = 1) {
-  if (!color) return { backgroundImage: `url("${src}")`, backgroundSize: size, backgroundRepeat: 'repeat', opacity: String(opacity) };
+// full = true: jeden obraz na całą okładkę (bez powtarzania, wyśrodkowany)
+function patternStyle(src, color, size, opacity = 1, full = false) {
+  const rep = full ? 'no-repeat' : 'repeat';
+  const sz = full ? 'cover' : size;
+  const pos = full ? 'center' : '0 0';
+  if (!color) return { backgroundImage: `url("${src}")`, backgroundSize: sz, backgroundRepeat: rep, backgroundPosition: pos, opacity: String(opacity) };
   const m = `url("${src}")`;
-  return { backgroundColor: color, webkitMaskImage: m, maskImage: m, webkitMaskSize: size, maskSize: size, webkitMaskRepeat: 'repeat', maskRepeat: 'repeat', opacity: String(opacity) };
+  return { backgroundColor: color, webkitMaskImage: m, maskImage: m, webkitMaskSize: sz, maskSize: sz, webkitMaskRepeat: rep, maskRepeat: rep, webkitMaskPosition: pos, maskPosition: pos, opacity: String(opacity) };
 }
 function spineOf() {
   const sp = state.cover.spine || (state.cover.spine = {});
@@ -389,7 +399,7 @@ function buildPage(key, opts) {
   const root = el('div', { class: 'pg' + (isCover ? ' cover' : ''), style: { width: mm(w), height: mm(h), backgroundColor: page.bg } });
   if (isCover && page.pattern) {
     const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : mediaSrc('wzory', page.pattern);
-    if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100) }));
+    if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100, isFullPattern(page.pattern)) }));
   }
   // Gotowa okładka: obrazek na całym przodzie (ze spadem)
   if (isCover && page.template) {
@@ -1110,14 +1120,14 @@ function renderCoverPanel(body) {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
     style: { backgroundColor: c.bg, position: 'relative' },
     onClick: () => mutate(() => { c.pattern = name; }),
-  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto') } }))));
+  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto', 1, isFullPattern(name)) } }))));
   const wz = group('Wzór okładki', grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
     const pc = swatches(c.patternColor || '', (v) => mutate(() => { c.patternColor = v; }), 'Kolor wzoru');
     pc.prepend(el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': String(!c.patternColor), text: 'Oryginalny', onClick: () => mutate(() => { c.patternColor = null; }) }));
     wz.append(el('h3', { text: 'Kolor wzoru', style: { margin: '6px 0 0', fontSize: '15px' } }), pc);
-    wz.append(...liveRange('Wielkość wzoru', { min: '10', max: '150', step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
+    if (!isFullPattern(c.pattern)) wz.append(...liveRange('Wielkość wzoru', { min: '10', max: '150', step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
     wz.append(...liveRange('Widoczność wzoru', { min: '10', max: '100', step: '5' }, () => c.patternOpacity ?? 100, (v) => { c.patternOpacity = v; }));
   }
   body.append(wz);

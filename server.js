@@ -151,6 +151,39 @@ app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 // Wystarczy wrzucić plik do folderu assets/<folder> – edytor sam go pokaże.
 const MEDIA_DIRS = { naklejki: 'stickers', wzory: 'wzory', okladki: 'okladki' };
 const MEDIA_EXT = /\.(png|jpe?g|webp|svg)$/i;
+// Wymiary wzorów (z nagłówka PNG/JPG/WEBP) – duże pliki edytor rozciąga na całą okładkę zamiast powtarzać
+async function imageSize(file) {
+  let fh;
+  try {
+    fh = await fs.open(file, 'r');
+    const { buffer: b, bytesRead } = await fh.read(Buffer.alloc(65536), 0, 65536, 0);
+    if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const t = b.toString('ascii', 12, 16);
+      if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      if (t === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
+      if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i < bytesRead - 9;) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch { /* brak pliku */ } finally { await fh?.close(); }
+  return null;
+}
+app.get('/api/media-rozmiary/wzory', async (_req, res) => {
+  const out = {};
+  for (const dir of [path.join(__dirname, 'assets', 'wzory'), mediaUploadDir(DATA_DIR, 'wzory')]) {
+    let names = [];
+    try { names = (await fs.readdir(dir)).filter((f) => MEDIA_EXT.test(f)); } catch { continue; }
+    for (const n of names) { const s = await imageSize(path.join(dir, n)); if (s) out[n] = s; }
+  }
+  res.set('Cache-Control', 'no-cache').json(out);
+});
 app.get('/api/media/:kind', async (req, res) => {
   const dir = MEDIA_DIRS[req.params.kind];
   if (!dir) return res.status(404).json({ error: 'Unknown media kind' });
