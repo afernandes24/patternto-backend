@@ -62,6 +62,17 @@ const COUNTRIES = {
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
   AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
+const COUNTRIES_EN = {
+  AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CH: 'Switzerland',
+  CY: 'Cyprus', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
+  FR: 'France', GB: 'Great Britain', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland',
+  IS: 'Iceland', IT: 'Italy', LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro',
+  MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', RO: 'Romania',
+  RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo',
+  AD: 'Andorra', BY: 'Belarus', LI: 'Liechtenstein', MC: 'Monaco', MT: 'Malta', RU: 'Russia', SM: 'San Marino', VA: 'Vatican',
+};
+// Napis na okładce i grzbiecie: po angielsku (domyślnie) albo po polsku – state.lang
+const coverName = (dest = state.dest, lang = state.lang) => (lang === 'pl' ? COUNTRIES[dest] : COUNTRIES_EN[dest] || COUNTRIES[dest]);
 const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
 const PALETTE = ['#FFFFFF', '#FBF6EF', '#F6D1DA', '#F2C4C4', '#F8D5BE', '#F7EBB5', '#D3EBD5', '#CFE0C8', '#CFE4F2', '#D6D8F2', '#E3D3EE', '#E9DCCB', '#8A7F7A', '#45332E'];
 // Pełna paleta: 12 odcieni × 5 jasności + szarości
@@ -328,9 +339,9 @@ function coverGeom(pages) {
   const back = (W - sp) / 2;
   return { W, sp, back, frontX: back + sp, visW: back - COVER_WRAP };
 }
-function newCover(dest, pages) {
+function newCover(dest, pages, lang = 'en') {
   const g = coverGeom(pages);
-  const name = COUNTRIES[dest];
+  const name = coverName(dest, lang);
   const tSize = name.length <= 7 ? 40 : name.length <= 10 ? 32 : name.length <= 14 ? 24 : 18;
   const maxW = g.visW - 24;
   const estW = name.length * tSize * 0.56 + 6;
@@ -351,10 +362,10 @@ function newCover(dest, pages) {
   };
 }
 
-function newAlbum(dest, pages) {
+function newAlbum(dest, pages, lang = 'en') {
   const code = COUNTRIES[dest] ? dest : 'GR';
   const n = clamp(pages - (pages % 2), MIN_PAGES, MAX_PAGES);
-  return { v: 2, id: uid(), dest: code, cover: newCover(code, n), photos: [], pages: Array.from({ length: n }, () => newPage('blank')), updatedAt: Date.now() };
+  return { v: 2, id: uid(), dest: code, lang: lang === 'pl' ? 'pl' : 'en', cover: newCover(code, n, lang), photos: [], pages: Array.from({ length: n }, () => newPage('blank')), updatedAt: Date.now() };
 }
 
 function writeNow() {
@@ -473,7 +484,7 @@ function buildEl(e, opts) {
   }
 
   if (e.type === 'text' || e.type === 'title') {
-    const txt = e.type === 'title' ? COUNTRIES[state.dest] : e.text;
+    const txt = e.type === 'title' ? coverName() : e.text;
     if (!txt && (print || opts.mode === 'view')) return null;
     Object.assign(box.style, {
       fontSize: mm(e.size), color: e.color, textAlign: e.align,
@@ -506,7 +517,7 @@ function decorateCover(root, opts) {
   root.append(el('div', {
     class: 'spine-text' + (opts.mode === 'edit' ? ' clickable' : ''), 'data-spine': '1', title: opts.mode === 'edit' ? 'Napis na grzbiecie – kliknij, żeby zmienić' : null,
     style: { left: mm(g.back + g.sp / 2 - len / 2), top: mm(COVER_H / 2 - g.sp / 2), width: mm(len), height: mm(g.sp), transform: 'rotate(90deg)', fontSize: mm(Math.max(2.8, g.sp * (sp.font === 'hand' ? 0.7 : 0.55))), letterSpacing: '.04em', color: sp.color || color, fontFamily: f.css, fontWeight: String(f.weight), textTransform: sp.font === 'hand' || sp.font === 'retro' ? 'none' : 'uppercase', justifyContent: { start: 'flex-start', center: 'center', end: 'flex-end' }[sp.pos] || 'center' },
-    text: `${COUNTRIES[state.dest]}  ${yearText()}`,
+    text: `${coverName()}  ${yearText()}`,
   }));
   // Znak wodny PatternTo: lewy górny róg tyłu (dół tyłu musi zostać pusty – wymóg Gelato).
   // Zawsze na wierzchu, w kolorze nazwy kraju (albo kontrastowym, gdy kolor zlewa się z tłem).
@@ -1046,7 +1057,7 @@ function renderElementPanel(body, e) {
       else body.append(group('', el('p', { class: 'note', text: 'Piszesz na stronie. Kliknij obok albo naciśnij Esc, żeby skończyć.' })));
       body.append(group('Czcionka', fontPicker(e.font, (k) => mutate(() => { e.font = k; }))));
     } else {
-      body.append(group('', el('p', { class: 'note', text: `Nazwa pochodzi z wybranego kierunku (${COUNTRIES[state.dest]}). Możesz zmienić jej czcionkę, kolor, wielkość i położenie.` })));
+      body.append(group('', el('p', { class: 'note', text: `Nazwa pochodzi z wybranego kierunku (${coverName()}). Możesz zmienić jej czcionkę, kolor, wielkość i położenie.` })));
       body.append(group('Czcionka', fontPicker(e.font || 'display', (k) => mutate(() => { e.font = k; fitTitleBox(e); }))));
       body.append(group('', seg([[true, 'WIELKIE LITERY'], [false, 'Zwykłe litery']], e.upper !== false, (k) => mutate(() => { e.upper = k; fitTitleBox(e); }), 'Wielkość liter')));
     }
@@ -1149,6 +1160,7 @@ function renderCoverPanel(body) {
       seg([[false, 'Pokaż nazwę i rok'], [true, 'Ukryj nazwę i rok']], !!t?.hidden, (k) => mutate(() => { if (t) t.hidden = k; if (y) y.hidden = k; }), 'Napis na okładce'),
       el('button', { type: 'button', class: 'btn btn-small', text: 'Zamiast tego zaprojektuj własną okładkę', onClick: () => mutate(() => { delete c.template; if (t) t.hidden = false; if (y) y.hidden = false; }, { full: true }) })));
   }
+  body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
   const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
   grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
@@ -1174,7 +1186,7 @@ function renderCoverPanel(body) {
   body.append(wz);
   const sp = spineOf();
   const spineGroup = group('Napis na grzbiecie',
-    el('p', { class: 'note', text: `Na grzbiecie: „${COUNTRIES[state.dest]}  ${yearText()}”. Kolor domyślnie jak nazwa kraju z przodu.` }),
+    el('p', { class: 'note', text: `Na grzbiecie: „${coverName()}  ${yearText()}”. Kolor domyślnie jak nazwa kraju z przodu.` }),
     el('h3', { text: 'Czcionka', style: { margin: '4px 0 0', fontSize: '14px' } }),
     fontPicker(sp.font, (k) => mutate(() => { spineOf().font = k; })),
     el('h3', { text: 'Ułożenie', style: { margin: '4px 0 0', fontSize: '14px' } }),
@@ -1638,7 +1650,7 @@ async function addToCart() {
     const pdfFile = json.fileUrl.split('/').pop();
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
-    const item = { albumId: state.id, dest: state.dest, title: COUNTRIES[state.dest].toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, addedAt: Date.now() };
+    const item = { albumId: state.id, dest: state.dest, title: coverName().toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, addedAt: Date.now() };
     const i = cart.findIndex((x) => x.albumId === state.id);
     if (i >= 0) cart[i] = item; else cart.push(item);
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -1708,7 +1720,7 @@ function boot() {
 // Dopasowuje szerokość nazwy kraju na okładce do tekstu, żeby rok stał równo pod jej końcem
 // Dopasuj pole tytułu do szerokości napisu (dla wybranej czcionki); środek pola zostaje w miejscu
 function measureTitle(t) {
-  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: fontOf(t.font || 'display').css, fontWeight: String(fontOf(t.font || 'display').weight), fontSize: mm(t.size), textTransform: t.upper !== false ? 'uppercase' : '', lineHeight: '1.1' }, text: COUNTRIES[state.dest] });
+  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: fontOf(t.font || 'display').css, fontWeight: String(fontOf(t.font || 'display').weight), fontSize: mm(t.size), textTransform: t.upper !== false ? 'uppercase' : '', lineHeight: '1.1' }, text: coverName() });
   document.body.append(probe);
   const w = probe.getBoundingClientRect().width / MM_PX;
   probe.remove();
@@ -1888,11 +1900,11 @@ async function applyReadyCover(id) {
   } catch (err) { console.error(err); }
 }
 
-async function startFresh(dest, pages, coverId) {
+async function startFresh(dest, pages, coverId, lang = wantLang) {
   await db.clear().catch(() => {});
   viewUrls.forEach((u) => URL.revokeObjectURL(u));
   viewUrls.clear();
-  state = newAlbum(dest, pages);
+  state = newAlbum(dest, pages, lang);
   undoStack = []; redoStack = [];
   try { await document.fonts?.load(`20px Anton`); } catch {}
   fitCoverTitle();
@@ -1901,6 +1913,17 @@ async function startFresh(dest, pages, coverId) {
   openMagic({ welcome: true });
 }
 
+let wantLang = 'en';
+// Zmiana języka nazwy kraju: nazwa zostaje na swoim miejscu (środek), dopasowuje się tylko szerokość
+async function setLang(k) {
+  await loadFont(state.cover.elements.find((e) => e.type === 'title')?.font || 'display');
+  mutate(() => {
+    state.lang = k;
+    const t = state.cover.elements.find((e) => e.type === 'title');
+    if (t) fitTitleBox(t, false);
+  });
+  renderStage(); renderPanel();
+}
 let mediaReady = null;
 async function init() {
   mediaReady = mediaReady || loadMedia();
@@ -1912,6 +1935,7 @@ async function init() {
   const wantDest = COUNTRIES[qDest] ? qDest : null;
   const wantPages = Number.isFinite(qPages) ? clamp(qPages - (qPages % 2), MIN_PAGES, MAX_PAGES) : null;
   const wantCover = params.get('okladka') || null;
+  wantLang = params.get('jezyk') === 'pl' ? 'pl' : 'en';
 
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { saved = null; }

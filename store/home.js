@@ -1,10 +1,10 @@
 /* PatternTo – strona główna: wybór kierunku i liczby stron */
 (() => {
 'use strict';
-const { COUNTRIES, coverColor, price, formatPrice, norm, postmark } = window.PT;
+const { COUNTRIES, coverName, coverColor, price, formatPrice, norm, postmark } = window.PT;
 const $ = (s) => document.querySelector(s);
 const POPULAR = ['GR', 'HR', 'IT', 'ES', 'PT', 'ME', 'NO'];
-const st = { dest: 'GR', pages: 40, active: -1, matches: [] };
+const st = { dest: 'GR', pages: 40, lang: 'en', active: -1, matches: [] };
 
 // ── Mapka ────────────────────────────────────────────────────────────────────
 async function loadMap() {
@@ -129,16 +129,17 @@ function render() {
   range.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
   $('#pagesNum').textContent = String(st.pages);
   $('#priceTag').textContent = formatPrice(price(st.pages));
-  $('#bookTitle').textContent = name;
+  $('#bookTitle').textContent = coverName(st.dest, st.lang);
+  document.querySelectorAll('.lang-pick [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
   $('#bookYear').textContent = String(new Date().getFullYear());
   $('#bookPages').textContent = `${st.pages} str.`;
   $('#bookCover').style.background = coverColor(st.dest);
   const spine = Math.round(6 + st.pages * 0.16);
   Object.assign($('#bookSpine').style, { left: `-${spine}px`, width: `${spine + 8}px` });
-  $('#bookTitle').style.fontSize = name.length > 12 ? '24px' : name.length > 9 ? '30px' : '36px';
+  $('#bookTitle').style.fontSize = coverName(st.dest, st.lang).length > 12 ? '24px' : name.length > 9 ? '30px' : '36px';
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka ${name}, ${st.pages} stron`);
   $('#bookCaption').textContent = `Twarda oprawa, ${st.pages} stron. Na okładce nazwa kraju i rok, w środku Twoje zdjęcia w wybranych układach.`;
-  $('#startBtn').setAttribute('href', `${window.PT_OFFLINE_SITE ? '/edytor' : '/okladka'}?kraj=${st.dest}&strony=${st.pages}`);
+  $('#startBtn').setAttribute('href', `${window.PT_OFFLINE_SITE ? '/edytor' : '/okladka'}?kraj=${st.dest}&strony=${st.pages}&jezyk=${st.lang}`);
   const year = new Date().getFullYear();
   $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
   renderPopular();
@@ -162,15 +163,16 @@ async function showReady() {
   }
   st.ci = ((st.ci || 0) % n + n) % n;
   const c = list[st.ci];
-  img.src = c.url; img.hidden = false;
+  img.src = st.lang === 'pl' ? (c.urlPl || c.url) : c.url; img.hidden = false;
   cover.classList.add('has-img');
   cover.classList.toggle('titled', !!c.hasTitle);
   cover.style.background = c.bg || coverColor(code);
   nav.hidden = n < 2;
   $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${COUNTRIES[code]}, ${st.pages} stron`);
-  if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&okladka=${encodeURIComponent(c.id)}`);
+  if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&okladka=${encodeURIComponent(c.id)}&jezyk=${st.lang}`);
 }
+document.querySelectorAll('.lang-pick [data-lang]').forEach((b) => b.addEventListener('click', () => { st.lang = b.dataset.lang; render(); }));
 $('#coverPrev').addEventListener('click', () => { st.ci = (st.ci || 0) - 1; showReady(); });
 $('#coverNext').addEventListener('click', () => { st.ci = (st.ci || 0) + 1; showReady(); });
 

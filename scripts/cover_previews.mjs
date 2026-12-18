@@ -12,14 +12,15 @@ const DIR = path.join(ROOT, 'assets', 'gotowe-okladki');
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:3999';
 const all = process.argv.includes('--all');
 const seeds = JSON.parse(fs.readFileSync(path.join(DIR, 'okladki.json'), 'utf8'));
-const todo = seeds.filter((s) => all || !fs.existsSync(path.join(DIR, s.file)));
+// Dwa podglądy na okładkę: z nazwą kraju po angielsku (file) i po polsku (filePl)
+const todo = seeds.flatMap((s) => [['en', s.file], ['pl', s.filePl]].filter(([, f]) => f && (all || !fs.existsSync(path.join(DIR, f)))).map(([lang, file]) => ({ ...s, lang, file })));
 const exe = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
 const browser = await puppeteer.launch({ executablePath: exe, args: ['--no-sandbox'], headless: true, defaultViewport: { width: 1600, height: 1100, deviceScaleFactor: 1.5 } });
 for (const s of todo) {
   const p = await browser.newPage();
   await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
   await p.evaluate(() => localStorage.clear());
-  await p.goto(`${base}/edytor?kraj=${s.country === '*' ? 'GR' : s.country}&strony=30&okladka=${encodeURIComponent(s.id)}`, { waitUntil: 'networkidle0' });
+  await p.goto(`${base}/edytor?kraj=${s.country === '*' ? 'GR' : s.country}&strony=30&okladka=${encodeURIComponent(s.id)}&jezyk=${s.lang}`, { waitUntil: 'networkidle0' });
   await p.evaluate(() => [...document.querySelectorAll('#modalRoot button')].find((x) => /Ułożę/.test(x.textContent))?.click());
   await p.addStyleTag({ content: '.guide,.guide-label,.sel-box,.handle,.snap-line,.grid-overlay{display:none!important}' });
   await new Promise((r) => setTimeout(r, 2500));

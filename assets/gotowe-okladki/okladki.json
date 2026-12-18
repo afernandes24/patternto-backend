@@ -4,6 +4,7 @@
   "country": "TR",
   "name": "Brzoskwinia",
   "file": "tr-brzoskwinia.jpg",
+  "filePl": "tr-brzoskwinia-pl.jpg",
   "hasTitle": true,
   "bg": "#FAD1B3",
   "design": {
@@ -34,7 +35,7 @@
      "id": "t2",
      "rot": 0,
      "x": 261.6,
-     "y": 48.8,
+     "y": 43.0,
      "w": 177.0,
      "h": 63.6,
      "size": 50.9,

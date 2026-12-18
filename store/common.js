@@ -12,6 +12,17 @@ const COUNTRIES = {
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
   AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
+// Nazwa kraju na okładce: domyślnie po angielsku, na życzenie po polsku
+const COUNTRIES_EN = {
+  AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CH: 'Switzerland',
+  CY: 'Cyprus', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
+  FR: 'France', GB: 'Great Britain', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland',
+  IS: 'Iceland', IT: 'Italy', LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro',
+  MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', RO: 'Romania',
+  RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo',
+  AD: 'Andorra', BY: 'Belarus', LI: 'Liechtenstein', MC: 'Monaco', MT: 'Malta', RU: 'Russia', SM: 'San Marino', VA: 'Vatican',
+};
+const coverName = (code, lang) => (lang === 'pl' ? COUNTRIES[code] : COUNTRIES_EN[code] || COUNTRIES[code]);
 // Ta sama kolejność i kolory co w edytorze – okładka w podglądzie wygląda tak samo
 const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
 const coverColor = (code) => COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(code)) % COVER_COLORS.length];
@@ -138,7 +149,7 @@ async function getSession() {
   return data.session;
 }
 
-window.PT = { COUNTRIES, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
+window.PT = { COUNTRIES, COUNTRIES_EN, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
 
 const start = () => { renderChrome(); loadPrices(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
