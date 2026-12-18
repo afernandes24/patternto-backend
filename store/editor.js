@@ -930,9 +930,13 @@ function liveRange(label, attrs, get, set) {
   const id = 'r' + uid();
   const r = el('input', { type: 'range', id, ...attrs, value: String(get()) });
   let before = null;
-  r.addEventListener('input', () => { if (!before) before = JSON.stringify(state); set(+r.value); renderStage(); });
+  // Etykieta „… (%)” pokazuje bieżącą wartość, np. „Wielkość wzoru: 100%”
+  const pct = label.endsWith(' (%)');
+  const text = () => (pct ? `${label.slice(0, -4)}: ${r.value}%` : label);
+  const lab = el('label', { class: 'note', for: id, text: text() });
+  r.addEventListener('input', () => { if (!before) before = JSON.stringify(state); set(+r.value); lab.textContent = text(); renderStage(); });
   r.addEventListener('change', () => { if (before && JSON.stringify(state) !== before) { pushUndo(before); save(); updateStripItem(current); } before = null; });
-  return [el('label', { class: 'note', for: id, text: label }), r];
+  return [lab, r];
 }
 
 function renderPanel() {
@@ -1134,8 +1138,12 @@ function renderCoverPanel(body) {
     const pc = swatches(c.patternColor || '', (v) => mutate(() => { c.patternColor = v; }), 'Kolor wzoru');
     pc.prepend(el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': String(!c.patternColor), text: 'Oryginalny', onClick: () => mutate(() => { c.patternColor = null; }) }));
     wz.append(el('h3', { text: 'Kolor wzoru', style: { margin: '6px 0 0', fontSize: '15px' } }), pc);
-    if (isFullPattern(c.pattern)) wz.append(...liveRange('Wielkość wzoru', { min: '100', max: '400', step: '5' }, () => c.patternZoom ?? 100, (v) => { c.patternZoom = v; }));
-    else wz.append(...liveRange('Wielkość wzoru', { min: '10', max: String(Math.max(150, patternMM(c.pattern))), step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
+    if (isFullPattern(c.pattern)) wz.append(...liveRange('Wielkość wzoru (%)', { min: '100', max: '400', step: '5' }, () => c.patternZoom ?? 100, (v) => { c.patternZoom = v; }));
+    else if (patternMM(c.pattern)) {
+      // Kafelek z domyślnym rozmiarem: suwak w %, 100% = rozmiar z pliku
+      const base = patternMM(c.pattern);
+      wz.append(...liveRange('Wielkość wzoru (%)', { min: '10', max: '300', step: '5' }, () => Math.round((c.patternSize / base) * 100), (v) => { c.patternSize = (base * v) / 100; }));
+    } else wz.append(...liveRange('Wielkość wzoru', { min: '10', max: '150', step: '1' }, () => c.patternSize, (v) => { c.patternSize = v; }));
     wz.append(...liveRange('Widoczność wzoru', { min: '10', max: '100', step: '5' }, () => c.patternOpacity ?? 100, (v) => { c.patternOpacity = v; }));
   }
   body.append(wz);
