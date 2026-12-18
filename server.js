@@ -187,7 +187,14 @@ app.get('/api/media-rozmiary/wzory', async (_req, res) => {
   for (const dir of [path.join(__dirname, 'assets', 'wzory'), mediaUploadDir(DATA_DIR, 'wzory')]) {
     let names = [];
     try { names = (await fs.readdir(dir)).filter((f) => MEDIA_EXT.test(f)); } catch { continue; }
-    for (const n of names) { const s = await imageSize(path.join(dir, n)); if (s) out[n] = s; }
+    for (const n of names) {
+      const s = await imageSize(path.join(dir, n));
+      if (!s) continue;
+      // Kafelek rastrowy: domyślna szerokość w nazwie pliku, np. „kokardy-k324.png” = 324 mm
+      const k = n.match(/-k(\d+)\.(png|jpe?g|webp)$/i);
+      if (k) s[2] = Number(k[1]);
+      out[n] = s;
+    }
   }
   res.set('Cache-Control', 'no-cache').json(out);
 });

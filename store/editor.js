@@ -235,7 +235,7 @@ const mediaSrc = (kind, name) => (window.PT_MEDIA ? window.PT_MEDIA[kind]?.[name
 const FULL_PATTERN_PX = 2000;
 let patternSizes = {};
 const patternMM = (name) => patternSizes[name]?.[2] || 0; // domyślna szerokość kafelka (mm), z pliku SVG
-const isFullPattern = (name) => (patternSizes[name]?.[0] || 0) >= FULL_PATTERN_PX;
+const isFullPattern = (name) => !patternMM(name) && (patternSizes[name]?.[0] || 0) >= FULL_PATTERN_PX;
 // Rozmiar dużego wzoru w mm: 100% = pokrywa całą okładkę, więcej = powiększony (wycinek ze środka, bez szwów)
 function fullPatternSize(name, w, h, zoom = 100) {
   const [iw, ih] = patternSizes[name] || [1, 1];
