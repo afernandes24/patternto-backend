@@ -41,16 +41,12 @@ const FONT_FILES = [
 ];
 
 // Grubość grzbietu (mm) według szablonów okładki z Gelato dla tego produktu (szer. okładki = 472 + grzbiet).
-// Zmierzone: 30 i 40 str. → 6 mm, 60 → 9, 80 i 100 → 11. Między nimi – interpolacja do pełnych mm (do potwierdzenia szablonami 50/70/90).
-const SPINE_POINTS = [[30, 6], [40, 6], [60, 9], [80, 11], [100, 11]];
+// Zmierzone: 30, 40, 50 str. → 6 mm; 60, 70 → 9; 80, 100 → 11. Gelato zmienia grzbiet skokami.
+// Granice skoków między 50–60 i 70–80 str. – do potwierdzenia szablonami 52/56 i 72/76.
+const SPINE_STEPS = [[54, 6], [74, 9], [100, 11]];   // [do ilu stron, grzbiet]
 function spineMm(pages) {
-  const P = SPINE_POINTS;
-  if (pages <= P[0][0]) return P[0][1];
-  for (let i = 1; i < P.length; i++) {
-    const [p1, s1] = P[i], [p0, s0] = P[i - 1];
-    if (pages <= p1) return Math.round(s0 + ((pages - p0) / (p1 - p0)) * (s1 - s0));
-  }
-  return P[P.length - 1][1];
+  for (const [max, sp] of SPINE_STEPS) if (pages <= max) return sp;
+  return SPINE_STEPS[SPINE_STEPS.length - 1][1];
 }
 const coverW = (pages) => 472 + spineMm(pages);
 
