@@ -41,6 +41,11 @@
               <div class="chips" id="popular" role="group" aria-label="Popularne kierunki"></div>
             </div>
             <div class="t-row">
+              <span class="t-label" id="placeLabel">Miasto lub region <span class="opt">(opcjonalnie)</span></span>
+              <div class="chips" id="placeChips" role="group" aria-labelledby="placeLabel"></div>
+              <input id="placeInput" class="place-input" type="text" maxlength="40" placeholder="Wpisz miasto lub region, np. Kadyks" hidden>
+            </div>
+            <div class="t-row">
               <span class="t-label" id="langLabel">Napis na okładce</span>
               <div class="chips lang-pick" role="group" aria-labelledby="langLabel">
                 <button type="button" class="chip" data-lang="en" aria-pressed="true">Po angielsku</button>

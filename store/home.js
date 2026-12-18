@@ -92,7 +92,7 @@ input.addEventListener('keydown', (e) => {
 });
 
 function pick(code) {
-  if (st.dest !== code) st.ci = 0;
+  if (st.dest !== code) { st.ci = 0; st.place = null; }
   st.dest = code;
   input.value = COUNTRIES[code];
   hideSuggest();
@@ -151,14 +151,43 @@ function render() {
 const readyCache = {};
 const loadReady = (code) => (readyCache[code] = readyCache[code]
   || (window.PT_OFFLINE_SITE ? Promise.resolve([]) : fetch(`/api/gotowe-okladki?kraj=${code}`).then((r) => r.json()).catch(() => [])));
+// Miasto/region: przyciski tylko z miastami, dla których są gotowe okładki, plus „Inne…” do wpisania
+const placeLabel = (p) => (st.lang === 'pl' ? p.pl || p.en : p.en);
+function renderPlaces(list) {
+  const box = $('#placeChips');
+  box.innerHTML = '';
+  const places = [];
+  list.forEach((c) => { if (c.place && !places.some((p) => p.en === c.place.en)) places.push(c.place); });
+  const chip = (text, pressed, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = text; b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick); box.append(b);
+  };
+  chip(`Cały kraj – ${COUNTRIES[st.dest]}`, !st.place, () => { st.place = null; st.ci = 0; $('#placeInput').hidden = true; render(); });
+  places.forEach((p) => chip(placeLabel(p), st.place?.en === p.en && !st.place.custom, () => { st.place = { ...p }; st.ci = 0; $('#placeInput').hidden = true; render(); }));
+  chip(st.place?.custom ? `Inne: ${st.place.en}` : 'Inne…', !!st.place?.custom, () => { const i = $('#placeInput'); i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); });
+}
+$('#placeInput').addEventListener('change', (e) => {
+  const v = e.target.value.trim().slice(0, 40);
+  st.place = v ? { en: v, pl: v, custom: true } : null; st.ci = 0; render();
+});
+
 async function showReady() {
   const code = st.dest;
-  const list = await loadReady(code);
+  const all = await loadReady(code);
   if (st.dest !== code) return;
+  const listAll = Array.isArray(all) ? all : [];
+  renderPlaces(listAll);
+  // Wybrane miasto z okładkami -> jego okładki; bez miasta (albo wpisane własne) -> okładki samego kraju
+  let list = st.place && !st.place.custom ? listAll.filter((c) => c.place?.en === st.place.en) : listAll.filter((c) => !c.place);
+  if (!st.place && !list.length) list = listAll;
   const cover = $('#bookCover'), img = $('#bookImg'), nav = $('#bookNav');
-  const n = Array.isArray(list) ? list.length : 0;
-  if (!n) {
+  const n = list.length;
+  const placeQ = st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : '';
+  if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
+  if (!n || st.place?.custom) {
     img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled');
+    if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
   st.ci = ((st.ci || 0) % n + n) % n;
@@ -169,7 +198,7 @@ async function showReady() {
   cover.style.background = c.bg || coverColor(code);
   nav.hidden = n < 2;
   $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
-  $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${COUNTRIES[code]}, ${st.pages} stron`);
+  $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${c.place ? placeLabel(c.place) + ', ' : ''}${COUNTRIES[code]}, ${st.pages} stron`);
   if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&okladka=${encodeURIComponent(c.id)}&jezyk=${st.lang}`);
 }
 document.querySelectorAll('.lang-pick [data-lang]').forEach((b) => b.addEventListener('click', () => { st.lang = b.dataset.lang; render(); }));

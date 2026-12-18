@@ -396,7 +396,7 @@ export function shopApi({ dataDir, assetsDir }) {
   };
   // Zapis tylko tego, co nie jest niezmienioną okładką z repozytorium
   const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list.filter((c) => !c._seed), null, 1)); };
-  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, urlPl: `/assets/gotowe-okladki/${encodeURIComponent(c.filePl || c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0, design: c.design || null, geom: c.geom || null });
+  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, urlPl: `/assets/gotowe-okladki/${encodeURIComponent(c.filePl || c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
     const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));

@@ -1,5 +1,1325 @@
 [
  {
+  "id": "al-tidal",
+  "country": "AL",
+  "name": "Tidal",
+  "file": "al-tidal.jpg",
+  "filePl": "al-tidal-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3EFF0",
+  "design": {
+   "bg": "#F3EFF0",
+   "pattern": "c-4acd47a12b.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#B97787",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-3b1c18c6ac.png",
+     "x": 279.2,
+     "y": 116.2,
+     "w": 134.5,
+     "h": 167.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.6,
+     "y": 44.1,
+     "w": 176.6,
+     "h": 57.0,
+     "size": 45.6,
+     "color": "#8A4158",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "es-alicante-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-alicante-viva.jpg",
+  "filePl": "es-alicante-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F8E3C4",
+  "design": {
+   "bg": "#F8E3C4",
+   "pattern": "c-7c4ab95aeb.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#F0D4AC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-a1fd4512ea.png",
+     "x": 260.5,
+     "y": 145.0,
+     "w": 176.9,
+     "h": 117.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.1,
+     "y": 44.9,
+     "w": 182.8,
+     "h": 56.0,
+     "size": 44.8,
+     "color": "#6F8292",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.1,
+     "y": 94.7,
+     "w": 182.8,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#E29A80",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Alicante",
+   "pl": "Alicante"
+  }
+ },
+ {
+  "id": "es-granada-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-granada-viva.jpg",
+  "filePl": "es-granada-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#9FA73B",
+  "design": {
+   "bg": "#9FA73B",
+   "pattern": "c-3c5f0a92e4.png",
+   "patternSize": 40,
+   "patternOpacity": 52,
+   "patternColor": "#BFCC60",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-bb1198bda3.png",
+     "x": 258.1,
+     "y": 152.6,
+     "w": 182.1,
+     "h": 110.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 43.2,
+     "w": 183.5,
+     "h": 54.0,
+     "size": 43.2,
+     "color": "#465F1E",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.8,
+     "y": 92.6,
+     "w": 183.5,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#698327",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Granada",
+   "pl": "Grenada"
+  }
+ },
+ {
+  "id": "es-madrid-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-madrid-viva.jpg",
+  "filePl": "es-madrid-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E6D9CB",
+  "design": {
+   "bg": "#E6D9CB",
+   "pattern": "c-2c58ff5627.png",
+   "patternSize": 40,
+   "patternOpacity": 34,
+   "patternColor": "#B3A599",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-03745ed1f8.png",
+     "x": 263.5,
+     "y": 131.8,
+     "w": 172.4,
+     "h": 123.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.0,
+     "y": 42.6,
+     "w": 177.3,
+     "h": 62.0,
+     "size": 49.6,
+     "color": "#57585B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.0,
+     "y": 100.4,
+     "w": 177.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#D17B57",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Madrid",
+   "pl": "Madryt"
+  }
+ },
+ {
+  "id": "es-malaga-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-malaga-viva.jpg",
+  "filePl": "es-malaga-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DBBD95",
+  "design": {
+   "bg": "#DBBD95",
+   "pattern": "c-69239d88e7.png",
+   "patternSize": 40,
+   "patternOpacity": 25,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-a06b0abae5.png",
+     "x": 262.3,
+     "y": 158.0,
+     "w": 171.5,
+     "h": 105.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.4,
+     "y": 44.5,
+     "w": 184.9,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#894823",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 256.4,
+     "y": 99.5,
+     "w": 184.9,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#C77B43",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Malaga",
+   "pl": "Malaga"
+  }
+ },
+ {
+  "id": "es-mallorca-lemo",
+  "country": "ES",
+  "name": "Lemo",
+  "file": "es-mallorca-lemo.jpg",
+  "filePl": "es-mallorca-lemo-pl.jpg",
+  "hasTitle": true,
+  "bg": "#C6E289",
+  "design": {
+   "bg": "#C6E289",
+   "pattern": "c-121f4c9c68.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9372bade35.png",
+     "x": 291.2,
+     "y": 96.3,
+     "w": 110.1,
+     "h": 202.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.7,
+     "y": 43.6,
+     "w": 188.3,
+     "h": 51.0,
+     "size": 40.8,
+     "color": "#2E4D20",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 255.7,
+     "y": 90.0,
+     "w": 188.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#9AC145",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Mallorca",
+   "pl": "Majorka"
+  }
+ },
+ {
+  "id": "es-ronda-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-ronda-viva.jpg",
+  "filePl": "es-ronda-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2D9A2",
+  "design": {
+   "bg": "#F2D9A2",
+   "pattern": "c-95485ae952.png",
+   "patternSize": 40,
+   "patternOpacity": 53,
+   "patternColor": "#E1B86C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-da2e3eabe7.png",
+     "x": 266.0,
+     "y": 164.0,
+     "w": 165.5,
+     "h": 107.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.7,
+     "y": 41.9,
+     "w": 173.9,
+     "h": 71.0,
+     "size": 56.8,
+     "color": "#736936",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.7,
+     "y": 103.1,
+     "w": 173.9,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#B98E47",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Ronda",
+   "pl": "Ronda"
+  }
+ },
+ {
+  "id": "es-seville-viva",
+  "country": "ES",
+  "name": "Viva",
+  "file": "es-seville-viva.jpg",
+  "filePl": "es-seville-viva-pl.jpg",
+  "hasTitle": true,
+  "bg": "#C1C4AA",
+  "design": {
+   "bg": "#C1C4AA",
+   "pattern": "c-2dbbc1aafa.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#CCCFBC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e453bf8d53.png",
+     "x": 260.2,
+     "y": 150.8,
+     "w": 177.9,
+     "h": 104.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 40.6,
+     "w": 175.3,
+     "h": 66.0,
+     "size": 52.8,
+     "color": "#684E34",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 261.2,
+     "y": 97.6,
+     "w": 175.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#B4743E",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Seville",
+   "pl": "Sewilla"
+  }
+ },
+ {
+  "id": "es-tidal",
+  "country": "ES",
+  "name": "Tidal",
+  "file": "es-tidal.jpg",
+  "filePl": "es-tidal-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FBCCB0",
+  "design": {
+   "bg": "#FBCCB0",
+   "pattern": "c-d1913b37e6.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#DA492F",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b504f20a5d.png",
+     "x": 284.0,
+     "y": 111.6,
+     "w": 127.6,
+     "h": 181.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 265.4,
+     "y": 37.7,
+     "w": 163.6,
+     "h": 80.0,
+     "size": 64.0,
+     "color": "#DA492F",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "fi-lapland-winter",
+  "country": "FI",
+  "name": "Winter",
+  "file": "fi-lapland-winter.jpg",
+  "filePl": "fi-lapland-winter-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3F1EF",
+  "design": {
+   "bg": "#F3F1EF",
+   "pattern": "c-db37ca7d43.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-25c322d6c4.png",
+     "x": 286.1,
+     "y": 99.0,
+     "w": 124.6,
+     "h": 199.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.2,
+     "y": 44.2,
+     "w": 183.5,
+     "h": 56.0,
+     "size": 44.8,
+     "color": "#7C9694",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.2,
+     "y": 95.6,
+     "w": 183.5,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#AFC6D5",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Lapland",
+   "pl": "Laponia"
+  }
+ },
+ {
+  "id": "fr-nice-lemo",
+  "country": "FR",
+  "name": "Lemo",
+  "file": "fr-nice-lemo.jpg",
+  "filePl": "fr-nice-lemo-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D4739D",
+  "design": {
+   "bg": "#D4739D",
+   "pattern": "c-d6ed507d4f.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-52661577a9.png",
+     "x": 301.2,
+     "y": 104.7,
+     "w": 93.0,
+     "h": 193.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 281.9,
+     "y": 37.5,
+     "w": 132.6,
+     "h": 86.0,
+     "size": 68.8,
+     "color": "#A92F68",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 281.9,
+     "y": 115.5,
+     "w": 132.6,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#D4739D",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Nice",
+   "pl": "Nicea"
+  }
+ },
+ {
+  "id": "gb-london-drinks",
+  "country": "GB",
+  "name": "Drinks",
+  "file": "gb-london-drinks.jpg",
+  "filePl": "gb-london-drinks-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D7D7D7",
+  "design": {
+   "bg": "#D7D7D7",
+   "pattern": "c-0498f892b5.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-31ef064d82.png",
+     "x": 283.7,
+     "y": 123.4,
+     "w": 129.1,
+     "h": 169.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.4,
+     "y": 41.1,
+     "w": 180.1,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#2B302A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 258.4,
+     "y": 101.1,
+     "w": 180.1,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#9B9B9B",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "London",
+   "pl": "Londyn"
+  }
+ },
+ {
+  "id": "gr-crete-lemo",
+  "country": "GR",
+  "name": "Lemo",
+  "file": "gr-crete-lemo.jpg",
+  "filePl": "gr-crete-lemo-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D68376",
+  "design": {
+   "bg": "#D68376",
+   "pattern": "c-a799fdff36.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-77dc8dd184.png",
+     "x": 265.1,
+     "y": 117.1,
+     "w": 169.1,
+     "h": 181.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 265.4,
+     "y": 39.3,
+     "w": 162.9,
+     "h": 79.0,
+     "size": 63.2,
+     "color": "#B6574E",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 265.4,
+     "y": 106.4,
+     "w": 162.9,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#CC7164",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Crete",
+   "pl": "Kreta"
+  }
+ },
+ {
+  "id": "gr-tidal",
+  "country": "GR",
+  "name": "Tidal",
+  "file": "gr-tidal.jpg",
+  "filePl": "gr-tidal-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E0E4E8",
+  "design": {
+   "bg": "#E0E4E8",
+   "pattern": "c-8799998a1d.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#8292AC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c879762c29.png",
+     "x": 256.9,
+     "y": 153.8,
+     "w": 177.5,
+     "h": 108.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 41.0,
+     "w": 173.9,
+     "h": 68.0,
+     "size": 54.4,
+     "color": "#566A8C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "hr-tidal",
+  "country": "HR",
+  "name": "Tidal",
+  "file": "hr-tidal.jpg",
+  "filePl": "hr-tidal-pl.jpg",
+  "hasTitle": true,
+  "bg": "#C3ECEF",
+  "design": {
+   "bg": "#C3ECEF",
+   "pattern": "c-2a3793805a.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#67C1CD",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b8a2db7332.png",
+     "x": 261.7,
+     "y": 130.6,
+     "w": 175.1,
+     "h": 138.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 42.4,
+     "w": 182.8,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#36A99D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "is-winter",
+  "country": "IS",
+  "name": "Winter",
+  "file": "is-winter.jpg",
+  "filePl": "is-winter-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3F1EF",
+  "design": {
+   "bg": "#F3F1EF",
+   "pattern": "c-e8386927f0.png",
+   "patternSize": 40,
+   "patternOpacity": 20,
+   "patternColor": "#CFB5A3",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-8b3c2e978f.png",
+     "x": 284.9,
+     "y": 102.0,
+     "w": 118.6,
+     "h": 198.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.9,
+     "y": 42.1,
+     "w": 178.0,
+     "h": 61.0,
+     "size": 48.8,
+     "color": "#B97B53",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "it-amalfi-coast-lemo",
+  "country": "IT",
+  "name": "Lemo",
+  "file": "it-amalfi-coast-lemo.jpg",
+  "filePl": "it-amalfi-coast-lemo-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FBF1D9",
+  "design": {
+   "bg": "#FBF1D9",
+   "pattern": "c-b3f758d271.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-22b693d071.png",
+     "x": 266.3,
+     "y": 111.3,
+     "w": 166.4,
+     "h": 183.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.6,
+     "y": 46.7,
+     "w": 174.6,
+     "h": 36.0,
+     "size": 28.8,
+     "color": "#E4B43B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 260.6,
+     "y": 81.1,
+     "w": 174.6,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#EFCF4B",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Amalfi Coast",
+   "pl": "Wybrzeże Amalfi"
+  }
+ },
+ {
+  "id": "it-sicily-lemo",
+  "country": "IT",
+  "name": "Lemo",
+  "file": "it-sicily-lemo.jpg",
+  "filePl": "it-sicily-lemo-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FFA978",
+  "design": {
+   "bg": "#FFA978",
+   "pattern": "c-81c7a8622d.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-6839fc8400.png",
+     "x": 298.2,
+     "y": 121.9,
+     "w": 104.1,
+     "h": 171.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 270.8,
+     "y": 39.8,
+     "w": 160.1,
+     "h": 80.0,
+     "size": 64.0,
+     "color": "#F76A35",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 270.8,
+     "y": 108.6,
+     "w": 160.1,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#FBA03F",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Sicily",
+   "pl": "Sycylia"
+  }
+ },
+ {
+  "id": "it-tidal",
+  "country": "IT",
+  "name": "Tidal",
+  "file": "it-tidal.jpg",
+  "filePl": "it-tidal-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FCD2D3",
+  "design": {
+   "bg": "#FCD2D3",
+   "pattern": "c-e90ad48622.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#CA7A86",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-531ecfc3d1.png",
+     "x": 266.3,
+     "y": 133.9,
+     "w": 167.3,
+     "h": 151.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 272.3,
+     "y": 39.7,
+     "w": 154.6,
+     "h": 85.0,
+     "size": 68.0,
+     "color": "#B5555C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "se-stockholm-drinks",
+  "country": "SE",
+  "name": "Drinks",
+  "file": "se-stockholm-drinks.jpg",
+  "filePl": "se-stockholm-drinks-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F0EFE6",
+  "design": {
+   "bg": "#F0EFE6",
+   "pattern": "c-4a3d3cad3f.png",
+   "patternSize": 40,
+   "patternOpacity": 30,
+   "patternColor": "#C3AC95",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c25e581c85.png",
+     "x": 287.3,
+     "y": 102.3,
+     "w": 118.9,
+     "h": 195.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.0,
+     "y": 45.4,
+     "w": 177.3,
+     "h": 44.0,
+     "size": 35.2,
+     "color": "#6B3622",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.0,
+     "y": 83.9,
+     "w": 177.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#D9C2A5",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Stockholm",
+   "pl": "Sztokholm"
+  }
+ },
+ {
   "id": "tr-brzoskwinia",
   "country": "TR",
   "name": "Brzoskwinia",

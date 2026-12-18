@@ -46,7 +46,7 @@ def load(path):
 
 def content_groups(r):
     """Elementy treści w kolejności rysowania (Canva: <g clip> > <g transform> > <g clip> > ...)."""
-    top = [c for c in r if tag(c) != 'defs']
+    top = [c for c in r if tag(c) not in ('defs', 'metadata')]
     node = top[-1]
     while True:
         kids = [c for c in node if tag(c) != 'defs']
@@ -61,7 +61,7 @@ def content_groups(r):
 def render(path, keep_idx, px, crop=None):
     """Renderuje tylko wybrane elementy treści. Zwraca obraz RGBA całej okładki (px szerokości)."""
     t, r, vb = load(path)
-    top = [c for c in r if tag(c) != 'defs'][0]
+    top = [c for c in r if tag(c) not in ('defs', 'metadata')][0]
     first = list(top)[0]
     if tag(first) == 'path':           # białe tło strony
         top.remove(first)
@@ -89,9 +89,11 @@ def bbox(im, vbw):
     return xs.min() * k, ys.min() * k, (xs.max() + 1) * k, (ys.max() + 1) * k
 
 
-def classify(r, vb):
+def classify(path, r, vb):
+    """Rodzaj każdego elementu: tło, wzór (kształty lub obrazek na całą okładkę), grafika, litery napisu, logo."""
     node = content_groups(r)
     masks = {m.get('id'): m for m in r.iter(f'{{{SVG}}}mask')}
+    W, H = vb[2] * PT, vb[3] * PT
     out = []
     for i, e in enumerate(node):
         fills = [x.get('fill') for x in e.iter() if x.get('fill')]
@@ -105,16 +107,34 @@ def classify(r, vb):
             if any(tag(x) == 'image' for x in masks[mask_id].iter()):
                 has_img = True
         paths = sum(1 for x in e.iter() if tag(x) == 'path')
-        kind = None
-        if i == 0 and len(set(fills)) == 1 and paths == 1:
-            kind = 'bg'
-        elif has_img:
-            kind = 'image'
-        elif paths >= 8 and len(set(fills)) == 1 and len(ET.tostring(e)) > 15000 and e.get('fill') is None and mask_id:
-            kind = 'pattern'
+        it = {'i': i, 'fill': fills[0] if fills else None, 'fills': set(fills), 'opacity': opacity}
+        if i == 0 and len(set(fills)) == 1 and paths == 1 and not has_img:
+            it['kind'] = 'bg'; out.append(it); continue
+        b = bbox(render(path, {i}, 700), vb[2])
+        if not b:
+            continue
+        x0, y0, x1, y1 = [v * PT for v in b]
+        it['box'] = (x0, y0, x1, y1)
+        big = (x1 - x0) > 0.4 * W or (y1 - y0) > 0.85 * H
+        if has_img:
+            it['kind'] = 'pattern-img' if big else 'image'
+        elif e.get('fill') is not None and tag(e) == 'g':
+            it['kind'] = 'glyph'                       # litera napisu (Canva: <g fill> z przesunięciem)
+        elif x1 < W / 2 - 8 and y1 < 95 and (x1 - x0) < 60:
+            it['kind'] = 'logo'                        # logo z tyłu – edytor dodaje własne
         else:
-            kind = 'shape'                # litery napisów, logo itd.
-        out.append({'i': i, 'kind': kind, 'fill': fills[0] if fills else None, 'opacity': opacity})
+            it['kind'] = 'pattern'                     # kształty wzoru (także pocięte na kawałki)
+        out.append(it)
+    # Napis zamieniony w Canvie na jeden kształt: inny kolor niż wzór, z przodu, niewysoki -> to napis, nie wzór
+    from collections import Counter
+    cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern')
+    if cnt:
+        main_fill = cnt.most_common(1)[0][0]
+        for it in out:
+            if it['kind'] == 'pattern' and it['fill'] != main_fill:
+                x0, y0, x1, y1 = it['box']
+                if x0 > W / 2 + 3 and (y1 - y0) < 80 and (x1 - x0) < 0.45 * W:
+                    it['kind'] = 'glyph'
     return out
 
 
@@ -124,6 +144,8 @@ def main():
     ap.add_argument('--kraj', required=True)
     ap.add_argument('--nazwa', default='')
     ap.add_argument('--slug', default=None)
+    ap.add_argument('--miasto', default='', help='nazwa miejsca po angielsku (np. Seville)')
+    ap.add_argument('--miasto-pl', default='', help='nazwa miejsca po polsku (np. Sewilla)')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     slug = a.slug or re.sub(r'[^a-z0-9]+', '-', os.path.splitext(os.path.basename(a.svg))[0].lower()).strip('-')
@@ -131,7 +153,7 @@ def main():
     t, r, vb = load(a.svg)
     W, H = vb[2], vb[3]
     Wmm, Hmm = W * PT, H * PT
-    items = classify(r, vb)
+    items = classify(a.svg, r, vb)
     spine_c = Wmm / 2
     front_cx = ((spine_c + CANVA_SPINE / 2) + (Wmm - CANVA_WRAP)) / 2
     front_cy = Hmm / 2
@@ -151,19 +173,32 @@ def main():
     for it in items:
         if it['kind'] == 'bg':
             cover['bg'] = it['fill'].upper()
-    # Wzór: wszystkie warstwy wzoru razem, jako maska (biały na przezroczystym), na całą okładkę
-    pat = [it for it in items if it['kind'] == 'pattern']
+    # Wzór: wszystkie warstwy wzoru razem, na całą okładkę.
+    # Kształty w jednym kolorze -> maska (kolor i widoczność w projekcie, klient może zmienić kolor);
+    # obrazek albo kilka kolorów -> obrazek w oryginalnych kolorach.
+    pat = [it for it in items if it['kind'] in ('pattern', 'pattern-img')]
     if pat:
         im = render(a.svg, {it['i'] for it in pat}, 4000)
-        al = np.array(im)[..., 3].astype(float) / max(pat[0]['opacity'], 0.01)
-        al = np.clip(al, 0, 255).astype(np.uint8)
-        la = np.dstack([np.full_like(al, 255), al])
-        buf = io.BytesIO(); Image.fromarray(la, 'LA').save(buf, 'PNG')
-        h = hashlib.sha1(buf.getvalue()).hexdigest()[:8]
-        name = f'c-{slug}-wzor-{h}.png'
-        open(os.path.join(REPO, 'assets', 'wzory', name), 'wb').write(buf.getvalue())
-        cover.update(pattern=name, patternColor=pat[0]['fill'].upper(), patternOpacity=round(pat[0]['opacity'] * 100))
-        report.append(f'wzór: {name}, kolor {pat[0]["fill"]}, widoczność {round(pat[0]["opacity"] * 100)}%')
+        colors = set().union(*[it['fills'] for it in pat])
+        one_color = all(it['kind'] == 'pattern' for it in pat) and len(colors) == 1
+        if one_color:
+            op = pat[0]['opacity']
+            al = np.clip(np.array(im)[..., 3].astype(float) / max(op, 0.01), 0, 255).astype(np.uint8)
+            out_im = Image.fromarray(np.dstack([np.full_like(al, 255), al]), 'LA')
+        else:
+            out_im = im
+        buf = io.BytesIO(); out_im.save(buf, 'PNG')
+        h = hashlib.sha1(np.array(out_im.resize((200, round(200 * out_im.height / out_im.width)))).tobytes()).hexdigest()[:10]
+        name = f'c-{h}.png'
+        dest = os.path.join(REPO, 'assets', 'wzory', name)
+        if not os.path.exists(dest):
+            open(dest, 'wb').write(buf.getvalue())
+        if one_color:
+            cover.update(pattern=name, patternColor=list(colors)[0].upper(), patternOpacity=round(pat[0]['opacity'] * 100))
+            report.append(f'wzór: {name}, kolor {list(colors)[0]}, widoczność {round(pat[0]["opacity"] * 100)}%')
+        else:
+            cover.update(pattern=name, patternColor=None, patternOpacity=100)
+            report.append(f'wzór: {name} (oryginalne kolory)')
     # Grafiki
     for it in items:
         if it['kind'] != 'image':
@@ -191,20 +226,15 @@ def main():
         cover['elements'].append({'id': f'g{next(uid)}', 'rot': 0, 'type': 'sticker', 'lib': 'okladki', 'src': name, 'x': ex, 'y': ey, 'w': round(wmm, 1), 'h': round(hmm, 1)})
         report.append(f'grafika: {name} ({wmm:.0f} × {hmm:.0f} mm)')
     # Napisy z przodu: kształty w jednym kolorze, w całości na przodzie, pogrupowane w linie
-    shapes = [it for it in items if it['kind'] == 'shape']
+    shapes = [it for it in items if it['kind'] == 'glyph']
     lines = []
     spine_y = []
     for it in shapes:
-        im = render(a.svg, {it['i']}, 1300)
-        b = bbox(im, W)
-        if not b:
-            continue
-        x0, y0, x1, y1 = [v * PT for v in b]
+        x0, y0, x1, y1 = it['box']
         if abs((x0 + x1) / 2 - spine_c) < CANVA_SPINE:   # napis na grzbiecie: zapamiętaj tylko położenie
-            cy = (y0 + y1) / 2 / Hmm
-            spine_y.append(cy)
+            spine_y.append((y0 + y1) / 2 / Hmm)
             continue
-        if x0 < spine_c + CANVA_SPINE:          # tył (logo) – pomijamy, edytor dodaje własne
+        if x0 < spine_c + CANVA_SPINE:          # tył – pomijamy
             continue
         for ln in lines:
             if ln['fill'] == it['fill'] and abs(ln['y1'] - y1) < 3 and abs(ln['y0'] - y0) < 15:
@@ -224,10 +254,19 @@ def main():
               'size': size, 'color': ln['fill'].upper(), 'align': 'center', 'font': TITLE_FONT}
         if n == 0:
             el['type'] = 'title'
+            title_ln, title_el = ln, el
         else:
-            el.update(type='text', text='', bold=False)
+            # Drugi napis pod nazwą miasta = nazwa kraju (np. SPAIN pod SEVILLE); wyrównanie jak w projekcie
+            el.update(type='text', text='', bold=False, role='country' if n == 1 and a.miasto else None)
+            tl = title_ln
+            d = {'right': abs(ln['x1'] - tl['x1']), 'left': abs(ln['x0'] - tl['x0']),
+                 'center': abs((ln['x0'] + ln['x1']) / 2 - (tl['x0'] + tl['x1']) / 2)}
+            align = min(d, key=d.get)
+            el.update(align=align, x=title_el['x'], w=title_el['w'])
+            if not el['role']:
+                del el['role']
         cover['elements'].append(el)
-        report.append(f'{"nazwa kraju" if n == 0 else "napis"}: kolor {ln["fill"]}, wysokość liter {cap:.1f} mm')
+        report.append(f'{["nazwa", "podpis (kraj)"][min(n, 1)]}: kolor {ln["fill"]}, wysokość liter {cap:.1f} mm' + (f', wyrównanie {el["align"]}' if n else ''))
     if spine_y:
         top = min(spine_y)
         cover['spine']['pos'] = 'start' if top < 0.35 else 'end' if top > 0.65 else 'center'
@@ -240,8 +279,11 @@ def main():
     os.makedirs(os.path.dirname(seed_path), exist_ok=True)
     seeds = json.load(open(seed_path)) if os.path.exists(seed_path) else []
     seeds = [x for x in seeds if x['id'] != slug]
-    seeds.append({'id': slug, 'country': proj['country'], 'name': proj['name'], 'file': f'{slug}.jpg', 'filePl': f'{slug}-pl.jpg', 'hasTitle': True,
-                  'bg': proj['bg'], 'design': cover, 'geom': proj['geom']})
+    seed = {'id': slug, 'country': proj['country'], 'name': proj['name'], 'file': f'{slug}.jpg', 'filePl': f'{slug}-pl.jpg', 'hasTitle': True,
+            'bg': proj['bg'], 'design': cover, 'geom': proj['geom']}
+    if a.miasto:
+        seed['place'] = {'en': a.miasto, 'pl': a.miasto_pl or a.miasto}
+    seeds.append(seed)
     seeds.sort(key=lambda x: (x['country'], x['id']))
     json.dump(seeds, open(seed_path, 'w'), ensure_ascii=False, indent=1)
     print(f'{slug}: Canva {Wmm:.0f} × {Hmm:.0f} mm')
