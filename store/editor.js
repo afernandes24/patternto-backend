@@ -40,11 +40,17 @@ const FONT_FILES = [
   ['Lilita One', 400, 'lilita-one-latin-400-normal.woff2', LATIN], ['Lilita One', 400, 'lilita-one-latin-ext-400-normal.woff2', LATIN_EXT],
 ];
 
-// Grubość grzbietu: 6 mm do 50 stron, potem liniowo do 11 mm przy 100 stronach.
-// Przy dowolnej liczbie stron SPRAWDZIĆ w Gelato (Cover dimensions API).
+// Grubość grzbietu (mm) według szablonów okładki z Gelato dla tego produktu (szer. okładki = 472 + grzbiet).
+// Zmierzone: 30 i 40 str. → 6 mm, 60 → 9, 80 i 100 → 11. Między nimi – interpolacja do pełnych mm (do potwierdzenia szablonami 50/70/90).
+const SPINE_POINTS = [[30, 6], [40, 6], [60, 9], [80, 11], [100, 11]];
 function spineMm(pages) {
-  if (pages <= 50) return 6;
-  return Math.round((6 + (pages - 50) * 0.1) * 10) / 10;
+  const P = SPINE_POINTS;
+  if (pages <= P[0][0]) return P[0][1];
+  for (let i = 1; i < P.length; i++) {
+    const [p1, s1] = P[i], [p0, s0] = P[i - 1];
+    if (pages <= p1) return Math.round(s0 + ((pages - p0) / (p1 - p0)) * (s1 - s0));
+  }
+  return P[P.length - 1][1];
 }
 const coverW = (pages) => 472 + spineMm(pages);
 
