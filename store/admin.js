@@ -137,7 +137,7 @@ async function viewPulpit(el) {
   gcard.querySelector('#coverCheck')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const n = parseInt(e.target.n.value, 10);
-    const ourSpine = n <= 54 ? 6 : n <= 74 ? 9 : 11; // jak spineMm w edytorze (szablony Gelato)
+    const ourSpine = n <= 56 ? 6 : n <= 76 ? 9 : 11; // jak spineMm w edytorze (szablony Gelato)
     const r = await api('GET', `/api/admin/gelato?strony=${n}`).catch((err) => ({ coverError: err.message }));
     gcard.querySelector('#coverOut').innerHTML = r.coverError ? `Błąd: ${esc(r.coverError)}` : `<pre style="white-space:pre-wrap;background:#fff;padding:10px;border-radius:8px;max-height:260px;overflow:auto">${esc(JSON.stringify(r.cover, null, 1))}</pre>Nasz edytor: grzbiet ${ourSpine.toFixed(1)} mm, okładka ${(472 + ourSpine).toFixed(1)} × 326 mm.`;
   });
