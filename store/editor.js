@@ -59,16 +59,16 @@ const COUNTRIES = {
   FR: 'Francja', GB: 'Wielka Brytania', GR: 'Grecja', HR: 'Chorwacja', HU: 'Węgry', IE: 'Irlandia',
   IS: 'Islandia', IT: 'Włochy', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MD: 'Mołdawia', ME: 'Czarnogóra',
   MK: 'Macedonia Północna', NL: 'Holandia', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RO: 'Rumunia',
-  RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo',
+  RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo', GE: 'Gruzja',
   AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
 const COUNTRIES_EN = {
   AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CH: 'Switzerland',
-  CY: 'Cyprus', CZ: 'Czechia', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
+  CY: 'Cyprus', CZ: 'Czech Republic', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
   FR: 'France', GB: 'United Kingdom', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland',
   IS: 'Iceland', IT: 'Italy', LT: 'Lithuania', LU: 'Luxembourg', LV: 'Latvia', MD: 'Moldova', ME: 'Montenegro',
   MK: 'North Macedonia', NL: 'Netherlands', NO: 'Norway', PL: 'Poland', PT: 'Portugal', RO: 'Romania',
-  RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo',
+  RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo', GE: 'Georgia',
   AD: 'Andorra', BY: 'Belarus', LI: 'Liechtenstein', MC: 'Monaco', MT: 'Malta', RU: 'Russia', SM: 'San Marino', VA: 'Vatican',
 };
 // Napis na okładce i grzbiecie: po angielsku (domyślnie) albo po polsku – state.lang
@@ -1897,7 +1897,15 @@ async function applyReadyCover(id) {
         // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
         await loadFont(tt.font || 'display');
         const target = Math.min(tt.w, g.visW - 24), wNow = measureTitle(tt);
-        if (wNow > target) tt.size = r1(tt.size * target / wNow);
+        if (wNow > target && !tt.multiline) tt.size = r1(tt.size * target / wNow);   // nazwa dwuwierszowa (np. Bosnia and Herzegovina) zostaje
+        if (tt.multiline) {
+          // Nazwa w kilku wierszach: najdłuższe słowo musi zmieścić się w szerokości przodu (inaczej łamie się w środku słowa)
+          const maxW = g.visW - 24, name = titleText();
+          const longest = name.split(/\s+/).reduce((m, w) => (w.length > m.length ? w : m), '');
+          const probe = { ...tt }; const keep = state.place; state.place = { en: longest, pl: longest };
+          const wl = measureTitle(probe); if (keep) state.place = keep; else delete state.place;
+          if (wl > maxW * 0.95) tt.size = r1(tt.size * (maxW * 0.95) / wl);
+        }
         fitTitleBox(tt, false);
       }
       return;

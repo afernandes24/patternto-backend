@@ -127,13 +127,16 @@ def classify(path, r, vb):
         out.append(it)
     # Napis zamieniony w Canvie na jeden kształt: inny kolor niż wzór, z przodu, niewysoki -> to napis, nie wzór
     from collections import Counter
-    cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern')
+    # kolor wzoru = najczęstszy kolor kształtów, które leżą też na tyle okładki (wzór pokrywa całą okładkę)
+    cnt = Counter(it['fill'] for it in out if it['kind'] == 'pattern' and it['box'][0] < W / 2 - 10) or Counter(it['fill'] for it in out if it['kind'] == 'pattern')
     if cnt:
         main_fill = cnt.most_common(1)[0][0]
+        back = [it for it in out if it['kind'] == 'pattern' and it['box'][0] < W / 2 - 10]
+        main_op = Counter(it['opacity'] for it in back).most_common(1)[0][0] if back else None
         for it in out:
-            if it['kind'] == 'pattern' and it['fill'] != main_fill:
+            if it['kind'] == 'pattern' and (it['fill'] != main_fill or (main_op is not None and abs(it['opacity'] - main_op) > 0.01)):
                 x0, y0, x1, y1 = it['box']
-                if x0 > W / 2 + 3 and (y1 - y0) < 80 and (x1 - x0) < 0.45 * W:
+                if x0 > W / 2 + 3 and (x1 - x0) < 0.45 * W:
                     it['kind'] = 'glyph'
     return out
 
@@ -144,6 +147,7 @@ def main():
     ap.add_argument('--kraj', required=True)
     ap.add_argument('--nazwa', default='')
     ap.add_argument('--slug', default=None)
+    ap.add_argument('--podpis', default='', help='tekst drugiego napisu pod nazwą kraju (np. HUNGARORING)')
     ap.add_argument('--miasto', default='', help='nazwa miejsca po angielsku (np. Seville)')
     ap.add_argument('--miasto-pl', default='', help='nazwa miejsca po polsku (np. Sewilla)')
     ap.add_argument('--out', required=True)
@@ -209,7 +213,7 @@ def main():
             continue
         x0, y0, x1, y1 = b
         wmm, hmm = (x1 - x0) * PT * S, (y1 - y0) * PT * S
-        px = max(800, round(wmm / 25.4 * 300))      # 300 dpi przy oryginalnym rozmiarze
+        px = max(800, round(wmm / 25.4 * 330))      # 220 dpi z zapasem na powiększenie o 50%
         full_px = min(9000, round(px * W / (x1 - x0)))
         big = render(a.svg, {it['i']}, full_px)
         k = big.width / W
@@ -229,6 +233,7 @@ def main():
     shapes = [it for it in items if it['kind'] == 'glyph']
     lines = []
     spine_y = []
+    front = []
     for it in shapes:
         x0, y0, x1, y1 = it['box']
         if abs((x0 + x1) / 2 - spine_c) < CANVA_SPINE:   # napis na grzbiecie: zapamiętaj tylko położenie
@@ -236,14 +241,29 @@ def main():
             continue
         if x0 < spine_c + CANVA_SPINE:          # tył – pomijamy
             continue
+        front.append(it)
         for ln in lines:
             if ln['fill'] == it['fill'] and abs(ln['y1'] - y1) < 3 and abs(ln['y0'] - y0) < 15:
                 ln.update(x0=min(ln['x0'], x0), x1=max(ln['x1'], x1), y0=min(ln['y0'], y0))
+                ln['items'].append(it)
                 break
         else:
-            lines.append({'fill': it['fill'], 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1})
-    lines.sort(key=lambda l: (l['y1'] - l['y0']), reverse=True)
-    for n, ln in enumerate(lines):
+            lines.append({'fill': it['fill'], 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'items': [it]})
+    # Wiersz napisu = kilka liter w jednej linii; nazwa = najwyżej położony taki wiersz z dużymi literami.
+    # Pozostałe kształty z przodu (np. narty narysowane wektorowo) to grafika.
+    text_lines = [l for l in lines if len(l['items']) >= 2 or (l['x1'] - l['x0']) > 40]
+    big = [l for l in text_lines if (l['y1'] - l['y0']) >= 15]
+    used = []
+    if big:
+        title_ln = min(big, key=lambda l: l['y0'])
+        chosen = [title_ln]
+        below = sorted([l for l in text_lines if l is not title_ln and 0 <= l['y0'] - title_ln['y1'] < 20 and len(l['items']) >= 2], key=lambda l: l['y0'])
+        if below:
+            chosen.append(below[0])
+    else:
+        chosen = []
+    for n, ln in enumerate(chosen):
+        used += ln['items']
         cap = (ln['y1'] - ln['y0']) * S
         size = round(cap / TITLE_CAP, 1)
         hbox = round(size * 1.25, 1)
@@ -254,19 +274,49 @@ def main():
               'size': size, 'color': ln['fill'].upper(), 'align': 'center', 'font': TITLE_FONT}
         if n == 0:
             el['type'] = 'title'
-            title_ln, title_el = ln, el
+            title_el = el
+        elif not a.miasto and a.podpis:
+            # Okładka kraju z dodatkowym podpisem (np. HUNGARORING) – zwykły tekst do edycji
+            d = {'right': abs(ln['x1'] - title_ln['x1']), 'left': abs(ln['x0'] - title_ln['x0']),
+                 'center': abs((ln['x0'] + ln['x1']) / 2 - (title_ln['x0'] + title_ln['x1']) / 2)}
+            el.update(type='text', text=a.podpis, bold=False, upper=True, align=min(d, key=d.get), x=title_el['x'], w=title_el['w'])
+        elif not a.miasto:
+            # Okładka kraju: drugi wiersz to dalsza część nazwy (np. AND HERZEGOVINA) – nazwa w edytorze łamie się sama
+            title_el['multiline'] = True
+            bottom = to_editor(0, ln['y1'])[1]
+            title_el['h'] = round(max(title_el['h'], bottom - title_el['y'] + 2), 1)
+            report.append(f'nazwa w dwóch wierszach (drugi wiersz {cap:.1f} mm)')
+            continue
         else:
             # Drugi napis pod nazwą miasta = nazwa kraju (np. SPAIN pod SEVILLE); wyrównanie jak w projekcie
-            el.update(type='text', text='', bold=False, role='country' if n == 1 and a.miasto else None)
+            el.update(type='text', text='', bold=False, role='country')
             tl = title_ln
             d = {'right': abs(ln['x1'] - tl['x1']), 'left': abs(ln['x0'] - tl['x0']),
                  'center': abs((ln['x0'] + ln['x1']) / 2 - (tl['x0'] + tl['x1']) / 2)}
-            align = min(d, key=d.get)
-            el.update(align=align, x=title_el['x'], w=title_el['w'])
-            if not el['role']:
-                del el['role']
+            el.update(align=min(d, key=d.get), x=title_el['x'], w=title_el['w'])
         cover['elements'].append(el)
         report.append(f'{["nazwa", "podpis (kraj)"][min(n, 1)]}: kolor {ln["fill"]}, wysokość liter {cap:.1f} mm' + (f', wyrównanie {el["align"]}' if n else ''))
+    # Grafika wektorowa z przodu (wszystko, co nie jest napisem) -> jedna grafika PNG
+    rest = [it for it in front if it not in used]
+    if rest:
+        boxes = [it['box'] for it in rest]
+        x0, y0 = min(b[0] for b in boxes) / PT, min(b[1] for b in boxes) / PT
+        x1, y1 = max(b[2] for b in boxes) / PT, max(b[3] for b in boxes) / PT
+        wmm, hmm = (x1 - x0) * PT * S, (y1 - y0) * PT * S
+        if wmm > 8 and hmm > 8:
+            px = max(800, round(wmm / 25.4 * 300))
+            big_im = render(a.svg, {it['i'] for it in rest}, min(9000, round(px * W / (x1 - x0))))
+            k = big_im.width / W
+            g = big_im.crop((int(x0 * k), int(y0 * k), int(np.ceil(x1 * k)), int(np.ceil(y1 * k))))
+            buf = io.BytesIO(); g.save(buf, 'PNG')
+            h = hashlib.sha1(np.array(g.resize((64, max(1, round(64 * g.height / g.width))))).tobytes()).hexdigest()[:10]
+            name = f'g-{h}.png'
+            dest = os.path.join(REPO, 'assets', 'okladki', name)
+            if not os.path.exists(dest):
+                open(dest, 'wb').write(buf.getvalue())
+            ex, ey = to_editor(x0 * PT, y0 * PT)
+            cover['elements'].insert(0, {'id': f'g{next(uid)}', 'rot': 0, 'type': 'sticker', 'lib': 'okladki', 'src': name, 'x': ex, 'y': ey, 'w': round(wmm, 1), 'h': round(hmm, 1)})
+            report.append(f'grafika wektorowa: {name} ({wmm:.0f} × {hmm:.0f} mm, {len(rest)} kształtów)')
     if spine_y:
         top = min(spine_y)
         cover['spine']['pos'] = 'start' if top < 0.35 else 'end' if top > 0.65 else 'center'
