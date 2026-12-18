@@ -235,6 +235,15 @@ def main():
     proj = {'country': a.kraj.upper(), 'name': a.nazwa or slug, 'bg': cover['bg'], 'design': cover, 'geom': {'back': ED_BACK, 'sp': ED_SP},
             'canva': {'w_mm': round(Wmm, 1), 'h_mm': round(Hmm, 1)}}
     json.dump(proj, open(os.path.join(a.out, f'{slug}.json'), 'w'), ensure_ascii=False, indent=1)
+    # Gotowa okładka w repozytorium (serwer pokazuje ją klientom; podgląd JPG robi scripts/cover_previews.mjs)
+    seed_path = os.path.join(REPO, 'assets', 'gotowe-okladki', 'okladki.json')
+    os.makedirs(os.path.dirname(seed_path), exist_ok=True)
+    seeds = json.load(open(seed_path)) if os.path.exists(seed_path) else []
+    seeds = [x for x in seeds if x['id'] != slug]
+    seeds.append({'id': slug, 'country': proj['country'], 'name': proj['name'], 'file': f'{slug}.jpg', 'hasTitle': True,
+                  'bg': proj['bg'], 'design': cover, 'geom': proj['geom']})
+    seeds.sort(key=lambda x: (x['country'], x['id']))
+    json.dump(seeds, open(seed_path, 'w'), ensure_ascii=False, indent=1)
     print(f'{slug}: Canva {Wmm:.0f} × {Hmm:.0f} mm')
     for line in report:
         print('  ' + line)

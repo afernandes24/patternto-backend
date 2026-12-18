@@ -1,0 +1,53 @@
+[
+ {
+  "id": "tr-brzoskwinia",
+  "country": "TR",
+  "name": "Brzoskwinia",
+  "file": "tr-brzoskwinia.jpg",
+  "hasTitle": true,
+  "bg": "#FAD1B3",
+  "design": {
+   "bg": "#FAD1B3",
+   "pattern": "c-tr-brzoskwinia-wzor-a5c9ab8e.png",
+   "patternSize": 40,
+   "patternOpacity": 68,
+   "patternColor": "#F59E80",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "block",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-3574e52d0f.png",
+     "x": 261.7,
+     "y": 126.1,
+     "w": 179.7,
+     "h": 158.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.6,
+     "y": 36.0,
+     "w": 177.0,
+     "h": 77.6,
+     "size": 62.1,
+     "color": "#DC6140",
+     "align": "center",
+     "font": "block",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ }
+]

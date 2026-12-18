@@ -78,8 +78,14 @@
             <div class="cover" id="bookCover">
               <div class="head"><span class="title" id="bookTitle">GRECJA</span><span class="year" id="bookYear">2026</span></div>
               <div class="center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#6E5A53" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div>
+              <img class="ready-img" id="bookImg" alt="" hidden>
               <span class="pages-tag" id="bookPages">40 str.</span>
             </div>
+          </div>
+          <div class="book-nav" id="bookNav" hidden>
+            <button type="button" id="coverPrev" aria-label="Poprzednia okładka">‹</button>
+            <span id="coverIdx" aria-live="polite">1 / 1</span>
+            <button type="button" id="coverNext" aria-label="Następna okładka">›</button>
           </div>
           <div class="book-stamp" id="bookStamp"></div>
         </div>

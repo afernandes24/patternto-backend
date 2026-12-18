@@ -92,6 +92,7 @@ input.addEventListener('keydown', (e) => {
 });
 
 function pick(code) {
+  if (st.dest !== code) st.ci = 0;
   st.dest = code;
   input.value = COUNTRIES[code];
   hideSuggest();
@@ -142,7 +143,36 @@ function render() {
   $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
   renderPopular();
   paintMap();
+  showReady();
 }
+
+// ── Gotowe okładki danego kraju na podglądzie (strzałkami można je przeglądać) ──
+const readyCache = {};
+const loadReady = (code) => (readyCache[code] = readyCache[code]
+  || (window.PT_OFFLINE_SITE ? Promise.resolve([]) : fetch(`/api/gotowe-okladki?kraj=${code}`).then((r) => r.json()).catch(() => [])));
+async function showReady() {
+  const code = st.dest;
+  const list = await loadReady(code);
+  if (st.dest !== code) return;
+  const cover = $('#bookCover'), img = $('#bookImg'), nav = $('#bookNav');
+  const n = Array.isArray(list) ? list.length : 0;
+  if (!n) {
+    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled');
+    return;
+  }
+  st.ci = ((st.ci || 0) % n + n) % n;
+  const c = list[st.ci];
+  img.src = c.url; img.hidden = false;
+  cover.classList.add('has-img');
+  cover.classList.toggle('titled', !!c.hasTitle);
+  cover.style.background = c.bg || coverColor(code);
+  nav.hidden = n < 2;
+  $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
+  $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${COUNTRIES[code]}, ${st.pages} stron`);
+  if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&okladka=${encodeURIComponent(c.id)}`);
+}
+$('#coverPrev').addEventListener('click', () => { st.ci = (st.ci || 0) - 1; showReady(); });
+$('#coverNext').addEventListener('click', () => { st.ci = (st.ci || 0) + 1; showReady(); });
 
 $('#finalStamp').innerHTML = postmark('Do zobaczenia', 'w drodze', { size: 118, rotate: 9 });
 $('#finalBtn').addEventListener('click', (e) => { e.preventDefault(); input.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); input.focus({ preventScroll: true }); });

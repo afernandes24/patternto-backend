@@ -1,0 +1,34 @@
+// Podglądy gotowych okładek (przód, JPG) z edytora – do kart „wybierz okładkę” i strony głównej.
+// Użycie: uruchom serwer lokalnie (SITE_LIVE=1 PORT=3999 node server.js), potem:
+//   node scripts/cover_previews.mjs [http://localhost:3999] [--all]
+// Bez --all robi tylko brakujące podglądy.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const DIR = path.join(ROOT, 'assets', 'gotowe-okladki');
+const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:3999';
+const all = process.argv.includes('--all');
+const seeds = JSON.parse(fs.readFileSync(path.join(DIR, 'okladki.json'), 'utf8'));
+const todo = seeds.filter((s) => all || !fs.existsSync(path.join(DIR, s.file)));
+const exe = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+const browser = await puppeteer.launch({ executablePath: exe, args: ['--no-sandbox'], headless: true, defaultViewport: { width: 1600, height: 1100, deviceScaleFactor: 1.5 } });
+for (const s of todo) {
+  const p = await browser.newPage();
+  await p.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(`${base}/edytor?kraj=${s.country === '*' ? 'GR' : s.country}&strony=30&okladka=${encodeURIComponent(s.id)}`, { waitUntil: 'networkidle0' });
+  await p.evaluate(() => [...document.querySelectorAll('#modalRoot button')].find((x) => /Ułożę/.test(x.textContent))?.click());
+  await p.addStyleTag({ content: '.guide,.guide-label,.sel-box,.handle,.snap-line,.grid-overlay{display:none!important}' });
+  await new Promise((r) => setTimeout(r, 2500));
+  const pg = await p.$('#stageBox .pg');
+  const b = await pg.boundingBox();
+  const W = 478, frontX = 242;                 // 30 stron: tył 236 + grzbiet 6
+  const clip = { x: b.x + (b.width * frontX) / W, y: b.y, width: (b.width * (W - frontX)) / W, height: b.height };
+  await p.screenshot({ path: path.join(DIR, s.file), type: 'jpeg', quality: 88, clip });
+  console.log('podgląd:', s.file);
+  await p.close();
+}
+await browser.close();

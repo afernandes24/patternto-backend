@@ -383,15 +383,26 @@ export function shopApi({ dataDir, assetsDir }) {
   // Pliki: <DATA_DIR>/media/gotowe-okladki/, opis: <DATA_DIR>/gotowe-okladki.json
   const readyDir = path.join(dataDir, 'media', 'gotowe-okladki');
   const readyFile = path.join(dataDir, 'gotowe-okladki.json');
-  const readReady = async () => { try { return JSON.parse(await fs.readFile(readyFile, 'utf8')); } catch { return []; } };
-  const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list, null, 1)); };
+  // Okładki zaimportowane z Canvy leżą w repozytorium (assets/gotowe-okladki/okladki.json + podglądy JPG).
+  // Panel może je zmienić (wtedy kopia trafia na Volume) albo usunąć (wpis { id, deleted: true } na Volume).
+  const seedFile = path.join(assetsDir, 'gotowe-okladki', 'okladki.json');
+  const readSeeds = async () => { try { return JSON.parse(await fs.readFile(seedFile, 'utf8')); } catch { return []; } };
+  const readReady = async () => {
+    let vol = [];
+    try { vol = JSON.parse(await fs.readFile(readyFile, 'utf8')); } catch { vol = []; }
+    const seen = new Set(vol.map((c) => c.id));
+    const seeds = (await readSeeds()).filter((c) => !seen.has(c.id)).map((c, i) => ({ active: true, order: 1000 + i, ...c, _seed: true }));
+    return [...vol, ...seeds];
+  };
+  // Zapis tylko tego, co nie jest niezmienioną okładką z repozytorium
+  const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list.filter((c) => !c._seed), null, 1)); };
   const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0, design: c.design || null, geom: c.geom || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
-    const list = (await readReady()).filter((c) => c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));
+    const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));
     res.set('Cache-Control', 'no-store').json(list.map(pub));
   });
-  a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).map((c) => ({ ...pub(c), active: c.active !== false }))));
+  a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).filter((c) => !c.deleted).map((c) => ({ ...pub(c), active: c.active !== false }))));
   a.post('/gotowe-okladki', express.raw({ type: () => true, limit: '25mb' }), async (req, res) => {
     const country = String(req.query.kraj || '').toUpperCase();
     const name = clean(req.query.nazwa, 80);
@@ -434,7 +445,8 @@ export function shopApi({ dataDir, assetsDir }) {
   a.patch('/gotowe-okladki/:id', express.json(), async (req, res) => {
     const list = await readReady();
     const c = list.find((x) => x.id === req.params.id);
-    if (!c) return res.status(404).json({ error: 'Nie znaleziono.' });
+    if (!c || c.deleted) return res.status(404).json({ error: 'Nie znaleziono.' });
+    delete c._seed;
     const b = req.body || {};
     if (typeof b.name === 'string') c.name = clean(b.name, 80) || c.name;
     if (typeof b.hasTitle === 'boolean') c.hasTitle = b.hasTitle;
@@ -446,10 +458,11 @@ export function shopApi({ dataDir, assetsDir }) {
   });
   a.delete('/gotowe-okladki/:id', async (req, res) => {
     const list = await readReady();
-    const c = list.find((x) => x.id === req.params.id);
+    const c = list.find((x) => x.id === req.params.id && !x.deleted);
     if (!c) return res.status(404).json({ error: 'Nie znaleziono.' });
-    await fs.unlink(path.join(readyDir, path.basename(c.file))).catch(() => {});
-    await writeReady(list.filter((x) => x.id !== c.id));
+    const seeded = (await readSeeds()).some((x) => x.id === c.id);
+    if (!seeded) await fs.unlink(path.join(readyDir, path.basename(c.file))).catch(() => {});
+    await writeReady([...list.filter((x) => x.id !== c.id), ...(seeded ? [{ id: c.id, deleted: true }] : [])]);
     res.json({ ok: true });
   });
 
