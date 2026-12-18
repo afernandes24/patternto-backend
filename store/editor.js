@@ -38,6 +38,10 @@ const FONT_FILES = [
   ['Playfair Display', 700, 'playfair-display-latin-700-normal.woff2', LATIN], ['Playfair Display', 700, 'playfair-display-latin-ext-700-normal.woff2', LATIN_EXT],
   ['Pacifico', 400, 'pacifico-latin-400-normal.woff2', LATIN], ['Pacifico', 400, 'pacifico-latin-ext-400-normal.woff2', LATIN_EXT],
   ['Lilita One', 400, 'lilita-one-latin-400-normal.woff2', LATIN], ['Lilita One', 400, 'lilita-one-latin-ext-400-normal.woff2', LATIN_EXT],
+  ['Syne', 800, 'syne-latin-800-normal.woff2', LATIN], ['Syne', 800, 'syne-latin-ext-800-normal.woff2', LATIN_EXT],
+  ['Rammetto One', 400, 'rammetto-one-latin-400-normal.woff2', LATIN], ['Rammetto One', 400, 'rammetto-one-latin-ext-400-normal.woff2', LATIN_EXT],
+  ['DM Serif Display', 400, 'dm-serif-display-latin-400-normal.woff2', LATIN], ['DM Serif Display', 400, 'dm-serif-display-latin-ext-400-normal.woff2', LATIN_EXT],
+  ['Abril Fatface', 400, 'abril-fatface-latin-400-normal.woff2', LATIN], ['Abril Fatface', 400, 'abril-fatface-latin-ext-400-normal.woff2', LATIN_EXT],
 ];
 
 // Grubość grzbietu (mm) według szablonów okładki z Gelato dla tego produktu (szer. okładki = 472 + grzbiet).
@@ -71,9 +75,13 @@ const FONTS = {
   hand: { name: 'Odręczna', css: 'Caveat, cursive', family: 'Caveat', weight: 600 },
   retro: { name: 'Retro', css: 'Pacifico, cursive', family: 'Pacifico', weight: 400 },
   block: { name: 'Blokowa', css: "'Lilita One', sans-serif", family: 'Lilita One', weight: 400 },
+  syne: { name: 'Szeroka', css: "'Syne', sans-serif", family: 'Syne', weight: 800 },
+  rammetto: { name: 'Gruba', css: "'Rammetto One', sans-serif", family: 'Rammetto One', weight: 400 },
+  dmserif: { name: 'Szeryfowa', css: "'DM Serif Display', serif", family: 'DM Serif Display', weight: 400 },
+  abril: { name: 'Kontrastowa', css: "'Abril Fatface', serif", family: 'Abril Fatface', weight: 400 },
 };
 const fontOf = (k) => FONTS[k] || FONTS.sans;
-const tight = (k) => k === 'display' || k === 'retro' || k === 'serif' || k === 'block';
+const tight = (k) => ['display', 'retro', 'serif', 'block', 'syne', 'rammetto', 'dmserif', 'abril'].includes(k);
 
 const SHAPES = {
   rect:    { name: 'Prostokąt',   svg: "<rect width='100' height='100'/>" },
@@ -1716,7 +1724,7 @@ function fitTitleBox(t, center = false) {
   t.x = r1(cx - t.w / 2);
   const lines = w + 2 > maxW ? Math.ceil((w + 2) / maxW) : 1;
   t.h = r1(t.size * 1.25 * lines);
-  if (y) { y.x = t.x; y.w = t.w; y.y = r1(t.y + t.h + 1); }
+  if (y) { y.x = t.x; y.w = t.w; y.y = y.y < t.y ? r1(t.y - y.h - 1) : r1(t.y + t.h + 1); }   // rok zostaje nad albo pod nazwą
 }
 function fitCoverTitle() {
   const t = state.cover.elements.find((e) => e.type === 'title');
@@ -1856,12 +1864,16 @@ async function applyReadyCover(id) {
       const tt = state.cover.elements.find((e) => e.type === 'title');
       // Rok jest na każdej okładce: pod nazwą kraju, trochę mniejszy, w jej kolorze (można go potem zmienić albo usunąć)
       if (tt && !state.cover.elements.some((e) => e.role === 'year')) {
-        // Wielkość: ok. 60% nazwy kraju, ale mniej, jeśli pod nazwą jest mało miejsca (np. grafika tuż pod spodem)
-        const top = tt.y + tt.h + 1;
-        const below = state.cover.elements.filter((e) => e !== tt && e.y >= top - 2 && e.x < tt.x + tt.w && e.x + e.w > tt.x).map((e) => e.y);
-        const gap = Math.min(COVER_H - COVER_WRAP - 8, ...below) - top - 2;
-        const size = r1(Math.max(tt.size * 0.3, Math.min(tt.size * 0.6, gap / 1.15)));
-        state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(top), w: tt.w, h: r1(size * 1.15), size, font: tt.font || 'display', align: 'center', color: tt.color }));
+        // Rok NAD nazwą kraju, wyśrodkowany, ok. połowy jej wielkości. Gdy nad nazwą brakuje miejsca,
+        // nazwa zjeżdża trochę w dół (o ile pod nią jest wolne miejsce), a dopiero potem rok się zmniejsza.
+        const want = tt.size * 0.5, minTop = COVER_WRAP + 6;
+        const bottom = tt.y + tt.h;
+        const below = state.cover.elements.filter((e) => e !== tt && e.y >= bottom - 2 && e.x < tt.x + tt.w && e.x + e.w > tt.x).map((e) => e.y);
+        const freeBelow = Math.max(0, Math.min(COVER_H - COVER_WRAP - 8, ...below) - bottom - 2);
+        const shift = Math.min(freeBelow, Math.max(0, want * 1.15 + 1 - (tt.y - minTop)));
+        tt.y = r1(tt.y + shift);
+        const size = r1(Math.max(tt.size * 0.25, Math.min(want, (tt.y - minTop - 1) / 1.15)));
+        state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(tt.y - size * 1.15 - 1), w: tt.w, h: r1(size * 1.15), size, font: tt.font || 'display', align: 'center', color: tt.color }));
       }
       if (tt) {
         // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
