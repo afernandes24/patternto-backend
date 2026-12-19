@@ -324,3 +324,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .modal.magic .actions { justify-content: center; flex-wrap: wrap; }
 .magic-icon { font-size: 40px; line-height: 1; margin-bottom: 4px; }
 .note.warn { color: #8A2A1F; }
+/* Puste pole na okładce: większy, czytelny napis i ikona */
+.pg.cover .el-photo.empty { background: rgba(255,255,255,.55) !important; outline: 0.8mm dashed #C47A8E; outline-offset: -0.8mm; }
+.pg.cover .el-photo .add { font-size: 7mm; font-weight: 600; color: #C47A8E; gap: 3mm; }
+.pg.cover .el-photo .add svg { width: 16mm; height: 16mm; }

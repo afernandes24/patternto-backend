@@ -361,7 +361,7 @@ function coverGeom(pages) {
   return { W, sp, back, frontX: back + sp, visW: back - COVER_WRAP };
 }
 // Okładka „od zera”: jasnoróżowe tło jak na stronie, białe kropeczki, rok nad nazwą kraju (jak w gotowych okładkach),
-// na środku ramka na zdjęcie – a jeśli kraj ma gotowe okładki, w jej miejsce wchodzi grafika (addStarterGraphic).
+// na środku puste pole: klient klika i wybiera zdjęcie albo grafikę.
 const STARTER = { bg: '#FBE4EA', pattern: 'w20-kropeczki.svg', patternColor: '#FFFFFF', ink: '#C47A8E' };
 function newCover(dest, pages, lang = 'en') {
   const g = coverGeom(pages);
@@ -373,7 +373,7 @@ function newCover(dest, pages, lang = 'en') {
   const tH = tSize * 1.25 * Math.ceil(estW / maxW);
   const ys = r1(tSize * 0.45), yearY = COVER_WRAP + 18;
   const y = r1(yearY + 0.9 * ys - 0.01 * tSize);
-  const S = 130;
+  const S = 150;
   const tx = r1(g.frontX + (g.visW - tW) / 2);
   return {
     bg: STARTER.bg,
@@ -382,7 +382,7 @@ function newCover(dest, pages, lang = 'en') {
     elements: [
       makeEl({ type: 'title', x: tx, y, w: r1(tW), h: r1(tH), size: tSize, color: STARTER.ink, align: 'center', font: 'display' }),
       makeEl({ type: 'text', role: 'year', x: tx, y: yearY, w: r1(tW), h: r1(ys * 1.15), size: ys, text: String(new Date().getFullYear()), font: 'dmserif', align: 'center', color: STARTER.ink }),
-      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.6 - S / 2), w: S, h: S, shape: 'circle' }),
+      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.6 - S / 2), w: S, h: S, shape: 'rect' }),
     ],
   };
 }
@@ -390,27 +390,8 @@ async function startBlankCover() {
   const before = JSON.stringify(state);
   state.cover = newCover(state.dest, state.pages.length, state.lang);
   fitCoverTitle();
-  await addStarterGraphic();
   pushUndo(before);
   afterChange(true);
-}
-// Grafika na start okładki „od zera”: pierwsza grafika z gotowych okładek tego kraju (klient może ją podmienić albo usunąć)
-async function addStarterGraphic() {
-  if (window.PT_OFFLINE_PDF) return;
-  try {
-    const list = await (await fetch(`${API_BASE}/api/gotowe-okladki?kraj=${state.dest}`)).json();
-    const c = list.find((x) => !x.place && x.country === state.dest && x.design?.elements?.some((e) => e.type === 'sticker' && e.lib === 'okladki'))
-      || list.find((x) => x.country === state.dest && x.design?.elements?.some((e) => e.type === 'sticker' && e.lib === 'okladki'));
-    if (!c) return;
-    const src = c.design.elements.filter((e) => e.type === 'sticker' && e.lib === 'okladki').sort((a, b) => b.w * b.h - a.w * a.h)[0].src;
-    const ratio = await imageRatio(lightSrc('okladki', src, 's'));
-    const g = coverGeom(state.pages.length), t = state.cover.elements.find((e) => e.type === 'title');
-    const top = (t ? t.y + t.h : COVER_WRAP + 80) + 12, bottom = COVER_H - COVER_WRAP - 18;
-    let h = bottom - top, w = h * (ratio || 1);
-    if (w > g.visW - 50) { w = g.visW - 50; h = w / (ratio || 1); }
-    state.cover.elements = state.cover.elements.filter((e) => e.type !== 'photo');
-    state.cover.elements.push(makeEl({ type: 'sticker', lib: 'okladki', src, x: r1(g.frontX + (g.visW - w) / 2), y: r1(top + (bottom - top - h) / 2), w: r1(w), h: r1(h) }));
-  } catch (err) { console.error(err); }
 }
 
 function newAlbum(dest, pages, lang = 'en') {
@@ -528,11 +509,11 @@ function buildEl(e, opts) {
     } else if (e.graphic) {
       box.classList.add('graphic');
       const src = print ? opts.printMedia.get('okladki/' + e.graphic) : lightSrc('okladki', e.graphic, 'm');
-      box.append(el('img', { src, alt: '', draggable: 'false', style: { left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover' } }));
+      box.append(el('img', { src, alt: '', draggable: 'false', style: { left: 0, top: 0, width: '100%', height: '100%', objectFit: 'contain' } }));
     } else {
       if (print || opts.mode === 'view') return null;
       box.classList.add('empty');
-      box.append(el('span', { class: 'add' }, photoIcon(), edit ? (e.useGraphic ? 'Wybierz grafikę' : 'Dodaj zdjęcie') : ''));
+      box.append(el('span', { class: 'add' }, photoIcon(), edit ? (e.useGraphic ? 'Wybierz grafikę' : current === 'cover' ? 'Zdjęcie albo grafika' : 'Dodaj zdjęcie') : ''));
     }
     if (e.border > 0 && (meta || e.graphic)) box.append(el('span', { class: 'frame', style: { border: `${e.border}mm solid ${e.borderColor}`, borderRadius: 'inherit' } }));
   }
@@ -823,7 +804,7 @@ function onPointerUp() {
   if (d.type === 'move' && !d.moved) {
     const e = findEl(d.id);
     if (e.type === 'text' && d.wasSelected) startTextEdit(e.id);
-    if (e.type === 'photo' && !e.photo && !e.graphic && !(current === 'cover' && e.useGraphic)) choosePhotoFor(e.id);
+    if (e.type === 'photo' && !e.photo && !e.graphic && !(current === 'cover' && e.useGraphic) && current !== 'cover') choosePhotoFor(e.id);
   }
 }
 
@@ -1076,9 +1057,16 @@ function renderElementPanel(body, e) {
   }
   if (e.type === 'photo') {
     if (current === 'cover') {
-      body.append(group('Co ma być w polu', seg([['photo', 'Zdjęcie'], ['graphic', 'Grafika']], e.graphic || e.useGraphic ? 'graphic' : 'photo', (k) => mutate(() => {
-        if (k === 'graphic') { e.useGraphic = true; e.photo = null; } else { e.useGraphic = false; e.graphic = null; }
-      }), 'Zdjęcie czy grafika')));
+      if (!e.photo && !e.graphic && !e.useGraphic) {
+        // Puste pole: dwa wyraźne przyciski zamiast przełącznika
+        body.append(group('Co ma być w polu', el('div', { class: 'row' },
+          el('button', { type: 'button', class: 'btn btn-primary', text: 'Dodaj zdjęcie', onClick: () => choosePhotoFor(e.id) }),
+          el('button', { type: 'button', class: 'btn', text: 'Wybierz grafikę', onClick: () => mutate(() => { e.useGraphic = true; }) }))));
+      } else {
+        body.append(group('Co ma być w polu', seg([['photo', 'Zdjęcie'], ['graphic', 'Grafika']], e.graphic || e.useGraphic ? 'graphic' : 'photo', (k) => mutate(() => {
+          if (k === 'graphic') { e.useGraphic = true; e.photo = null; } else { e.useGraphic = false; e.graphic = null; }
+        }), 'Zdjęcie czy grafika')));
+      }
     }
     if (current === 'cover' && (e.graphic || e.useGraphic)) {
       const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki na okładkę' });
@@ -1217,7 +1205,7 @@ function renderCoverPanel(body) {
       seg([[false, 'Pokaż nazwę i rok'], [true, 'Ukryj nazwę i rok']], !!t?.hidden, (k) => mutate(() => { if (t) t.hidden = k; if (y) y.hidden = k; }), 'Napis na okładce'),
       el('button', { type: 'button', class: 'btn btn-small', text: 'Zamiast tego zaprojektuj własną okładkę', onClick: () => mutate(() => { delete c.template; if (t) t.hidden = false; if (y) y.hidden = false; }, { full: true }) })));
   }
-  body.append(group('Okładka od zera', el('p', { class: 'note', text: 'Jasne tło, wzór, nazwa, rok i grafika na start – wszystko potem zmienisz. (Cofniesz to strzałką w górnym pasku.)' }),
+  body.append(group('Okładka od zera', el('p', { class: 'note', text: 'Jasne tło, wzór, nazwa i rok, a na środku puste pole na zdjęcie albo grafikę. (Cofniesz to strzałką w górnym pasku.)' }),
     el('button', { type: 'button', class: 'btn btn-small', text: 'Zacznij okładkę od zera', onClick: () => startBlankCover() })));
   body.append(group('Miasto lub region (opcjonalnie)', placeEditor()));
   body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
@@ -1985,7 +1973,7 @@ async function startFresh(dest, pages, coverId, lang = wantLang) {
   undoStack = []; redoStack = [];
   try { await document.fonts?.load(`20px Anton`); } catch {}
   fitCoverTitle();
-  if (coverId) await applyReadyCover(coverId); else await addStarterGraphic();
+  if (coverId) await applyReadyCover(coverId);
   if (wantPlace && !state.place) {
     state.place = { en: wantPlace, pl: wantPlace };
     ensureCountryLine();

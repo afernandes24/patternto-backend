@@ -140,6 +140,8 @@ function render() {
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka ${name}, ${st.pages} stron`);
   $('#bookCaption').textContent = `Twarda oprawa, ${st.pages} stron. Na okładce nazwa kraju i rok, w środku Twoje zdjęcia w wybranych układach.`;
   $('#startBtn').setAttribute('href', `${window.PT_OFFLINE_SITE ? '/edytor' : '/okladka'}?kraj=${st.dest}&strony=${st.pages}&jezyk=${st.lang}`);
+  // Okładka od zera: edytor bez gotowej okładki (jasne tło, kropeczki, nazwa, rok, puste pole na zdjęcie lub grafikę)
+  $('#ownBtn').setAttribute('href', `/edytor?kraj=${st.dest}&strony=${st.pages}&jezyk=${st.lang}${st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : ''}`);
   const year = new Date().getFullYear();
   $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
   renderPopular();
@@ -186,23 +188,13 @@ async function showReady() {
   const placeQ = st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : '';
   if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
   if (!n || st.place?.custom) {
-    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled', 'own-start'); $('#bookLabel').classList.remove('mock');
+    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); $('#bookLabel').classList.remove('mock');
     if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
-  // Ostatni slajd: okładka od zera (jasnoróżowa, z kropeczkami – tak samo zaczyna się w edytorze)
-  const total = n + 1;
-  st.ci = ((st.ci || 0) % total + total) % total;
-  nav.hidden = false;
-  $('#coverIdx').textContent = `${st.ci + 1} / ${total}`;
-  if (st.ci === n) {
-    img.hidden = true; cover.classList.remove('has-img', 'titled'); cover.classList.add('own-start'); $('#bookLabel').classList.remove('mock');
-    cover.style.background = '';
-    $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka od zera, ${COUNTRIES[code]}, ${st.pages} stron`);
-    if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
-    return;
-  }
-  cover.classList.remove('own-start');
+  st.ci = ((st.ci || 0) % n + n) % n;
+  nav.hidden = n < 2;
+  $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
   const c = list[st.ci];
   // Makieta 3D (książka pod kątem, widać grzbiet), a jeśli jej nie ma – płaski podgląd przodu
   const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;

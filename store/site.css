@@ -638,3 +638,9 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 .book .cover.own-start .year { font-family: 'DM Serif Display', serif; margin: 0 0 2px; }
 .book .cover.own-start .center { background: rgba(255,255,255,.7); border: 3px dashed #C47A8E; }
 .album-pick.is-own .album-pick-info > .small:first-child { padding-right: 40px; }
+/* Przycisk „Okładka od zera” */
+.own-btn { border: 2px dashed var(--accent-deep); background: var(--accent-soft); color: var(--ink) !important; font-weight: 700; }
+.own-btn:hover { background: #fff; }
+.ticket-stub .own-btn { margin-top: 8px; width: 100%; justify-content: center; }
+.albums-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 0; }
