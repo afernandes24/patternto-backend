@@ -168,6 +168,18 @@ function renderPlaces(list) {
   chip(`Cały kraj – ${COUNTRIES[st.dest]}`, !st.place, () => { st.place = null; st.ci = 0; $('#placeInput').hidden = true; render(); });
   places.forEach((p) => chip(placeLabel(p), st.place?.en === p.en && !st.place.custom, () => { st.place = { ...p }; st.ci = 0; $('#placeInput').hidden = true; render(); }));
   chip(st.place?.custom ? `Inne: ${st.place.en}` : 'Inne…', !!st.place?.custom, () => { const i = $('#placeInput'); i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); });
+  // Telefon: zamiast rzędu przycisków jedna lista rozwijana (te same opcje)
+  const sel = $('#placeSelect');
+  sel.innerHTML = '';
+  const opt = (v, t, on) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = on; sel.append(o); };
+  opt('', `Cały kraj – ${COUNTRIES[st.dest]}`, !st.place);
+  places.forEach((p, i) => opt(String(i), placeLabel(p), st.place?.en === p.en && !st.place.custom));
+  opt('inne', st.place?.custom ? `Inne: ${st.place.en}` : 'Inne miasto lub region…', !!st.place?.custom);
+  sel.onchange = () => {
+    const v = sel.value, i = $('#placeInput');
+    if (v === 'inne') { i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); return; }
+    st.place = v === '' ? null : { ...places[Number(v)] }; st.ci = 0; i.hidden = true; render();
+  };
 }
 $('#placeInput').addEventListener('change', (e) => {
   const v = e.target.value.trim().slice(0, 40);
