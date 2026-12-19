@@ -13,6 +13,7 @@ import { existsSync }       from 'fs';
 import fs                   from 'fs/promises';
 import path                 from 'path';
 import crypto               from 'crypto';
+import sharp                from 'sharp';
 import { fileURLToPath }    from 'url';
 import { cors, requireCaller, rateLimit, guardPageRequests } from './security.js';
 import { shopApi, mediaUploadDir } from './shop-api.js';
@@ -141,9 +142,38 @@ app.use('/store/vendor', express.static(path.join(__dirname, 'node_modules', '@s
 app.get('/store/vendor/heic-to.js', (_req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'heic-to', 'dist', 'iife', 'heic-to.js'), { maxAge: '7d' }));
 // API sklepu: kontakt, cennik, rabaty, panel admina
 app.use(shopApi({ dataDir: DATA_DIR, assetsDir: path.join(__dirname, 'assets') }));
+// Lekkie wersje wzorów i grafik do edytora (oryginały mają po kilka–kilkanaście MB i idą tylko do druku).
+// /assets/min/<wzory|okladki|stickers>/<s|m>/<plik>  ->  WEBP: s = miniatura 320 px, m = podgląd 1800 px.
+// Robione raz na żądanie i trzymane na Volume (DATA_DIR/miniatury); nazwa pliku z hashem, więc cache „na zawsze”.
+const MIN_KINDS = { wzory: 'wzory', okladki: 'okladki', stickers: 'stickers' };
+const MIN_SIZES = { s: 320, m: 1800 };
+const minJobs = new Map();
+app.get('/assets/min/:kind/:size/:name', async (req, res) => {
+  const { kind, size, name } = req.params;
+  if (!MIN_KINDS[kind] || !MIN_SIZES[size] || !/^[\w.\- ]+\.(png|jpe?g|webp)$/i.test(name) || name.includes('..')) return res.sendStatus(404);
+  const src = [mediaUploadDir(DATA_DIR, kind), path.join(__dirname, 'assets', kind)].map((d) => path.join(d, name)).find((f) => existsSync(f));
+  if (!src) return res.sendStatus(404);
+  const out = path.join(DATA_DIR, 'miniatury', kind, size, name.replace(/\.[a-z]+$/i, '.webp'));
+  try {
+    if (!existsSync(out)) {
+      if (!minJobs.has(out)) {
+        minJobs.set(out, (async () => {
+          await fs.mkdir(path.dirname(out), { recursive: true });
+          const tmp = out + '.' + process.pid + '.tmp';
+          await sharp(src, { limitInputPixels: false }).resize({ width: MIN_SIZES[size], height: MIN_SIZES[size], fit: 'inside', withoutEnlargement: true })
+            .webp({ quality: size === 's' ? 70 : 82, alphaQuality: 90 }).toFile(tmp);
+          await fs.rename(tmp, out);
+        })().finally(() => minJobs.delete(out)));
+      }
+      await minJobs.get(out);
+    }
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.type('image/webp').sendFile(out);
+  } catch (err) { console.error('miniatura', name, err.message); res.redirect(`/assets/${kind}/${encodeURIComponent(name)}`); }
+});
 // Wzory i grafiki wgrane z panelu admina (Railway Volume) – pod tymi samymi adresami co pliki z repo
-app.use('/assets/wzory', express.static(mediaUploadDir(DATA_DIR, 'wzory')));
-app.use('/assets/okladki', express.static(mediaUploadDir(DATA_DIR, 'okladki')));
+app.use('/assets/wzory', express.static(mediaUploadDir(DATA_DIR, 'wzory'), { maxAge: '1d' }));
+app.use('/assets/okladki', express.static(mediaUploadDir(DATA_DIR, 'okladki'), { maxAge: '1d' }));
 app.use('/assets/gotowe-okladki', express.static(mediaUploadDir(DATA_DIR, 'gotowe-okladki'), { maxAge: '7d' }));
 app.use('/store', express.static(STORE_DIR, { maxAge: '5m' }));
 
@@ -214,7 +244,7 @@ app.get('/api/media/:kind', async (req, res) => {
 
 // ── Static assets (logo, stickers) ──────────────────────────────────────────
 // Served at https://<railway-domain>/assets/... — used by the editor frontend
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { maxAge: '1h' }));
 
 // ── POST /api/generate-pdf ────────────────────────────────────────────────────
 app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {

@@ -255,6 +255,8 @@ async function processFile(file) {
 const media = { naklejki: [], wzory: [], okladki: [] };
 const MEDIA_DIR = { naklejki: 'stickers', wzory: 'wzory', okladki: 'okladki' };
 const mediaSrc = (kind, name) => (window.PT_MEDIA ? window.PT_MEDIA[kind]?.[name] || '' : `${API_BASE}/assets/${MEDIA_DIR[kind]}/${encodeURIComponent(name)}`);
+// Lżejsze wersje do edytora (WEBP z serwera): 's' – miniatury w siatkach, 'm' – podgląd na okładce. Druk zawsze z oryginału.
+const lightSrc = (kind, name, size) => (window.PT_MEDIA || !/\.(png|jpe?g|webp)$/i.test(name) ? mediaSrc(kind, name) : `${API_BASE}/assets/min/${MEDIA_DIR[kind]}/${size}/${encodeURIComponent(name)}`);
 // Wzory szersze niż FULL_PATTERN_PX (np. eksport z Canvy na całą okładkę) nie są powtarzane,
 // tylko rozciągane raz na całą okładkę – inaczej na łączeniach kafelków widać „szwy”.
 const FULL_PATTERN_PX = 2000;
@@ -456,7 +458,7 @@ function buildPage(key, opts) {
   const isCover = key === 'cover';
   const root = el('div', { class: 'pg' + (isCover ? ' cover' : ''), style: { width: mm(w), height: mm(h), backgroundColor: page.bg } });
   if (isCover && page.pattern) {
-    const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : mediaSrc('wzory', page.pattern);
+    const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : lightSrc('wzory', page.pattern, opts.mode === 'thumb' ? 's' : 'm');
     const full = isFullPattern(page.pattern);
     const g = coverGeom(state.pages.length);
     const fb = full ? fullPatternBox(page.pattern, w, h, page.patternZoom, g.back + g.sp / 2) : null;
@@ -496,7 +498,7 @@ function buildEl(e, opts) {
       }
     } else if (e.graphic) {
       box.classList.add('graphic');
-      const src = print ? opts.printMedia.get('okladki/' + e.graphic) : mediaSrc('okladki', e.graphic);
+      const src = print ? opts.printMedia.get('okladki/' + e.graphic) : lightSrc('okladki', e.graphic, 'm');
       box.append(el('img', { src, alt: '', draggable: 'false', style: { left: 0, top: 0, width: '100%', height: '100%', objectFit: 'cover' } }));
     } else {
       if (print || opts.mode === 'view') return null;
@@ -525,7 +527,7 @@ function buildEl(e, opts) {
   if (e.type === 'shape') box.innerHTML = shapeSvg(e.shape, e.color, (e.opacity ?? 100) / 100);
   if (e.type === 'sticker') {
     const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki';
-    const src = print ? opts.printMedia.get(lib + '/' + e.src) : mediaSrc(lib, e.src);
+    const src = print ? opts.printMedia.get(lib + '/' + e.src) : lightSrc(lib, e.src, 'm');
     box.append(el('img', { src, alt: '', draggable: 'false' }));
   }
   return box;
@@ -1055,7 +1057,7 @@ function renderElementPanel(body, e) {
       media.okladki.forEach((name) => grid.append(el('button', {
         type: 'button', 'aria-pressed': String(e.graphic === name), 'aria-label': `Grafika ${name}`,
         onClick: () => mutate(() => { e.graphic = name; e.photo = null; }),
-      }, el('img', { src: mediaSrc('okladki', name), alt: '', loading: 'lazy' }))));
+      }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
       body.append(group('Wybierz grafikę', grid));
     } else if (e.photo) {
       body.append(group('Kadr',
@@ -1201,7 +1203,7 @@ function renderCoverPanel(body) {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
     style: { backgroundColor: c.bg, position: 'relative' },
     onClick: () => mutate(() => { c.pattern = name; const d = patternMM(name); if (d) c.patternSize = d; else if (c.patternSize > 150) c.patternSize = 40; }),
-  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(mediaSrc('wzory', name), c.patternColor, '50% auto', 1, isFullPattern(name)) } }))));
+  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(lightSrc('wzory', name, 's'), c.patternColor, isFullPattern(name) ? 'cover' : '50% auto', 1, isFullPattern(name)) } }))));
   const wz = group('Wzór okładki', chips, grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
@@ -1244,7 +1246,7 @@ function graphicsGrid(active, onPick) {
   if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
   media.okladki.forEach((name) => grid.append(el('button', {
     type: 'button', 'aria-pressed': String(active === name), 'aria-label': `Grafika ${name}`, onClick: () => onPick(name),
-  }, el('img', { src: mediaSrc('okladki', name), alt: '', loading: 'lazy' }))));
+  }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
   return grid;
 }
 function imageRatio(src) {
@@ -1252,7 +1254,7 @@ function imageRatio(src) {
 }
 async function addGraphic(name) {
   const g = coverGeom(state.pages.length);
-  const ratio = await imageRatio(mediaSrc('okladki', name));
+  const ratio = await imageRatio(lightSrc('okladki', name, 's'));
   let w = 120, h = w * ratio;
   if (h > 170) { h = 170; w = h / ratio; }
   const e = makeEl({ type: 'sticker', lib: 'okladki', src: name, x: r1(g.frontX + g.visW / 2 - w / 2), y: r1(COVER_H * 0.62 - h / 2), w: r1(w), h: r1(h) });
@@ -1261,7 +1263,7 @@ async function addGraphic(name) {
   renderStage(); renderPanel();
 }
 async function replaceGraphic(e, name) {
-  const ratio = await imageRatio(mediaSrc('okladki', name));
+  const ratio = await imageRatio(lightSrc('okladki', name, 's'));
   mutate(() => { const cx = e.x + e.w / 2, cy = e.y + e.h / 2; const area = e.w * e.h; e.w = r1(Math.sqrt(area / ratio)); e.h = r1(e.w * ratio); e.x = r1(cx - e.w / 2); e.y = r1(cy - e.h / 2); e.src = name; });
   renderStage(); renderPanel();
 }
@@ -1390,7 +1392,7 @@ function renderExtras() {
   if (!media.naklejki.length) grid.append(el('p', { class: 'note', text: 'Brak naklejek.' }));
   media.naklejki.forEach((name) => grid.append(el('button', {
     type: 'button', class: 'sticker-btn', 'aria-label': `Naklejka ${name}`, onClick: () => addElement('sticker', { src: name }),
-  }, el('img', { src: mediaSrc('naklejki', name), alt: '', loading: 'lazy' }))));
+  }, el('img', { src: lightSrc('naklejki', name, 's'), alt: '', loading: 'lazy' }))));
 }
 
 // ── Zdjęcia: wgrywanie i lista ───────────────────────────────────────────────
