@@ -1,18 +1,28 @@
 /* PatternTo – strona główna: wybór kierunku i liczby stron */
 (() => {
 'use strict';
-const { COUNTRIES, coverName, coverColor, price, formatPrice, norm, postmark } = window.PT;
+const { COUNTRIES, COUNTRIES_EN, KRAJE, coverName, coverColor, price, formatPrice, norm, postmark } = window.PT;
 const $ = (s) => document.querySelector(s);
 const POPULAR = ['GR', 'HR', 'IT', 'ES', 'PT', 'ME', 'NO'];
 const st = { dest: 'GR', pages: 40, lang: 'en', active: -1, matches: [] };
 
 // ── Mapka ────────────────────────────────────────────────────────────────────
+// Mapa kontynentu wybranego kraju: Europa (europe.json) albo store/mapa-<af|as|na|sa|oc>.json
+const CONT_NAME = { eu: 'Europy', af: 'Afryki', as: 'Azji', na: 'Ameryki Północnej', sa: 'Ameryki Południowej', oc: 'Australii i Oceanii' };
+const contOf = (code) => (KRAJE[code] && KRAJE[code][2]) || 'eu';
+const mapCache = {};
+let mapShown = null;
 async function loadMap() {
-  let data = window.PT_EUROPE;
+  const cont = contOf(st.dest);
+  if (mapShown === cont) { paintMap(); return; }
+  let data = cont === 'eu' ? window.PT_EUROPE : null;
   if (!data) {
-    try { data = await (await fetch('/store/europe.json')).json(); } catch { return; }
+    try { data = mapCache[cont] || (mapCache[cont] = await (await fetch(cont === 'eu' ? '/store/europe.json' : `/store/mapa-${cont}.json`)).json()); } catch { return; }
   }
+  if (contOf(st.dest) !== cont) return;          // w międzyczasie wybrano inny kontynent
+  mapShown = cont;
   const svg = $('#miniMap');
+  svg.replaceChildren();
   const ns = 'http://www.w3.org/2000/svg';
   const add = (d, code) => {
     const p = document.createElementNS(ns, 'path');
@@ -25,7 +35,7 @@ async function loadMap() {
   };
   data.bg.forEach((d) => add(d));
   Object.entries(data.countries).forEach(([c, d]) => add(d, c));
-  // Małe kraje (Monako, Watykan, Malta…) – kropka na mapie
+  // Małe kraje i wyspy (Monako, Malediwy, Karaiby…) – kropka na mapie
   Object.entries(data.points || {}).forEach(([c, [x, y]]) => {
     const dot = document.createElementNS(ns, 'circle');
     dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '7');
@@ -36,12 +46,13 @@ async function loadMap() {
   paintMap();
 }
 function paintMap() {
+  if (mapShown !== contOf(st.dest)) { loadMap(); return; }
   document.querySelectorAll('#miniMap [data-code]').forEach((p) => {
     const on = p.dataset.code === st.dest;
     p.setAttribute('fill', on ? (p.dataset.dot ? '#C47A8E' : '#EBA7B8') : '#E9D8CF');
     if (p.dataset.dot) p.style.display = on ? '' : 'none';
   });
-  $('#miniMap').setAttribute('aria-label', `Mapa Europy, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
+  $('#miniMap').setAttribute('aria-label', `Mapa ${CONT_NAME[mapShown] || 'świata'}, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }
 
 // ── Wyszukiwarka ─────────────────────────────────────────────────────────────
@@ -50,9 +61,12 @@ const list = $('#destSuggest');
 function showSuggest() {
   const q = norm(input.value.trim());
   if (!q) { hideSuggest(); return; }
+  // Szukamy po nazwie polskiej, angielskiej i aliasach (np. „Dubaj” → Emiraty, „Bali” → Indonezja)
+  const hay = (k, n) => [n, COUNTRIES_EN[k], ...((KRAJE[k] && KRAJE[k][3]) || [])].map(norm);
+  const pos = (k, n) => Math.min(...hay(k, n).map((h) => { const i = h.indexOf(q); return i < 0 ? 999 : i; }));
   st.matches = Object.entries(COUNTRIES)
-    .filter(([, n]) => norm(n).includes(q))
-    .sort((a, b) => norm(a[1]).indexOf(q) - norm(b[1]).indexOf(q) || a[1].localeCompare(b[1], 'pl'))
+    .filter(([k, n]) => pos(k, n) < 999)
+    .sort((a, b) => pos(a[0], a[1]) - pos(b[0], b[1]) || a[1].localeCompare(b[1], 'pl'))
     .slice(0, 6);
   st.active = st.matches.length ? 0 : -1;
   list.innerHTML = '';
@@ -200,8 +214,9 @@ async function showReady() {
   const placeQ = st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : '';
   if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
   if (!n || st.place?.custom) {
-    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); $('#bookLabel').classList.remove('mock');
-    if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
+    // Brak gotowych okładek: podgląd jak „okładka od zera” (jasny róż, kropeczki, rok nad nazwą) i od razu do edytora
+    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); cover.classList.toggle('own-start', !n); $('#bookLabel').classList.remove('mock');
+    if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', n ? `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}` : `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
   st.ci = ((st.ci || 0) % n + n) % n;
@@ -212,7 +227,7 @@ async function showReady() {
   const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;
   img.src = mock || (st.lang === 'pl' ? (c.urlPl || c.url) : c.url); img.hidden = false;
   $('#bookLabel').classList.toggle('mock', !!mock);
-  cover.classList.add('has-img');
+  cover.classList.add('has-img'); cover.classList.remove('own-start');
   cover.classList.toggle('titled', !!c.hasTitle);
   cover.style.background = c.bg || coverColor(code);
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${c.place ? placeLabel(c.place) + ', ' : ''}${COUNTRIES[code]}, ${st.pages} stron`);

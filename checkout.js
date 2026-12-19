@@ -20,7 +20,9 @@ import { codeDiscount, codeValid } from './growth/core.js';
 import { channelOf, parseTouch, geoFromReq, visitorHash } from './growth/stats.js';
 import { recordLedger } from './growth/ledger.js';
 
-const COUNTRIES_PL = { AL: 'Albania', AD: 'Andora', GE: 'Gruzja', AT: 'Austria', BE: 'Belgia', BY: 'Białoruś', BA: 'Bośnia i Hercegowina', BG: 'Bułgaria', HR: 'Chorwacja', CY: 'Cypr', ME: 'Czarnogóra', CZ: 'Czechy', DK: 'Dania', EE: 'Estonia', FI: 'Finlandia', FR: 'Francja', GR: 'Grecja', ES: 'Hiszpania', NL: 'Holandia', IE: 'Irlandia', IS: 'Islandia', XK: 'Kosowo', LI: 'Liechtenstein', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MK: 'Macedonia Północna', MT: 'Malta', MD: 'Mołdawia', MC: 'Monako', DE: 'Niemcy', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RU: 'Rosja', RO: 'Rumunia', SM: 'San Marino', RS: 'Serbia', SK: 'Słowacja', SI: 'Słowenia', CH: 'Szwajcaria', SE: 'Szwecja', TR: 'Turcja', UA: 'Ukraina', VA: 'Watykan', HU: 'Węgry', GB: 'Wielka Brytania', IT: 'Włochy' };
+// Kraje albumów: baza świata ze store/kraje.json (nazwa PL)
+import { readFileSync } from 'fs';
+const COUNTRIES_PL = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('./store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]]));
 // Kraje dostawy (Gelato drukuje i wysyła w całej UE i kilku krajach obok)
 const SHIP_TO = ['PL', 'DE', 'CZ', 'SK', 'AT', 'LT', 'LV', 'EE', 'FR', 'IT', 'ES', 'PT', 'NL', 'BE', 'LU', 'IE', 'DK', 'SE', 'FI', 'HU', 'RO', 'BG', 'HR', 'SI', 'GR', 'CY', 'MT', 'NO', 'CH', 'GB'];
 const MIN_PAGES = 30, MAX_PAGES = 100, MAX_ITEMS = 10;

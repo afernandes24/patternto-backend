@@ -10,7 +10,9 @@ export const zl = (g) => `${(Number(g || 0) / 100).toFixed(2).replace('.', ',')}
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || ''));
 export const H = 36e5;
 
-export const COUNTRIES_PL = { AL: 'Albania', AD: 'Andora', GE: 'Gruzja', AT: 'Austria', BE: 'Belgia', BY: 'Białoruś', BA: 'Bośnia i Hercegowina', BG: 'Bułgaria', HR: 'Chorwacja', CY: 'Cypr', ME: 'Czarnogóra', CZ: 'Czechy', DK: 'Dania', EE: 'Estonia', FI: 'Finlandia', FR: 'Francja', GR: 'Grecja', ES: 'Hiszpania', NL: 'Holandia', IE: 'Irlandia', IS: 'Islandia', XK: 'Kosowo', LI: 'Liechtenstein', LT: 'Litwa', LU: 'Luksemburg', LV: 'Łotwa', MK: 'Macedonia Północna', MT: 'Malta', MD: 'Mołdawia', MC: 'Monako', DE: 'Niemcy', NO: 'Norwegia', PL: 'Polska', PT: 'Portugalia', RU: 'Rosja', RO: 'Rumunia', SM: 'San Marino', RS: 'Serbia', SK: 'Słowacja', SI: 'Słowenia', CH: 'Szwajcaria', SE: 'Szwecja', TR: 'Turcja', UA: 'Ukraina', VA: 'Watykan', HU: 'Węgry', GB: 'Wielka Brytania', IT: 'Włochy', US: 'USA' };
+import { readFileSync } from 'fs';
+// Nazwy krajów (PL) – baza świata ze store/kraje.json
+export const COUNTRIES_PL = { ...Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('../store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]])), US: 'USA' };
 // Kraje w dopełniaczu – „Album z Włoch”
 export const COUNTRY_GEN = { AL: 'Albanii', AD: 'Andory', AT: 'Austrii', BE: 'Belgii', BA: 'Bośni i Hercegowiny', BG: 'Bułgarii', HR: 'Chorwacji', CY: 'Cypru', ME: 'Czarnogóry', CZ: 'Czech', DK: 'Danii', EE: 'Estonii', FI: 'Finlandii', FR: 'Francji', GR: 'Grecji', ES: 'Hiszpanii', NL: 'Holandii', IE: 'Irlandii', IS: 'Islandii', LT: 'Litwy', LU: 'Luksemburga', LV: 'Łotwy', MK: 'Macedonii Północnej', MT: 'Malty', MC: 'Monako', DE: 'Niemiec', NO: 'Norwegii', PL: 'Polski', PT: 'Portugalii', RO: 'Rumunii', RS: 'Serbii', SK: 'Słowacji', SI: 'Słowenii', CH: 'Szwajcarii', SE: 'Szwecji', TR: 'Turcji', HU: 'Węgier', GB: 'Wielkiej Brytanii', IT: 'Włoch' };
 

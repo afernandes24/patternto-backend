@@ -53,7 +53,7 @@ function spineMm(pages) {
 }
 const coverW = (pages) => 472 + spineMm(pages);
 
-const COUNTRIES = {
+const COUNTRIES_OLD = {
   AL: 'Albania', AT: 'Austria', BA: 'Bośnia i Hercegowina', BE: 'Belgia', BG: 'Bułgaria', CH: 'Szwajcaria',
   CY: 'Cypr', CZ: 'Czechy', DE: 'Niemcy', DK: 'Dania', EE: 'Estonia', ES: 'Hiszpania', FI: 'Finlandia',
   FR: 'Francja', GB: 'Wielka Brytania', GR: 'Grecja', HR: 'Chorwacja', HU: 'Węgry', IE: 'Irlandia',
@@ -62,7 +62,7 @@ const COUNTRIES = {
   RS: 'Serbia', SE: 'Szwecja', SI: 'Słowenia', SK: 'Słowacja', TR: 'Turcja', UA: 'Ukraina', XK: 'Kosowo', GE: 'Gruzja',
   AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
-const COUNTRIES_EN = {
+const COUNTRIES_EN_OLD = {
   AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CH: 'Switzerland',
   CY: 'Cyprus', CZ: 'Czech Republic', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
   FR: 'France', GB: 'United Kingdom', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland',
@@ -71,6 +71,11 @@ const COUNTRIES_EN = {
   RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo', GE: 'Georgia',
   AD: 'Andorra', BY: 'Belarus', LI: 'Liechtenstein', MC: 'Monaco', MT: 'Malta', RU: 'Russia', SM: 'San Marino', VA: 'Vatican',
 };
+// Baza krajów świata: store/kraje.js (window.PT_KRAJE = { kod: [PL, EN, kontynent, aliasy] }).
+// Bez niej (stara strona w pamięci przeglądarki) zostaje dawna lista europejska.
+const KRAJE = window.PT_KRAJE || Object.fromEntries(Object.keys(COUNTRIES_OLD).map((k) => [k, [COUNTRIES_OLD[k], COUNTRIES_EN_OLD[k], 'eu', []]]));
+const COUNTRIES = Object.fromEntries(Object.entries(KRAJE).map(([k, v]) => [k, v[0]]));
+const COUNTRIES_EN = Object.fromEntries(Object.entries(KRAJE).map(([k, v]) => [k, v[1]]));
 // Napis na okładce i grzbiecie: po angielsku (domyślnie) albo po polsku – state.lang
 const coverName = (dest = state.dest, lang = state.lang) => (lang === 'pl' ? COUNTRIES[dest] : COUNTRIES_EN[dest] || COUNTRIES[dest]);
 // Miasto / region (np. Seville / Sewilla): duży napis na okładce i grzbiecie; nazwa kraju idzie do podpisu pod nim

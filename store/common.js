@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 
-const COUNTRIES = {
+const COUNTRIES_OLD = {
   AL: 'Albania', AT: 'Austria', BA: 'Bośnia i Hercegowina', BE: 'Belgia', BG: 'Bułgaria', CH: 'Szwajcaria',
   CY: 'Cypr', CZ: 'Czechy', DE: 'Niemcy', DK: 'Dania', EE: 'Estonia', ES: 'Hiszpania', FI: 'Finlandia',
   FR: 'Francja', GB: 'Wielka Brytania', GR: 'Grecja', HR: 'Chorwacja', HU: 'Węgry', IE: 'Irlandia',
@@ -13,7 +13,7 @@ const COUNTRIES = {
   AD: 'Andora', BY: 'Białoruś', LI: 'Liechtenstein', MC: 'Monako', MT: 'Malta', RU: 'Rosja', SM: 'San Marino', VA: 'Watykan',
 };
 // Nazwa kraju na okładce: domyślnie po angielsku, na życzenie po polsku
-const COUNTRIES_EN = {
+const COUNTRIES_EN_OLD = {
   AL: 'Albania', AT: 'Austria', BA: 'Bosnia and Herzegovina', BE: 'Belgium', BG: 'Bulgaria', CH: 'Switzerland',
   CY: 'Cyprus', CZ: 'Czech Republic', DE: 'Germany', DK: 'Denmark', EE: 'Estonia', ES: 'Spain', FI: 'Finland',
   FR: 'France', GB: 'United Kingdom', GR: 'Greece', HR: 'Croatia', HU: 'Hungary', IE: 'Ireland',
@@ -22,6 +22,11 @@ const COUNTRIES_EN = {
   RS: 'Serbia', SE: 'Sweden', SI: 'Slovenia', SK: 'Slovakia', TR: 'Turkey', UA: 'Ukraine', XK: 'Kosovo', GE: 'Georgia',
   AD: 'Andorra', BY: 'Belarus', LI: 'Liechtenstein', MC: 'Monaco', MT: 'Malta', RU: 'Russia', SM: 'San Marino', VA: 'Vatican',
 };
+// Baza krajów świata: store/kraje.js (window.PT_KRAJE = { kod: [PL, EN, kontynent, aliasy] }).
+// Bez niej (stara strona w pamięci przeglądarki) zostaje dawna lista europejska.
+const KRAJE = window.PT_KRAJE || Object.fromEntries(Object.keys(COUNTRIES_OLD).map((k) => [k, [COUNTRIES_OLD[k], COUNTRIES_EN_OLD[k], 'eu', []]]));
+const COUNTRIES = Object.fromEntries(Object.entries(KRAJE).map(([k, v]) => [k, v[0]]));
+const COUNTRIES_EN = Object.fromEntries(Object.entries(KRAJE).map(([k, v]) => [k, v[1]]));
 const coverName = (code, lang) => (lang === 'pl' ? COUNTRIES[code] : COUNTRIES_EN[code] || COUNTRIES[code]);
 // Ta sama kolejność i kolory co w edytorze – okładka w podglądzie wygląda tak samo
 const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
@@ -160,7 +165,7 @@ async function getSession() {
   return data.session;
 }
 
-window.PT = { COUNTRIES, COUNTRIES_EN, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
+window.PT = { COUNTRIES, COUNTRIES_EN, KRAJE, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
 
 const start = () => { renderChrome(); loadPrices(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
