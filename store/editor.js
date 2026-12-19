@@ -625,6 +625,10 @@ function drawSelection() {
   const e = findEl(selected);
   if (!e) { selected = null; return; }
   const sel = el('div', { class: 'sel-box', style: { left: mm(e.x), top: mm(e.y), width: mm(e.w), height: mm(e.h), transform: e.rot ? `rotate(${e.rot}deg)` : '' } });
+  // Uchwyty mają stałą wielkość na ekranie (na dotyku większe), niezależnie od powiększenia
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  sel.style.setProperty('--hs', `${Math.max(4.5, (coarse ? 16 : 10) / stageScale).toFixed(2)}mm`);
+  stagePage.querySelector(`.el[data-id="${CSS.escape(e.id)}"]`)?.classList.add('touch-grab');
   if (editingText !== e.id) {
     if (e.type === 'photo' && e.photo) sel.append(el('span', { class: 'h h-move', 'data-handle': 'move', title: 'Przesuń ramkę', 'aria-hidden': 'true' }));
     ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach((d) => sel.append(el('span', { class: `h h-${d}`, 'data-handle': d, 'aria-hidden': 'true' })));
@@ -719,12 +723,12 @@ function onPointerDown(ev) {
 
   // Klik w samo zdjęcie: przesuwanie zdjęcia w środku ramki (kadr). Ramkę przesuwa uchwyt nad nią.
   if (e.type === 'photo' && e.photo) {
-    if (selected !== e.id) { selected = e.id; photoTarget = null; showTab('page'); renderStage(); renderPanel(); }
+    if (selected !== e.id) { selected = e.id; photoTarget = null; showTab('page'); renderStage(); renderPanel(); if (ev.pointerType === 'touch') return; }
     drag = { type: 'pan', moved: false, id: e.id, x0: ev.clientX, y0: ev.clientY, ox0: e.ox || 0, oy0: e.oy || 0, before: JSON.stringify(state) };
     return startDrag(ev);
   }
   const wasSelected = selected === e.id;
-  if (!wasSelected) { selected = e.id; photoTarget = null; showTab('page'); renderStage(); renderPanel(); }
+  if (!wasSelected) { selected = e.id; photoTarget = null; showTab('page'); renderStage(); renderPanel(); if (ev.pointerType === 'touch') return; }
   drag = { type: 'move', id: e.id, x0: ev.clientX, y0: ev.clientY, s0: { x: e.x, y: e.y }, before: JSON.stringify(state), wasSelected, moved: false };
   startDrag(ev);
 }
@@ -738,12 +742,18 @@ function onDblClick(ev) {
 
 function startDrag(ev) {
   ev.preventDefault();
+  drag.pid = ev.pointerId;
+  // Strona edytora jest przerysowywana przy każdym ruchu – przechwyt na stałym kontenerze,
+  // żeby dotyk (zwłaszcza Safari) nie zgubił się po usunięciu elementu spod palca
+  try { $('#stageBox').setPointerCapture(ev.pointerId); } catch {}
   window.addEventListener('pointermove', onPointerMove);
-  window.addEventListener('pointerup', onPointerUp, { once: true });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
 }
 
 function onPointerMove(ev) {
-  if (!drag) return;
+  if (!drag || ev.pointerId !== drag.pid) return;
+  if (ev.pointerType === 'touch') ev.preventDefault();
   const dx = (ev.clientX - drag.x0) / stageScale;
   const dy = (ev.clientY - drag.y0) / stageScale;
   const e = findEl(drag.id);
@@ -799,8 +809,11 @@ function onPointerMove(ev) {
   renderStage();
 }
 
-function onPointerUp() {
+function onPointerUp(ev) {
+  if (drag && ev && ev.pointerId !== drag.pid) return;
   window.removeEventListener('pointermove', onPointerMove);
+  window.removeEventListener('pointerup', onPointerUp);
+  window.removeEventListener('pointercancel', onPointerUp);
   if (!drag) return;
   if (snapLines.length) { snapLines = []; stagePage?.querySelectorAll('.snap-line').forEach((n) => n.remove()); }
   const d = drag;

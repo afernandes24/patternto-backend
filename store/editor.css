@@ -244,15 +244,19 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .editing .el .lowres { position: absolute; right: 2mm; top: 2mm; background: var(--warn); color: #fff; font-size: 3mm; padding: .8mm 2mm; border-radius: 4mm; pointer-events: none; }
 .sel-box { position: absolute; outline: .6mm solid var(--accent-deep); pointer-events: none; z-index: 20; transform-origin: center; }
 .sel-box.crop { outline-style: dashed; }
-.sel-box .h { position: absolute; width: 4.5mm; height: 4.5mm; background: #fff; border: .6mm solid var(--accent-deep); border-radius: 1mm; pointer-events: auto; }
-.sel-box .h-nw { left: -2.25mm; top: -2.25mm; cursor: nwse-resize; }
-.sel-box .h-ne { right: -2.25mm; top: -2.25mm; cursor: nesw-resize; }
-.sel-box .h-se { right: -2.25mm; bottom: -2.25mm; cursor: nwse-resize; }
-.sel-box .h-sw { left: -2.25mm; bottom: -2.25mm; cursor: nesw-resize; }
-.sel-box .h-n { left: calc(50% - 2.25mm); top: -2.25mm; cursor: ns-resize; border-radius: 50%; }
-.sel-box .h-s { left: calc(50% - 2.25mm); bottom: -2.25mm; cursor: ns-resize; border-radius: 50%; }
-.sel-box .h-e { right: -2.25mm; top: calc(50% - 2.25mm); cursor: ew-resize; border-radius: 50%; }
-.sel-box .h-w { left: -2.25mm; top: calc(50% - 2.25mm); cursor: ew-resize; border-radius: 50%; }
+.sel-box { --hs: 4.5mm; }
+.sel-box .h { position: absolute; width: var(--hs); height: var(--hs); background: #fff; border: calc(var(--hs) * .13) solid var(--accent-deep); border-radius: 22%; pointer-events: auto; touch-action: none; }
+.sel-box .h::after { content: ''; position: absolute; inset: calc(var(--hs) * -.6); }
+.sel-box .h-nw { left: calc(var(--hs) / -2); top: calc(var(--hs) / -2); cursor: nwse-resize; }
+.sel-box .h-ne { right: calc(var(--hs) / -2); top: calc(var(--hs) / -2); cursor: nesw-resize; }
+.sel-box .h-se { right: calc(var(--hs) / -2); bottom: calc(var(--hs) / -2); cursor: nwse-resize; }
+.sel-box .h-sw { left: calc(var(--hs) / -2); bottom: calc(var(--hs) / -2); cursor: nesw-resize; }
+.sel-box .h-n { left: calc(50% - var(--hs) / 2); top: calc(var(--hs) / -2); cursor: ns-resize; border-radius: 50%; }
+.sel-box .h-s { left: calc(50% - var(--hs) / 2); bottom: calc(var(--hs) / -2); cursor: ns-resize; border-radius: 50%; }
+.sel-box .h-e { right: calc(var(--hs) / -2); top: calc(50% - var(--hs) / 2); cursor: ew-resize; border-radius: 50%; }
+.sel-box .h-w { left: calc(var(--hs) / -2); top: calc(50% - var(--hs) / 2); cursor: ew-resize; border-radius: 50%; }
+/* zaznaczony element: palec przesuwa element, nie stronę */
+.editing .el.touch-grab { touch-action: none; }
 
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .panel-head h2 { margin: 0; font-size: 18px; }
@@ -283,8 +287,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .shape-btn[aria-pressed="true"] { border: 3px solid var(--accent-deep); }
 
 /* Uchwyt do przesuwania ramki (klik w zdjęcie przesuwa zdjęcie w środku) */
-.sel-box .h-move { left: calc(50% - 8mm); top: -15mm; width: 16mm; height: 10mm; border-radius: 5mm; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: move; background: #F2BCC9; display: flex; align-items: center; justify-content: center; }
-.sel-box .h-move::before { content: ''; width: 7mm; height: 7mm; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2345332E' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3'/%3E%3C/svg%3E"); }
+.sel-box .h-move { left: calc(50% - var(--hs) * 1.8); top: calc(var(--hs) * -3.3); width: calc(var(--hs) * 3.6); height: calc(var(--hs) * 2.2); border-radius: var(--hs); border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: move; background: #F2BCC9; display: flex; align-items: center; justify-content: center; }
+.sel-box .h-move::before { content: ''; width: calc(var(--hs) * 1.5); height: calc(var(--hs) * 1.5); background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2345332E' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3'/%3E%3C/svg%3E"); }
 .el-photo.can-pan { cursor: grab; }
 .el-photo.can-pan:active { cursor: grabbing; }
 /* Paleta kolorów */
