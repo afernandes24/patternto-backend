@@ -165,7 +165,7 @@
   "bg": "#FFE7F2",
   "design": {
    "bg": "#FFE7F2",
-   "pattern": "c-b422d37142.png",
+   "pattern": "c-4a3d3cad3f.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": "#FFFFFF",
@@ -427,7 +427,7 @@
   "bg": "#F6EEE4",
   "design": {
    "bg": "#F6EEE4",
-   "pattern": "c-f326f521e1.png",
+   "pattern": "c-29066fcae5.png",
    "patternSize": 40,
    "patternOpacity": 15,
    "patternColor": "#5E5040",
@@ -531,7 +531,7 @@
   "bg": "#F7F1EB",
   "design": {
    "bg": "#F7F1EB",
-   "pattern": "c-e1945a2632.png",
+   "pattern": "c-d8f3c0580f.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": "#FFFAF7",
@@ -761,7 +761,7 @@
   "bg": "#EDE5C7",
   "design": {
    "bg": "#EDE5C7",
-   "pattern": "c-f01f0c9e5a.png",
+   "pattern": "c-c3f1b31301.png",
    "patternSize": 40,
    "patternOpacity": 10,
    "patternColor": "#41726E",
@@ -1073,7 +1073,7 @@
   "bg": "#F8E3C4",
   "design": {
    "bg": "#F8E3C4",
-   "pattern": "c-7c4ab95aeb.png",
+   "pattern": "c-2c58ff5627.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": "#F0D4AC",
@@ -1217,7 +1217,7 @@
   "bg": "#9FA73B",
   "design": {
    "bg": "#9FA73B",
-   "pattern": "c-3c5f0a92e4.png",
+   "pattern": "c-2c58ff5627.png",
    "patternSize": 40,
    "patternOpacity": 52,
    "patternColor": "#BFCC60",
@@ -1417,7 +1417,7 @@
   "bg": "#DBBD95",
   "design": {
    "bg": "#DBBD95",
-   "pattern": "c-69239d88e7.png",
+   "pattern": "c-2c58ff5627.png",
    "patternSize": 40,
    "patternOpacity": 25,
    "patternColor": "#FFFAF7",
@@ -1561,7 +1561,7 @@
   "bg": "#F2D9A2",
   "design": {
    "bg": "#F2D9A2",
-   "pattern": "c-95485ae952.png",
+   "pattern": "c-2c58ff5627.png",
    "patternSize": 40,
    "patternOpacity": 53,
    "patternColor": "#E1B86C",
@@ -1633,7 +1633,7 @@
   "bg": "#C1C4AA",
   "design": {
    "bg": "#C1C4AA",
-   "pattern": "c-2dbbc1aafa.png",
+   "pattern": "c-2c58ff5627.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": "#CCCFBC",
@@ -2306,7 +2306,7 @@
   "bg": "#DCD2C4",
   "design": {
    "bg": "#DCD2C4",
-   "pattern": "c-bc51ab449f.png",
+   "pattern": "c-2222469b08.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": "#CFB5A3",
@@ -3558,7 +3558,7 @@
   "bg": "#F3F1EF",
   "design": {
    "bg": "#F3F1EF",
-   "pattern": "c-e8386927f0.png",
+   "pattern": "c-bcc4a5954e.png",
    "patternSize": 40,
    "patternOpacity": 20,
    "patternColor": "#CFB5A3",
@@ -3662,7 +3662,7 @@
   "bg": "#E8E3DF",
   "design": {
    "bg": "#E8E3DF",
-   "pattern": "c-932b8c868b.png",
+   "pattern": "c-67cebc2a05.png",
    "patternSize": 40,
    "patternOpacity": 73,
    "patternColor": "#99A67E",
@@ -3910,7 +3910,7 @@
   "bg": "#FBF1D9",
   "design": {
    "bg": "#FBF1D9",
-   "pattern": "c-b3f758d271.png",
+   "pattern": "c-81c7a8622d.png",
    "patternSize": 40,
    "patternOpacity": 100,
    "patternColor": null,
@@ -4126,7 +4126,7 @@
   "bg": "#E1D6D2",
   "design": {
    "bg": "#E1D6D2",
-   "pattern": "c-7d133f7d5e.png",
+   "pattern": "c-3b9a544dba.png",
    "patternSize": 40,
    "patternOpacity": 42,
    "patternColor": "#AE9379",
@@ -4811,7 +4811,7 @@
   "bg": "#E7DAC1",
   "design": {
    "bg": "#E7DAC1",
-   "pattern": "c-70eff6f7bd.png",
+   "pattern": "c-4a3d3cad3f.png",
    "patternSize": 40,
    "patternOpacity": 10,
    "patternColor": "#B56E34",
@@ -4863,7 +4863,7 @@
   "bg": "#F3F3F3",
   "design": {
    "bg": "#F3F3F3",
-   "pattern": "c-eedb2bdc3f.png",
+   "pattern": "c-3b9a544dba.png",
    "patternSize": 40,
    "patternOpacity": 33,
    "patternColor": "#DD8889",
@@ -5143,7 +5143,7 @@
   "bg": "#F2DEBE",
   "design": {
    "bg": "#F2DEBE",
-   "pattern": "c-ebbb18159c.png",
+   "pattern": "c-a29d12cdf3.png",
    "patternSize": 40,
    "patternOpacity": 30,
    "patternColor": "#F47237",
@@ -5339,7 +5339,7 @@
   "bg": "#E5D8CA",
   "design": {
    "bg": "#E5D8CA",
-   "pattern": "c-3593208453.png",
+   "pattern": "c-355de64398.png",
    "patternSize": 40,
    "patternOpacity": 28,
    "patternColor": "#FFFAF7",
