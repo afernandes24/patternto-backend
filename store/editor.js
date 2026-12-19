@@ -360,27 +360,57 @@ function coverGeom(pages) {
   const back = (W - sp) / 2;
   return { W, sp, back, frontX: back + sp, visW: back - COVER_WRAP };
 }
+// Okładka „od zera”: jasnoróżowe tło jak na stronie, białe kropeczki, rok nad nazwą kraju (jak w gotowych okładkach),
+// na środku ramka na zdjęcie – a jeśli kraj ma gotowe okładki, w jej miejsce wchodzi grafika (addStarterGraphic).
+const STARTER = { bg: '#FBE4EA', pattern: 'w20-kropeczki.svg', patternColor: '#FFFFFF', ink: '#C47A8E' };
 function newCover(dest, pages, lang = 'en') {
   const g = coverGeom(pages);
   const name = coverName(dest, lang);
-  const tSize = name.length <= 7 ? 40 : name.length <= 10 ? 32 : name.length <= 14 ? 24 : 18;
+  const tSize = name.length <= 7 ? 44 : name.length <= 10 ? 34 : name.length <= 14 ? 26 : 20;
   const maxW = g.visW - 24;
-  const estW = name.length * tSize * 0.56 + 6;
+  const estW = name.length * tSize * 0.5 + 6;
   const tW = Math.min(maxW, estW);
   const tH = tSize * 1.25 * Math.ceil(estW / maxW);
-  const x = g.frontX + 16, y = COVER_WRAP + 22;
-  const ySize = Math.max(10, Math.round(tSize * 0.5));
+  const ys = r1(tSize * 0.45), yearY = COVER_WRAP + 18;
+  const y = r1(yearY + 0.9 * ys - 0.01 * tSize);
   const S = 130;
+  const tx = r1(g.frontX + (g.visW - tW) / 2);
   return {
-    bg: COVER_COLORS[Math.max(0, Object.keys(COUNTRIES).indexOf(dest)) % COVER_COLORS.length],
-    pattern: null, patternSize: 40, patternOpacity: 100, patternColor: null,
+    bg: STARTER.bg,
+    pattern: STARTER.pattern, patternSize: patternMM(STARTER.pattern) || 60, patternOpacity: 100, patternColor: STARTER.patternColor,
     spine: { color: null, font: 'display', pos: 'center' },
     elements: [
-      makeEl({ type: 'title', x: r1(g.frontX + (g.visW - tW) / 2), y, w: r1(tW), h: r1(tH), size: tSize, color: '#45332E', align: 'center', font: 'display' }),
-      makeEl({ type: 'text', role: 'year', x: r1(g.frontX + (g.visW - tW) / 2), y: r1(y + tH + 1), w: r1(tW), h: r1(ySize * 1.4), size: ySize, text: String(new Date().getFullYear()), font: 'display', align: 'right', color: '#45332E' }),
-      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.64 - S / 2), w: S, h: S, shape: 'circle' }),
+      makeEl({ type: 'title', x: tx, y, w: r1(tW), h: r1(tH), size: tSize, color: STARTER.ink, align: 'center', font: 'display' }),
+      makeEl({ type: 'text', role: 'year', x: tx, y: yearY, w: r1(tW), h: r1(ys * 1.15), size: ys, text: String(new Date().getFullYear()), font: 'dmserif', align: 'center', color: STARTER.ink }),
+      makeEl({ type: 'photo', x: r1(g.frontX + g.visW / 2 - S / 2), y: r1(COVER_WRAP + (COVER_H - 2 * COVER_WRAP) * 0.6 - S / 2), w: S, h: S, shape: 'circle' }),
     ],
   };
+}
+async function startBlankCover() {
+  const before = JSON.stringify(state);
+  state.cover = newCover(state.dest, state.pages.length, state.lang);
+  fitCoverTitle();
+  await addStarterGraphic();
+  pushUndo(before);
+  afterChange(true);
+}
+// Grafika na start okładki „od zera”: pierwsza grafika z gotowych okładek tego kraju (klient może ją podmienić albo usunąć)
+async function addStarterGraphic() {
+  if (window.PT_OFFLINE_PDF) return;
+  try {
+    const list = await (await fetch(`${API_BASE}/api/gotowe-okladki?kraj=${state.dest}`)).json();
+    const c = list.find((x) => !x.place && x.country === state.dest && x.design?.elements?.some((e) => e.type === 'sticker' && e.lib === 'okladki'))
+      || list.find((x) => x.country === state.dest && x.design?.elements?.some((e) => e.type === 'sticker' && e.lib === 'okladki'));
+    if (!c) return;
+    const src = c.design.elements.filter((e) => e.type === 'sticker' && e.lib === 'okladki').sort((a, b) => b.w * b.h - a.w * a.h)[0].src;
+    const ratio = await imageRatio(lightSrc('okladki', src, 's'));
+    const g = coverGeom(state.pages.length), t = state.cover.elements.find((e) => e.type === 'title');
+    const top = (t ? t.y + t.h : COVER_WRAP + 80) + 12, bottom = COVER_H - COVER_WRAP - 18;
+    let h = bottom - top, w = h * (ratio || 1);
+    if (w > g.visW - 50) { w = g.visW - 50; h = w / (ratio || 1); }
+    state.cover.elements = state.cover.elements.filter((e) => e.type !== 'photo');
+    state.cover.elements.push(makeEl({ type: 'sticker', lib: 'okladki', src, x: r1(g.frontX + (g.visW - w) / 2), y: r1(top + (bottom - top - h) / 2), w: r1(w), h: r1(h) }));
+  } catch (err) { console.error(err); }
 }
 
 function newAlbum(dest, pages, lang = 'en') {
@@ -1187,6 +1217,8 @@ function renderCoverPanel(body) {
       seg([[false, 'Pokaż nazwę i rok'], [true, 'Ukryj nazwę i rok']], !!t?.hidden, (k) => mutate(() => { if (t) t.hidden = k; if (y) y.hidden = k; }), 'Napis na okładce'),
       el('button', { type: 'button', class: 'btn btn-small', text: 'Zamiast tego zaprojektuj własną okładkę', onClick: () => mutate(() => { delete c.template; if (t) t.hidden = false; if (y) y.hidden = false; }, { full: true }) })));
   }
+  body.append(group('Okładka od zera', el('p', { class: 'note', text: 'Jasne tło, wzór, nazwa, rok i grafika na start – wszystko potem zmienisz. (Cofniesz to strzałką w górnym pasku.)' }),
+    el('button', { type: 'button', class: 'btn btn-small', text: 'Zacznij okładkę od zera', onClick: () => startBlankCover() })));
   body.append(group('Miasto lub region (opcjonalnie)', placeEditor()));
   body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
@@ -1953,7 +1985,7 @@ async function startFresh(dest, pages, coverId, lang = wantLang) {
   undoStack = []; redoStack = [];
   try { await document.fonts?.load(`20px Anton`); } catch {}
   fitCoverTitle();
-  await applyReadyCover(coverId);
+  if (coverId) await applyReadyCover(coverId); else await addStarterGraphic();
   if (wantPlace && !state.place) {
     state.place = { en: wantPlace, pl: wantPlace };
     ensureCountryLine();

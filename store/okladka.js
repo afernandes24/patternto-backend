@@ -19,8 +19,8 @@ fetch(`/api/gotowe-okladki?kraj=${kraj}`).then((r) => r.json()).catch(() => []).
   if (!Array.isArray(list) || !list.length) { location.replace(editorUrl()); return; }
   const year = new Date().getFullYear();
   const own = `<a class="cover-card own" href="${editorUrl()}">
-      <span class="cover-img" style="background:${coverColor(kraj)}"><span class="own-title">${esc(miasto || coverName(kraj, lang))}</span><span class="own-year">${year}</span><span class="own-photo" aria-hidden="true"></span></span>
-      <strong>Zaprojektuj własną</strong><span class="small">Kolor, wzór, zdjęcie na środku – wszystko po swojemu.</span></a>`;
+      <span class="cover-img own-blank"><span class="own-title">${esc(miasto || coverName(kraj, lang))}</span><span class="own-year">${year}</span><span class="own-photo" aria-hidden="true"></span></span>
+      <strong>Zaprojektuj od zera</strong><span class="small">Jasne tło, wzór, nazwa, rok i grafika na start – wszystko zmienisz po swojemu.</span></a>`;
   list.sort((a, b) => (a.place ? 1 : 0) - (b.place ? 1 : 0) || String(a.place?.en || '').localeCompare(String(b.place?.en || '')));
   const ready = list.map((c) => `<a class="cover-card" href="${editorUrl(c.id)}">
       <span class="cover-img" style="background:${esc(c.bg)}"><img src="${esc(lang === 'pl' ? (c.urlPl || c.url) : c.url)}" alt="" loading="lazy">${c.hasTitle ? '' : `<span class="over-title">${esc(coverName(kraj, lang))}<small>${year}</small></span>`}</span>

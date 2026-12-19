@@ -615,3 +615,26 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
   .album-pick-body img { max-width: 260px; margin: 0 auto; }
   .album-pick-info h2 { font-size: 30px; }
 }
+/* Okładka „od zera”: jasnoróżowe tło z białymi kropeczkami (jak start w edytorze) */
+.own-blank { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 14%; background-color: #FBE4EA; background-image: radial-gradient(#fff 22%, transparent 24%); background-size: 22px 22px; color: #C47A8E; text-align: center; overflow: hidden; }
+.album-card .own-blank-wrap { display: flex; align-items: stretch; justify-content: center; }
+.album-card .own-blank { width: 86%; margin: 4% auto; border-radius: 3px 8px 8px 3px; box-shadow: 0 14px 16px -6px rgba(69,51,46,.25); border-left: 8px solid #f1cdd6; }
+.own-blank .own-year { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1; }
+.own-blank .own-title { font-family: Anton, sans-serif; font-size: 30px; line-height: 1; text-transform: uppercase; padding: 0 10px; }
+.own-blank .own-plus { margin-top: auto; margin-bottom: 22%; width: 74px; height: 74px; border-radius: 50%; border: 3px dashed #C47A8E; display: flex; align-items: center; justify-content: center; font-size: 42px; background: rgba(255,255,255,.6); }
+.cover-card .cover-img.own-blank { padding-top: 0; }
+.pick-country { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.pick-country select { min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--line-2); background: #fff; font: inherit; color: var(--ink); }
+.album-card .own-blank .own-year, .album-card .own-blank .own-title { position: static; color: #C47A8E; }
+.album-card .own-blank .own-title { font-size: clamp(20px, 2.2vw, 30px); }
+.cover-img.own-blank .own-year { top: 12%; font-family: 'DM Serif Display', serif; font-size: 18px; color: #C47A8E; }
+.cover-img.own-blank .own-title { top: calc(12% + 22px); color: #C47A8E; }
+.album-pick.is-own { max-width: 500px; }
+.album-pick.is-own .album-pick-body { grid-template-columns: 1fr; }
+.album-card .own-blank .own-title { white-space: normal; font-size: clamp(18px, 1.9vw, 26px); max-width: 90%; }
+/* Strona główna – slajd „od zera” */
+.book .cover.own-start { background-color: #FBE4EA !important; background-image: radial-gradient(#fff 22%, transparent 24%) !important; background-size: 18px 18px !important; color: #C47A8E; }
+.book .cover.own-start .head { flex-direction: column-reverse; align-items: center; }
+.book .cover.own-start .year { font-family: 'DM Serif Display', serif; margin: 0 0 2px; }
+.book .cover.own-start .center { background: rgba(255,255,255,.7); border: 3px dashed #C47A8E; }
+.album-pick.is-own .album-pick-info > .small:first-child { padding-right: 40px; }

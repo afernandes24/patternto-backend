@@ -28,7 +28,13 @@ function render() {
   if (st.sort === 'za') list.sort((a, b) => by(b).localeCompare(by(a), 'pl') || a._i - b._i);
   if (st.sort === 'new') list.sort((a, b) => b._i - a._i);
   $('#albumsCount').textContent = `${list.length} ${list.length === 1 ? 'okładka' : list.length % 10 >= 2 && list.length % 10 <= 4 && (list.length % 100 < 10 || list.length % 100 >= 20) ? 'okładki' : 'okładek'} · każda od ${formatPrice(price(30))}`;
-  $('#albumsGrid').innerHTML = list.length ? list.map((c) => `
+  const own = !q && st.kind !== 'city' ? `
+    <button type="button" class="album-card" data-id="__own">
+      <span class="album-img own-blank-wrap"><span class="own-blank"><span class="own-year">${new Date().getFullYear()}</span><span class="own-title">Twoja okładka</span><span class="own-plus" aria-hidden="true">+</span></span></span>
+      <strong>Od zera</strong>
+      <span class="small">Zaprojektuj po swojemu</span>
+    </button>` : '';
+  $('#albumsGrid').innerHTML = list.length || own ? own + list.map((c) => `
     <button type="button" class="album-card" data-id="${esc(c.id)}">
       <span class="album-img"><img src="${esc(mock(c))}" alt="" loading="lazy" decoding="async"></span>
       <strong>${esc(title(c))}</strong>
@@ -40,6 +46,19 @@ function render() {
 
 function renderPick() {
   const c = st.pick; if (!c) return;
+  const own = c.id === '__own';
+  $('#pickCountryRow').hidden = !own;
+  $('#pickImg').hidden = own;
+  $('#albumPick').classList.toggle('is-own', own);
+  if (own) {
+    const code = $('#pickCountry').value;
+    $('#pickTitle').textContent = 'Okładka od zera';
+    $('#pickKind').textContent = 'Jasne tło, wzór, nazwa kraju, rok i grafika na start – wszystko zmienisz w edytorze.';
+    const r = $('#pickPages'); r.value = String(st.pages); r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
+    $('#pickPagesNum').textContent = String(st.pages); $('#pickPrice').textContent = formatPrice(price(st.pages));
+    $('#pickStart').href = `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}`;
+    return;
+  }
   $('#pickImg').src = mock(c, true);
   $('#pickTitle').textContent = title(c);
   $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
@@ -52,10 +71,13 @@ function renderPick() {
 
 $('#albumsGrid').addEventListener('click', (e) => {
   const b = e.target.closest('.album-card'); if (!b) return;
-  st.pick = st.list.find((c) => c.id === b.dataset.id); renderPick();
+  st.pick = b.dataset.id === '__own' ? { id: '__own' } : st.list.find((c) => c.id === b.dataset.id); renderPick();
   $('#albumPick').showModal();
 });
 $('#albumPick').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+// Lista krajów do okładki od zera (po polsku, alfabetycznie)
+$('#pickCountry').innerHTML = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, v]) => `<option value="${k}"${k === 'GR' ? ' selected' : ''}>${esc(v)}</option>`).join('');
+$('#pickCountry').addEventListener('change', renderPick);
 $('#pickPages').addEventListener('input', (e) => { st.pages = parseInt(e.target.value, 10); keep(); renderPick(); });
 $('#albumsQ').addEventListener('input', (e) => { st.q = e.target.value; render(); });
 $('#albumsSort').addEventListener('change', (e) => { st.sort = e.target.value; render(); });

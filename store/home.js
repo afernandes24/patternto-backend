@@ -186,11 +186,23 @@ async function showReady() {
   const placeQ = st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : '';
   if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
   if (!n || st.place?.custom) {
-    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); $('#bookLabel').classList.remove('mock');
+    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled', 'own-start'); $('#bookLabel').classList.remove('mock');
     if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
-  st.ci = ((st.ci || 0) % n + n) % n;
+  // Ostatni slajd: okładka od zera (jasnoróżowa, z kropeczkami – tak samo zaczyna się w edytorze)
+  const total = n + 1;
+  st.ci = ((st.ci || 0) % total + total) % total;
+  nav.hidden = false;
+  $('#coverIdx').textContent = `${st.ci + 1} / ${total}`;
+  if (st.ci === n) {
+    img.hidden = true; cover.classList.remove('has-img', 'titled'); cover.classList.add('own-start'); $('#bookLabel').classList.remove('mock');
+    cover.style.background = '';
+    $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: okładka od zera, ${COUNTRIES[code]}, ${st.pages} stron`);
+    if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
+    return;
+  }
+  cover.classList.remove('own-start');
   const c = list[st.ci];
   // Makieta 3D (książka pod kątem, widać grzbiet), a jeśli jej nie ma – płaski podgląd przodu
   const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;
@@ -199,8 +211,6 @@ async function showReady() {
   cover.classList.add('has-img');
   cover.classList.toggle('titled', !!c.hasTitle);
   cover.style.background = c.bg || coverColor(code);
-  nav.hidden = n < 2;
-  $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
   $('#bookLabel').setAttribute('aria-label', `Podgląd albumu: gotowa okładka „${c.name}”, ${c.place ? placeLabel(c.place) + ', ' : ''}${COUNTRIES[code]}, ${st.pages} stron`);
   if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/edytor?kraj=${code}&strony=${st.pages}&okladka=${encodeURIComponent(c.id)}&jezyk=${st.lang}`);
 }
