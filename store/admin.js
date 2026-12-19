@@ -424,6 +424,62 @@ async function viewCeny(el) {
   const form = el.querySelector('#pricesForm');
   form.addEventListener('input', () => { const d = Object.fromEntries(new FormData(form)); el.querySelector('#priceTable').innerHTML = table(+d.basePLN || 0, +d.perTwoPagesPLN || 0, +d.shippingPLN || 0); });
   form.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('PUT', '/api/admin/ceny', Object.fromEntries(new FormData(form))); flash('Zapisano cennik – ceny na stronie już się zmieniły.'); } catch (err) { flash(err.message, 'err'); } });
+
+  // ── Kalkulator: ile album kosztuje nas w Gelato i jaka cena wychodzi „na lekki plus” ──
+  const calcBox = document.createElement('div');
+  calcBox.className = 'card'; calcBox.style.marginTop = '22px';
+  calcBox.innerHTML = `<h2 style="margin-top:0;font-size:20px">Ile to nas kosztuje (Gelato: druk + wysyłka do Polski)</h2>
+    <p class="small">Serwer pyta Gelato o aktualną wycenę dla 30–100 stron (nic nie jest zamawiane). Do kosztu doliczamy prowizję za płatność i Wasz zarobek na sztuce.</p>
+    <div class="form" style="max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end">
+      <label>Prowizja płatności (%)<input id="feePct" type="number" step="0.1" min="0" value="1.5"></label>
+      <label>Prowizja stała (zł)<input id="feeFix" type="number" step="0.1" min="0" value="1"></label>
+      <label>Zarobek na albumie (zł)<input id="margin" type="number" step="1" min="0" value="5"></label>
+      <label class="check" style="margin-bottom:10px"><input id="vat" type="checkbox" checked> doliczać VAT 23% do ceny Gelato</label>
+      <button type="button" class="s-btn s-btn-primary" id="quoteBtn">Sprawdź koszt w Gelato</button>
+    </div>
+    <div id="quoteOut" style="margin-top:14px"></div>`;
+  el.append(calcBox);
+  let quotes = null;
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const renderQuote = () => {
+    if (!quotes) return;
+    const pct = (+calcBox.querySelector('#feePct').value || 0) / 100, fix = +calcBox.querySelector('#feeFix').value || 0;
+    const margin = +calcBox.querySelector('#margin').value || 0, vat = calcBox.querySelector('#vat').checked ? 1.23 : 1;
+    const d = Object.fromEntries(new FormData(form));
+    const ok = quotes.filter((q) => !q.error && Number.isFinite(q.product));
+    if (!ok.length) { calcBox.querySelector('#quoteOut').innerHTML = `<p class="small" style="color:#b3261e">${esc(quotes.map((q) => q.error).filter(Boolean)[0] || 'Gelato nie zwróciło ceny.')}</p>`; return; }
+    const rows = ok.map((q) => {
+      const ship = (q.shipping.find((m) => m.type === 'normal') || q.shipping[0] || { price: 0 });
+      const cost = (q.product + ship.price) * vat;
+      const minPrice = (cost + margin + fix) / (1 - pct);          // cena, przy której po prowizji zostaje „margin” zł
+      const now = calc(q.pages, +d.basePLN || 0, +d.perTwoPagesPLN || 0) + (+d.shippingPLN || 0);
+      const profit = now - now * pct - fix - cost;
+      return { ...q, ship, cost, minPrice, now, profit };
+    });
+    // Propozycja: cena za 30 stron = próg dla 30, dopłata za 2 strony tak, żeby każda długość była nad progiem
+    const b30 = rows.find((r) => r.pages === 30) || rows[0];
+    const base = Math.ceil(b30.minPrice);
+    const per2 = Math.ceil(Math.max(0, ...rows.filter((r) => r.pages > 30).map((r) => (r.minPrice - base) / ((r.pages - 30) / 2))) * 2) / 2;
+    const zlx = (v) => `${r2(v).toFixed(2).replace('.', ',')} zł`;
+    calcBox.querySelector('#quoteOut').innerHTML = `<table class="admin-table"><thead><tr><th>Album</th><th>Druk</th><th>Wysyłka</th><th>Koszt${vat > 1 ? ' z VAT' : ''}</th><th>Cena minimalna</th><th>Wasza cena teraz</th><th>Zostaje Wam</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td>${r.pages} stron</td><td>${zlx(r.product)}</td><td>${zlx(r.ship.price)}<br><span class="small">${esc(r.ship.name || r.ship.type || '')}${r.ship.days?.[0] ? `, ${r.ship.days[0]}–${r.ship.days[1]} dni` : ''}</span></td><td>${zlx(r.cost)}</td><td>${zlx(r.minPrice)}</td><td>${zlx(r.now)}</td><td style="color:${r.profit < 0 ? '#b3261e' : '#2e7d32'};font-weight:700">${zlx(r.profit)}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="small">Druk w: ${esc(ok[0].fulfillmentCountry || '?')}. „Cena minimalna” = koszt + prowizja + ${zlx(margin)} zarobku. Wysyłka wliczona w cenę albumu (dostawa dla klienta 0 zł).</p>
+      <p><strong>Propozycja:</strong> ${base} zł za 30 stron, +${String(per2).replace('.', ',')} zł za każde 2 strony, dostawa 0 zł.
+      <button type="button" class="s-btn" id="useQuote" style="margin-left:8px">Wstaw do cennika</button></p>`;
+    calcBox.querySelector('#useQuote').onclick = () => {
+      form.basePLN.value = base; form.perTwoPagesPLN.value = per2; form.shippingPLN.value = 0;
+      form.dispatchEvent(new Event('input')); renderQuote(); flash('Wstawiono propozycję – sprawdź i kliknij „Zapisz cennik”.');
+    };
+  };
+  calcBox.querySelectorAll('input').forEach((i) => i.addEventListener('input', renderQuote));
+  form.addEventListener('input', renderQuote);
+  calcBox.querySelector('#quoteBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Pytam Gelato…';
+    try { quotes = (await api('GET', '/api/admin/gelato-wycena')).quotes; renderQuote(); }
+    catch (err) { flash(err.message, 'err'); }
+    btn.disabled = false; btn.textContent = 'Sprawdź ponownie';
+  });
 }
 
 async function viewRabaty(el) {

@@ -168,6 +168,14 @@ export function shopApi({ dataDir, assetsDir }) {
 
   a.get('/me', (req, res) => res.json(req.adminUser));
 
+  // Kalkulator kosztów: wycena Gelato (druk + wysyłka do PL) dla kilku długości albumu
+  a.get('/gelato-wycena', async (req, res) => {
+    const { quoteAlbum } = await import('./gelato.js');
+    const pages = [30, 40, 50, 60, 70, 80, 90, 100];
+    const out = await Promise.all(pages.map((n) => quoteAlbum(n).catch((e) => ({ pages: n, error: e.message }))));
+    res.json({ quotes: out, at: new Date().toISOString() });
+  });
+
   a.get('/podsumowanie', async (_req, res) => {
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
     const [orders, newMsgs, users, last30] = await Promise.all([
