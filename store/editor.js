@@ -349,10 +349,9 @@ const LOGO_SRC = `${API_BASE}/store/img/logo-znak.svg`;
 function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 function luminance(rgb) { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
 function contrast(a, b) { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+// Znak wodny zawsze w kolorze nazwy kraju (bez podmiany na biały/brązowy przy słabym kontraście)
 function logoColor() {
-  const c = titleColor(), bg = hexRgb(state.cover.bg) || [255, 255, 255], rgb = hexRgb(c);
-  if (rgb && contrast(rgb, bg) >= 1.8) return c;
-  return contrast([69, 51, 46], bg) >= contrast([255, 255, 255], bg) ? '#45332E' : '#FFFFFF';
+  return titleColor();
 }
 
 // Okładka: nazwa kierunku, pod nią rok (mniejszy, po prawej), pole na środku przodu
