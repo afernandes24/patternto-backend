@@ -740,6 +740,14 @@ function onDblClick(ev) {
   if (e.type === 'text' && editingText !== e.id) startTextEdit(e.id);
 }
 
+// Safari/iOS i Chrome na Androidzie potrafią przewijać stronę (zwłaszcza w pionie albo „pociągnij, by odświeżyć”)
+// mimo touch-action – gdy trwa przeciąganie elementu, blokujemy przewijanie wprost na zdarzeniu dotyku.
+document.addEventListener('touchmove', (ev) => { if (drag) ev.preventDefault(); }, { passive: false });
+document.addEventListener('touchstart', (ev) => {
+  const t = ev.target.closest?.('#stageBox .touch-grab, #stageBox .sel-box .h');
+  if (t && !t.closest('[contenteditable="true"]') && !(editingText && t.dataset.id === editingText)) ev.preventDefault();
+}, { passive: false });
+
 function startDrag(ev) {
   ev.preventDefault();
   drag.pid = ev.pointerId;
