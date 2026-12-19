@@ -267,6 +267,16 @@ function fullPatternSize(name, w, h, zoom = 100) {
   const s = Math.max(w / iw, h / ih) * Math.max(100, zoom) / 100;
   return `${(iw * s).toFixed(2)}mm ${(ih * s).toFixed(2)}mm`;
 }
+// Wzory z okładek Canvy (c-…) mają oś symetrii (grzbiet Canvy) w 48,85% szerokości, a nie na środku.
+// Ustawiamy je tak, żeby ta oś trafiła dokładnie na środek naszego grzbietu – inaczej wzór „ucieka” w bok.
+const CANVA_AXIS = 0.4885;
+function fullPatternBox(name, w, h, zoom, axisX) {
+  const [iw, ih] = patternSizes[name] || [1, 1];
+  const a = name.startsWith('c-') ? CANVA_AXIS : 0.5;
+  const s = Math.max(w / iw, h / ih, axisX / (a * iw), (w - axisX) / ((1 - a) * iw)) * Math.max(100, zoom || 100) / 100;
+  const dw = iw * s, dh = ih * s;
+  return { size: `${dw.toFixed(2)}mm ${dh.toFixed(2)}mm`, pos: `${(axisX - a * dw).toFixed(2)}mm ${((h - dh) / 2).toFixed(2)}mm` };
+}
 async function loadMedia() {
   for (const kind of Object.keys(media)) {
     try {
@@ -316,10 +326,10 @@ function newPage(layoutId = 'blank') {
 
 // Wzór okładki: bez koloru – oryginalny plik, z kolorem – plik jako maska wypełniona kolorem
 // full = true: jeden obraz na całą okładkę (bez powtarzania, wyśrodkowany)
-function patternStyle(src, color, size, opacity = 1, full = false) {
+function patternStyle(src, color, size, opacity = 1, full = false, fullPos = null) {
   const rep = full ? 'no-repeat' : 'repeat';
   const sz = full ? (size && size.includes('mm ') ? size : 'cover') : size;
-  const pos = full ? 'center' : '0 0';
+  const pos = full ? fullPos || 'center' : '0 0';
   if (!color) return { backgroundImage: `url("${src}")`, backgroundSize: sz, backgroundRepeat: rep, backgroundPosition: pos, opacity: String(opacity) };
   const m = `url("${src}")`;
   return { backgroundColor: color, webkitMaskImage: m, maskImage: m, webkitMaskSize: sz, maskSize: sz, webkitMaskRepeat: rep, maskRepeat: rep, webkitMaskPosition: pos, maskPosition: pos, opacity: String(opacity) };
@@ -447,7 +457,10 @@ function buildPage(key, opts) {
   const root = el('div', { class: 'pg' + (isCover ? ' cover' : ''), style: { width: mm(w), height: mm(h), backgroundColor: page.bg } });
   if (isCover && page.pattern) {
     const src = opts.mode === 'print' ? opts.printMedia.get('wzory/' + page.pattern) : mediaSrc('wzory', page.pattern);
-    if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, isFullPattern(page.pattern) ? fullPatternSize(page.pattern, w, h, page.patternZoom) : `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100, isFullPattern(page.pattern)) }));
+    const full = isFullPattern(page.pattern);
+    const g = coverGeom(state.pages.length);
+    const fb = full ? fullPatternBox(page.pattern, w, h, page.patternZoom, g.back + g.sp / 2) : null;
+    if (src) root.append(el('div', { class: 'pattern', style: patternStyle(src, page.patternColor, full ? fb.size : `${page.patternSize}mm auto`, (page.patternOpacity ?? 100) / 100, full, fb?.pos) }));
   }
   // Gotowa okładka: obrazek na całym przodzie (ze spadem)
   if (isCover && page.template) {
