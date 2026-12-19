@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/store/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/store/img/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/store/img/apple-touch-icon.png">
+<meta name="theme-color" content="#EADFD5">
+<title>Albumy – wszystkie okładki – PatternTo</title>
+<meta name="description" content="Wszystkie gotowe okładki albumów ze zdjęciami z podróży: kraje i miasta Europy. Wybierz okładkę, liczbę stron i zacznij swój album.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<!-- START:page -->
+<div class="site">
+  <header id="siteHeader"></header>
+  <main class="wrap page albums-page">
+    <div class="stamp-deco" data-stamp="Albumy|PatternTo"></div>
+    <h1>Albumy</h1>
+    <p class="lead">Wszystkie nasze okładki w jednym miejscu. Kliknij tę, która Ci się podoba, wybierz liczbę stron i zacznij układać zdjęcia.</p>
+
+    <div class="albums-bar" role="search">
+      <label class="albums-search">
+        <span class="sr-only">Szukaj kraju lub miasta</span>
+        <input id="albumsQ" type="search" placeholder="Szukaj kraju lub miasta, np. Hiszpania, Lizbona…" autocomplete="off">
+      </label>
+      <div class="albums-tools">
+        <div class="chips" role="group" aria-label="Rodzaj okładki" id="albumsKind">
+          <button type="button" class="chip" data-kind="all" aria-pressed="true">Wszystkie</button>
+          <button type="button" class="chip" data-kind="country" aria-pressed="false">Kraje</button>
+          <button type="button" class="chip" data-kind="city" aria-pressed="false">Miasta i regiony</button>
+        </div>
+        <label class="albums-sort">Sortuj
+          <select id="albumsSort">
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+            <option value="new">Najnowsze</option>
+          </select>
+        </label>
+        <div class="chips lang-pick" role="group" aria-label="Napis na okładce" id="albumsLang">
+          <button type="button" class="chip" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="chip" data-lang="pl" aria-pressed="false">PL</button>
+        </div>
+      </div>
+      <p class="small" id="albumsCount" aria-live="polite"></p>
+    </div>
+
+    <div class="albums-grid" id="albumsGrid"><p class="small">Wczytuję okładki…</p></div>
+  </main>
+  <footer id="siteFooter"></footer>
+</div>
+
+<dialog class="album-pick" id="albumPick" aria-labelledby="pickTitle">
+  <form method="dialog" class="album-pick-close"><button type="submit" aria-label="Zamknij">×</button></form>
+  <div class="album-pick-body">
+    <img id="pickImg" alt="">
+    <div class="album-pick-info">
+      <p class="small" id="pickKind"></p>
+      <h2 id="pickTitle"></h2>
+      <p class="small">Twarda oprawa 21 × 28 cm. W edytorze zmienisz napis, kolory, wzór i grafiki.</p>
+      <div class="pages-row">
+        <label for="pickPages">Liczba stron: <strong id="pickPagesNum">40</strong></label>
+        <input id="pickPages" type="range" min="30" max="100" step="2" value="40">
+      </div>
+      <p class="album-pick-price" id="pickPrice"></p>
+      <a class="s-btn s-btn-primary" id="pickStart" href="/edytor">Zacznij album</a>
+    </div>
+  </div>
+</dialog>
+<!-- END:page -->
+<script src="/store/common.js"></script>
+<script src="/store/albumy.js"></script>
+</body>
+</html>

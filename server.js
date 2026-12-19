@@ -130,6 +130,7 @@ const PAGES = {
 };
 PAGES['/auth/callback'] = 'auth.html';
 PAGES['/okladka'] = 'okladka.html';
+PAGES['/albumy'] = 'albumy.html';
 PAGES['/zamowienie/dziekujemy'] = 'dziekujemy.html';
 app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(STORE_DIR, 'img', 'favicon-32.png'), { maxAge: '7d' }));
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
@@ -145,15 +146,17 @@ app.use(shopApi({ dataDir: DATA_DIR, assetsDir: path.join(__dirname, 'assets') }
 // Lekkie wersje wzorów i grafik do edytora (oryginały mają po kilka–kilkanaście MB i idą tylko do druku).
 // /assets/min/<wzory|okladki|stickers>/<s|m>/<plik>  ->  WEBP: s = miniatura 320 px, m = podgląd 1800 px.
 // Robione raz na żądanie i trzymane na Volume (DATA_DIR/miniatury); nazwa pliku z hashem, więc cache „na zawsze”.
-const MIN_KINDS = { wzory: 'wzory', okladki: 'okladki', stickers: 'stickers' };
-const MIN_SIZES = { s: 320, m: 1800 };
+const MIN_KINDS = { wzory: 'wzory', okladki: 'okladki', stickers: 'stickers', 'gotowe-okladki': 'gotowe-okladki' };
+const MIN_SIZES = { s: 320, g: 560, m: 1800 };
 const minJobs = new Map();
 app.get('/assets/min/:kind/:size/:name', async (req, res) => {
   const { kind, size, name } = req.params;
   if (!MIN_KINDS[kind] || !MIN_SIZES[size] || !/^[\w.\- ]+\.(png|jpe?g|webp)$/i.test(name) || name.includes('..')) return res.sendStatus(404);
   const src = [mediaUploadDir(DATA_DIR, kind), path.join(__dirname, 'assets', kind)].map((d) => path.join(d, name)).find((f) => existsSync(f));
   if (!src) return res.sendStatus(404);
-  const out = path.join(DATA_DIR, 'miniatury', kind, size, name.replace(/\.[a-z]+$/i, '.webp'));
+  // data zmiany pliku w nazwie: po podmianie oryginału (np. nowy podgląd okładki) miniatura robi się od nowa
+  const ver = Math.round((await fs.stat(src)).mtimeMs);
+  const out = path.join(DATA_DIR, 'miniatury', kind, size, name.replace(/\.[a-z]+$/i, `-${ver}.webp`));
   try {
     if (!existsSync(out)) {
       if (!minJobs.has(out)) {
@@ -167,7 +170,7 @@ app.get('/assets/min/:kind/:size/:name', async (req, res) => {
       }
       await minJobs.get(out);
     }
-    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.set('Cache-Control', kind === 'gotowe-okladki' ? 'public, max-age=3600' : 'public, max-age=31536000, immutable');
     res.type('image/webp').sendFile(out);
   } catch (err) { console.error('miniatura', name, err.message); res.redirect(`/assets/${kind}/${encodeURIComponent(name)}`); }
 });

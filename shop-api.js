@@ -402,13 +402,18 @@ export function shopApi({ dataDir, assetsDir }) {
   const mockups = (c) => {
     const dir = path.join(assetsDir, 'gotowe-okladki');
     const en = mockFile(c.file), pl = mockFile(c.filePl || c.file);
-    return existsSync(path.join(dir, en || '')) ? { mockup: `/assets/gotowe-okladki/${encodeURIComponent(en)}`, mockupPl: `/assets/gotowe-okladki/${encodeURIComponent(existsSync(path.join(dir, pl)) ? pl : en)}` } : {};
+    const out = existsSync(path.join(dir, en || '')) ? { mockup: `/assets/gotowe-okladki/${encodeURIComponent(en)}`, mockupPl: `/assets/gotowe-okladki/${encodeURIComponent(existsSync(path.join(dir, pl)) ? pl : en)}` } : {};
+    // Makieta na wprost (<plik>-prosto.webp) – do strony „Albumy”
+    const fe = en && en.replace('-3d.webp', '-prosto.webp'), fp = pl && pl.replace('-3d.webp', '-prosto.webp');
+    if (fe && existsSync(path.join(dir, fe))) Object.assign(out, { flat: `/assets/gotowe-okladki/${encodeURIComponent(fe)}`, flatPl: `/assets/gotowe-okladki/${encodeURIComponent(existsSync(path.join(dir, fp)) ? fp : fe)}` });
+    return out;
   };
   const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, urlPl: `/assets/gotowe-okladki/${encodeURIComponent(c.filePl || c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, ...mockups(c), order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
     const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));
-    res.set('Cache-Control', 'no-store').json(list.map(pub));
+    const lekko = req.query.lekko === '1';
+    res.set('Cache-Control', 'no-store').json(list.map((c) => { const o = pub(c); if (lekko) { delete o.design; delete o.geom; } return o; }));
   });
   a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).filter((c) => !c.deleted).map((c) => ({ ...pub(c), active: c.active !== false }))));
   a.post('/gotowe-okladki', express.raw({ type: () => true, limit: '25mb' }), async (req, res) => {
