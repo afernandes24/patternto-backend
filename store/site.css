@@ -105,6 +105,11 @@ body.site-body { margin: 0; background: var(--bg); }
 .book-stamp { position: absolute; left: -96px; bottom: -34px; pointer-events: none; mix-blend-mode: multiply; opacity: .85; }
 .book .ready-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .book .cover.has-img .center { display: none; }
+/* Makieta 3D: obrazek to cała książka (z grzbietem i cieniem), więc chowamy płaską okładkę i grzbiet */
+.book.mock .spine { display: none; }
+.book.mock .cover { background: transparent !important; box-shadow: none; }
+.book.mock .ready-img { inset: auto; left: -34px; top: -26px; width: auto; height: 380px; max-width: none; object-fit: contain; border-radius: 0; }
+.book.mock .pages-tag { margin-right: -6px; }
 .book .cover.has-img.titled .head { display: none; }
 .book .cover.has-img .head, .book .cover.has-img .pages-tag { position: relative; z-index: 1; }
 .book .cover.has-img .pages-tag { margin-top: auto; background: rgba(255,255,255,.8); padding: 2px 8px; border-radius: 99px; }

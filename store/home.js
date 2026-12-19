@@ -186,13 +186,16 @@ async function showReady() {
   const placeQ = st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : '';
   if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
   if (!n || st.place?.custom) {
-    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled');
+    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); $('#bookLabel').classList.remove('mock');
     if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
   st.ci = ((st.ci || 0) % n + n) % n;
   const c = list[st.ci];
-  img.src = st.lang === 'pl' ? (c.urlPl || c.url) : c.url; img.hidden = false;
+  // Makieta 3D (książka pod kątem, widać grzbiet), a jeśli jej nie ma – płaski podgląd przodu
+  const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;
+  img.src = mock || (st.lang === 'pl' ? (c.urlPl || c.url) : c.url); img.hidden = false;
+  $('#bookLabel').classList.toggle('mock', !!mock);
   cover.classList.add('has-img');
   cover.classList.toggle('titled', !!c.hasTitle);
   cover.style.background = c.bg || coverColor(code);

@@ -12,6 +12,7 @@ import crypto from 'crypto';
 
 import express from 'express';
 import fs from 'fs/promises';
+import { existsSync } from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { signedFileUrl } from './sign.js';
@@ -396,7 +397,14 @@ export function shopApi({ dataDir, assetsDir }) {
   };
   // Zapis tylko tego, co nie jest niezmienioną okładką z repozytorium
   const writeReady = async (list) => { await fs.mkdir(dataDir, { recursive: true }); await fs.writeFile(readyFile, JSON.stringify(list.filter((c) => !c._seed), null, 1)); };
-  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, urlPl: `/assets/gotowe-okladki/${encodeURIComponent(c.filePl || c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null });
+  // Makiety 3D (scripts/cover_mockups.py): <plik>-3d.webp obok podglądu, jeśli istnieje
+  const mockFile = (f) => f && f.replace(/\.[a-z]+$/i, '-3d.webp');
+  const mockups = (c) => {
+    const dir = path.join(assetsDir, 'gotowe-okladki');
+    const en = mockFile(c.file), pl = mockFile(c.filePl || c.file);
+    return existsSync(path.join(dir, en || '')) ? { mockup: `/assets/gotowe-okladki/${encodeURIComponent(en)}`, mockupPl: `/assets/gotowe-okladki/${encodeURIComponent(existsSync(path.join(dir, pl)) ? pl : en)}` } : {};
+  };
+  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: `/assets/gotowe-okladki/${encodeURIComponent(c.file)}`, urlPl: `/assets/gotowe-okladki/${encodeURIComponent(c.filePl || c.file)}`, hasTitle: !!c.hasTitle, bg: c.bg, ...mockups(c), order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
     const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));
