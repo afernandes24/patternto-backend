@@ -108,7 +108,7 @@ body.site-body { margin: 0; background: var(--bg); }
 /* Makieta 3D: obrazek to cała książka (z grzbietem i cieniem), więc chowamy płaską okładkę i grzbiet */
 .book.mock .spine { display: none; }
 .book.mock .cover { background: transparent !important; box-shadow: none; }
-.book.mock .ready-img { inset: auto; left: -34px; top: -26px; width: auto; height: 380px; max-width: none; object-fit: contain; border-radius: 0; }
+.book.mock .ready-img { inset: auto; left: -13.6%; top: -7.9%; width: auto; height: 115%; max-width: none; object-fit: contain; border-radius: 0; }
 .book.mock .pages-tag { margin-right: -6px; }
 .book .cover.has-img.titled .head { display: none; }
 .book .cover.has-img .head, .book .cover.has-img .pages-tag { position: relative; z-index: 1; }
@@ -644,3 +644,4 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 .ticket-stub .own-btn { margin-top: 8px; width: 100%; justify-content: center; }
 .albums-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 0; }
+@media (max-width: 640px) { .preview { overflow-x: clip; overflow-y: visible; } .book.mock { right: 14px; } }
