@@ -82,12 +82,23 @@ function renderChrome() {
     head.className = 's-header';
     head.innerHTML = `<div class="wrap">
       <a class="s-logo" href="/">${LOGO}</a>
-      <nav class="s-nav" aria-label="Menu">${links}${account}
+      <a class="s-cart-mini" href="/koszyk" aria-label="Koszyk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span data-cart-count>0</span></a>
+      <button type="button" class="s-burger" aria-expanded="false" aria-controls="siteNav" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav class="s-nav" id="siteNav" aria-label="Menu">${links}${account}
         <a class="s-cart" href="/koszyk"${here === '/koszyk' ? ' aria-current="page"' : ''}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
           <span>Koszyk (<span data-cart-count>0</span>)</span>
         </a>
       </nav></div>`;
+  });
+  // Telefon: menu zwinięte pod przyciskiem ☰
+  document.querySelectorAll('.s-burger').forEach((btn) => {
+    const head = btn.closest('.s-header');
+    btn.addEventListener('click', () => {
+      const open = !head.classList.contains('nav-open');
+      head.classList.toggle('nav-open', open); btn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && head.classList.contains('nav-open')) { head.classList.remove('nav-open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
   });
   document.querySelectorAll('#siteFooter, [data-site-footer]').forEach((foot) => {
     foot.className = 's-footer';
