@@ -156,6 +156,110 @@
   }
  },
  {
+  "id": "ar-1",
+  "country": "AR",
+  "name": "Argentyna",
+  "file": "ar-1.jpg",
+  "filePl": "ar-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1D6D2",
+  "design": {
+   "bg": "#E1D6D2",
+   "pattern": "c-ba89edb609.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-d97ec3f708.png",
+     "x": 272.6,
+     "y": 96.9,
+     "w": 158.0,
+     "h": 190.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 46.1,
+     "w": 176.0,
+     "h": 44.0,
+     "size": 35.2,
+     "color": "#AF8476",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ar-2",
+  "country": "AR",
+  "name": "Argentyna 2",
+  "file": "ar-2.jpg",
+  "filePl": "ar-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F1EFE8",
+  "design": {
+   "bg": "#F1EFE8",
+   "pattern": "c-86b597ffe9.png",
+   "patternSize": 40,
+   "patternOpacity": 20,
+   "patternColor": "#CDCA72",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c02c20ff76.png",
+     "x": 266.6,
+     "y": 121.3,
+     "w": 153.8,
+     "h": 149.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 46.1,
+     "w": 176.0,
+     "h": 44.0,
+     "size": 35.2,
+     "color": "#DA9D6F",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "at-1",
   "country": "AT",
   "name": "Austria",
@@ -248,6 +352,214 @@
      "h": 58.0,
      "size": 46.4,
      "color": "#2D2A2A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "au-1",
+  "country": "AU",
+  "name": "Australia",
+  "file": "au-1.jpg",
+  "filePl": "au-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#BBC2AC",
+  "design": {
+   "bg": "#BBC2AC",
+   "pattern": "c-6388e05d23.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#413D3E",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-59c4dec817.png",
+     "x": 268.4,
+     "y": 96.0,
+     "w": 172.1,
+     "h": 197.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 43.6,
+     "w": 180.1,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#616D5A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "au-2",
+  "country": "AU",
+  "name": "Australia 2",
+  "file": "au-2.jpg",
+  "filePl": "au-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EFE6E5",
+  "design": {
+   "bg": "#EFE6E5",
+   "pattern": "c-6cea8402d4.png",
+   "patternSize": 40,
+   "patternOpacity": 24,
+   "patternColor": "#E6B0C5",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-f2380f809b.png",
+     "x": 261.4,
+     "y": 117.7,
+     "w": 167.3,
+     "h": 166.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 43.6,
+     "w": 180.1,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#926AA5",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "az-1",
+  "country": "AZ",
+  "name": "Azerbejdżan",
+  "file": "az-1.jpg",
+  "filePl": "az-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F0DEDC",
+  "design": {
+   "bg": "#F0DEDC",
+   "pattern": "c-73bef2935a.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#E3BBB9",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-813333471e.png",
+     "x": 287.0,
+     "y": 96.3,
+     "w": 124.6,
+     "h": 192.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 47.1,
+     "w": 180.8,
+     "h": 42.0,
+     "size": 33.6,
+     "color": "#CC9192",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "az-2",
+  "country": "AZ",
+  "name": "Azerbejdżan 2",
+  "file": "az-2.jpg",
+  "filePl": "az-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#ECC09F",
+  "design": {
+   "bg": "#ECC09F",
+   "pattern": "c-dba65df2fd.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#D8AC72",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-bccdb41003.png",
+     "x": 260.2,
+     "y": 129.4,
+     "w": 175.7,
+     "h": 147.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.5,
+     "y": 45.7,
+     "w": 180.8,
+     "h": 42.0,
+     "size": 33.6,
+     "color": "#8D7035",
      "align": "center",
      "font": "display",
      "type": "title"
@@ -522,6 +834,495 @@
   }
  },
  {
+  "id": "br-1",
+  "country": "BR",
+  "name": "Brazylia",
+  "file": "br-1.jpg",
+  "filePl": "br-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E5DBC0",
+  "design": {
+   "bg": "#E5DBC0",
+   "pattern": "c-1b1b264020.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#99A67E",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-91cf14bc56.png",
+     "x": 262.6,
+     "y": 127.3,
+     "w": 171.5,
+     "h": 158.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.0,
+     "y": 42.1,
+     "w": 188.3,
+     "h": 74.0,
+     "size": 59.2,
+     "color": "#0D8F31",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "br-2",
+  "country": "BR",
+  "name": "Brazylia 2",
+  "file": "br-2.jpg",
+  "filePl": "br-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D8DA88",
+  "design": {
+   "bg": "#D8DA88",
+   "pattern": "c-1c03932a5f.png",
+   "patternSize": 40,
+   "patternOpacity": 70,
+   "patternColor": "#B1C480",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-bbfeb1ad06.png",
+     "x": 270.2,
+     "y": 119.8,
+     "w": 156.8,
+     "h": 176.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.0,
+     "y": 41.4,
+     "w": 188.3,
+     "h": 74.0,
+     "size": 59.2,
+     "color": "#52A67B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "br-rio",
+  "country": "BR",
+  "name": "Rio de Janeiro",
+  "file": "br-rio.jpg",
+  "filePl": "br-rio-pl.jpg",
+  "hasTitle": true,
+  "bg": "#ECD66A",
+  "design": {
+   "bg": "#ECD66A",
+   "pattern": "c-11d8c96806.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#6C8159",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-ded5a41e38.png",
+     "x": 271.7,
+     "y": 121.6,
+     "w": 160.4,
+     "h": 179.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 265.0,
+     "y": 45.3,
+     "w": 170.0,
+     "h": 84.0,
+     "size": 36.0,
+     "color": "#446823",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 379.0,
+     "y": 121.0,
+     "w": 70.0,
+     "h": 17.0,
+     "size": 14.4,
+     "color": "#446823",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Rio de Janeiro",
+   "pl": "Rio de Janeiro"
+  }
+ },
+ {
+  "id": "bs-1",
+  "country": "BS",
+  "name": "Bahamy",
+  "file": "bs-1.jpg",
+  "filePl": "bs-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EBF2F4",
+  "design": {
+   "bg": "#EBF2F4",
+   "pattern": "c-c183a6a414.png",
+   "patternSize": 40,
+   "patternOpacity": 44,
+   "patternColor": "#8FAEBC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-0b054a93ca.png",
+     "x": 262.3,
+     "y": 136.6,
+     "w": 180.6,
+     "h": 106.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 44.2,
+     "w": 180.8,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#56819B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "bs-2",
+  "country": "BS",
+  "name": "Bahamy 2",
+  "file": "bs-2.jpg",
+  "filePl": "bs-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1D6D2",
+  "design": {
+   "bg": "#E1D6D2",
+   "pattern": "c-e839ec27f8.png",
+   "patternSize": 40,
+   "patternOpacity": 44,
+   "patternColor": "#B0AEC4",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-1c5ba2dbaa.png",
+     "x": 259.9,
+     "y": 149.0,
+     "w": 182.1,
+     "h": 93.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 44.8,
+     "w": 180.8,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#403F4B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "bw-1",
+  "country": "BW",
+  "name": "Botswana",
+  "file": "bw-1.jpg",
+  "filePl": "bw-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2CC9F",
+  "design": {
+   "bg": "#F2CC9F",
+   "pattern": "c-8ee7964525.png",
+   "patternSize": 40,
+   "patternOpacity": 25,
+   "patternColor": "#B15B1C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-449dbca33f.png",
+     "x": 259.0,
+     "y": 134.2,
+     "w": 180.9,
+     "h": 132.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.5,
+     "y": 45.6,
+     "w": 187.7,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#B15B1C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ca-1",
+  "country": "CA",
+  "name": "Kanada",
+  "file": "ca-1.jpg",
+  "filePl": "ca-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DFBC7D",
+  "design": {
+   "bg": "#DFBC7D",
+   "pattern": "c-8d63805dc9.png",
+   "patternSize": 40,
+   "patternOpacity": 67,
+   "patternColor": "#86571C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-4e51dd0cda.png",
+     "x": 294.5,
+     "y": 117.4,
+     "w": 103.2,
+     "h": 175.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.6,
+     "y": 42.1,
+     "w": 183.5,
+     "h": 65.0,
+     "size": 52.0,
+     "color": "#86571C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ca-2",
+  "country": "CA",
+  "name": "Kanada 2",
+  "file": "ca-2.jpg",
+  "filePl": "ca-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#404652",
+  "design": {
+   "bg": "#404652",
+   "pattern": "c-ad03269cdd.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2ac577579b.png",
+     "x": 255.7,
+     "y": 148.7,
+     "w": 189.0,
+     "h": 106.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 254.4,
+     "y": 43.2,
+     "w": 189.0,
+     "h": 67.0,
+     "size": 53.6,
+     "color": "#DBDDDD",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ca-3",
+  "country": "CA",
+  "name": "Kanada 3",
+  "file": "ca-3.jpg",
+  "filePl": "ca-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#CCCDC2",
+  "design": {
+   "bg": "#CCCDC2",
+   "pattern": "c-29c3c8b373.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-6c4a9800f0.png",
+     "x": 270.2,
+     "y": 111.9,
+     "w": 159.2,
+     "h": 181.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.3,
+     "y": 43.1,
+     "w": 178.0,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#6E6A52",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "ch-1",
   "country": "CH",
   "name": "Szwajcaria",
@@ -643,6 +1444,817 @@
   "place": {
    "en": "Swiss Alps",
    "pl": "Alpy Szwajcarskie"
+  }
+ },
+ {
+  "id": "cl-1",
+  "country": "CL",
+  "name": "Chile",
+  "file": "cl-1.jpg",
+  "filePl": "cl-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1D6D2",
+  "design": {
+   "bg": "#E1D6D2",
+   "pattern": "c-5898a5df88.png",
+   "patternSize": 40,
+   "patternOpacity": 42,
+   "patternColor": "#701C23",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-86620b9901.png",
+     "x": 313.2,
+     "y": 118.9,
+     "w": 69.8,
+     "h": 173.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 269.6,
+     "y": 38.6,
+     "w": 149.1,
+     "h": 79.0,
+     "size": 63.2,
+     "color": "#701C23",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cl-2",
+  "country": "CL",
+  "name": "Chile 2",
+  "file": "cl-2.jpg",
+  "filePl": "cl-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2DEE6",
+  "design": {
+   "bg": "#F2DEE6",
+   "pattern": "c-766d7ef66a.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#EDC7D8",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c3809eec22.png",
+     "x": 289.7,
+     "y": 117.4,
+     "w": 123.7,
+     "h": 179.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 271.6,
+     "y": 39.3,
+     "w": 148.4,
+     "h": 79.0,
+     "size": 63.2,
+     "color": "#D07496",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cn-1",
+  "country": "CN",
+  "name": "Chiny",
+  "file": "cn-1.jpg",
+  "filePl": "cn-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D23B34",
+  "design": {
+   "bg": "#D23B34",
+   "pattern": "c-90547250d8.png",
+   "patternSize": 40,
+   "patternOpacity": 23,
+   "patternColor": "#95191B",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-f582357a05.png",
+     "x": 293.0,
+     "y": 111.6,
+     "w": 111.3,
+     "h": 186.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 268.2,
+     "y": 40.3,
+     "w": 161.5,
+     "h": 77.0,
+     "size": 61.6,
+     "color": "#E8A32D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cn-2",
+  "country": "CN",
+  "name": "Chiny 2",
+  "file": "cn-2.jpg",
+  "filePl": "cn-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1D6D2",
+  "design": {
+   "bg": "#E1D6D2",
+   "pattern": "c-2cec4e5eb6.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g3",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-f15a3b7ba6.png",
+     "x": 308.0,
+     "y": 170.6,
+     "w": 98.4,
+     "h": 98.4
+    },
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-8f30a169b9.png",
+     "x": 272.3,
+     "y": 113.2,
+     "w": 151.1,
+     "h": 180.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 267.4,
+     "y": 38.9,
+     "w": 161.5,
+     "h": 77.0,
+     "size": 61.6,
+     "color": "#545363",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cn-3",
+  "country": "CN",
+  "name": "Chiny 3",
+  "file": "cn-3.jpg",
+  "filePl": "cn-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EFB25A",
+  "design": {
+   "bg": "#EFB25A",
+   "pattern": "c-23fefd52f5.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#A05639",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-329facdf13.png",
+     "x": 259.6,
+     "y": 127.9,
+     "w": 181.8,
+     "h": 135.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 269.5,
+     "y": 39.2,
+     "w": 157.4,
+     "h": 75.0,
+     "size": 60.0,
+     "color": "#612716",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "co-1",
+  "country": "CO",
+  "name": "Kolumbia",
+  "file": "co-1.jpg",
+  "filePl": "co-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FFE598",
+  "design": {
+   "bg": "#FFE598",
+   "pattern": "c-0168a1f3c2.png",
+   "patternSize": 40,
+   "patternOpacity": 30,
+   "patternColor": "#FCC80F",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-200ff65cd1.png",
+     "x": 265.1,
+     "y": 115.9,
+     "w": 167.0,
+     "h": 167.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.2,
+     "y": 43.5,
+     "w": 183.5,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#DAA82F",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "co-2",
+  "country": "CO",
+  "name": "Kolumbia 2",
+  "file": "co-2.jpg",
+  "filePl": "co-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#CFB5A3",
+  "design": {
+   "bg": "#CFB5A3",
+   "pattern": "c-6347b8e554.png",
+   "patternSize": 40,
+   "patternOpacity": 35,
+   "patternColor": "#835C43",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-bbf59f0b85.png",
+     "x": 263.8,
+     "y": 115.0,
+     "w": 179.7,
+     "h": 177.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.2,
+     "y": 45.7,
+     "w": 183.5,
+     "h": 51.0,
+     "size": 40.8,
+     "color": "#653E28",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cr-1",
+  "country": "CR",
+  "name": "Kostaryka",
+  "file": "cr-1.jpg",
+  "filePl": "cr-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F7F3E8",
+  "design": {
+   "bg": "#F7F3E8",
+   "pattern": "c-a4052c61e3.png",
+   "patternSize": 40,
+   "patternOpacity": 26,
+   "patternColor": "#EAE5CB",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9a84151855.png",
+     "x": 276.8,
+     "y": 113.2,
+     "w": 156.2,
+     "h": 170.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.1,
+     "y": 45.5,
+     "w": 184.2,
+     "h": 48.0,
+     "size": 38.4,
+     "color": "#F3C2C4",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cr-2",
+  "country": "CR",
+  "name": "Kostaryka 2",
+  "file": "cr-2.jpg",
+  "filePl": "cr-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E3E7E3",
+  "design": {
+   "bg": "#E3E7E3",
+   "pattern": "c-4caf94e798.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-40ce6ae6db.png",
+     "x": 271.7,
+     "y": 108.6,
+     "w": 163.4,
+     "h": 170.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 44.1,
+     "w": 184.2,
+     "h": 48.0,
+     "size": 38.4,
+     "color": "#85BCC3",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cu-1",
+  "country": "CU",
+  "name": "Kuba",
+  "file": "cu-1.jpg",
+  "filePl": "cu-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#ECEEEA",
+  "design": {
+   "bg": "#ECEEEA",
+   "pattern": "c-51771dfd67.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-214707aa57.png",
+     "x": 312.6,
+     "y": 115.3,
+     "w": 72.2,
+     "h": 177.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 276.4,
+     "y": 38.7,
+     "w": 145.7,
+     "h": 78.0,
+     "size": 62.4,
+     "color": "#536584",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cu-2",
+  "country": "CU",
+  "name": "Kuba 2",
+  "file": "cu-2.jpg",
+  "filePl": "cu-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DDE9C3",
+  "design": {
+   "bg": "#DDE9C3",
+   "pattern": "c-9406a13094.png",
+   "patternSize": 40,
+   "patternOpacity": 58,
+   "patternColor": "#BEDF8A",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-82351460fd.png",
+     "x": 270.2,
+     "y": 121.6,
+     "w": 155.0,
+     "h": 160.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 268.8,
+     "y": 39.5,
+     "w": 159.5,
+     "h": 86.0,
+     "size": 68.8,
+     "color": "#75AF4C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cu-havana-drinks",
+  "country": "CU",
+  "name": "Hawana (drinki)",
+  "file": "cu-havana-drinks.jpg",
+  "filePl": "cu-havana-drinks-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D1D8C7",
+  "design": {
+   "bg": "#D1D8C7",
+   "pattern": "c-684d25ccca.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e8e2ec4789.png",
+     "x": 306.0,
+     "y": 99.0,
+     "w": 95.1,
+     "h": 202.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.5,
+     "y": 43.4,
+     "w": 177.3,
+     "h": 61.0,
+     "size": 48.8,
+     "color": "#6C8056",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 260.5,
+     "y": 99.5,
+     "w": 177.3,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#B1C480",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Havana",
+   "pl": "Hawana"
+  }
+ },
+ {
+  "id": "cv-1",
+  "country": "CV",
+  "name": "Wyspy Zielonego Przylądka",
+  "file": "cv-1.jpg",
+  "filePl": "cv-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E5DBCC",
+  "design": {
+   "bg": "#E5DBCC",
+   "pattern": "c-6b32343bc8.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#F6F3EA",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-310a82c34a.png",
+     "x": 261.1,
+     "y": 144.4,
+     "w": 175.4,
+     "h": 136.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.4,
+     "y": 45.4,
+     "w": 184.9,
+     "h": 44.0,
+     "size": 35.2,
+     "color": "#575555",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cv-2",
+  "country": "CV",
+  "name": "Wyspy Zielonego Przylądka 2",
+  "file": "cv-2.jpg",
+  "filePl": "cv-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E6DCDC",
+  "design": {
+   "bg": "#E6DCDC",
+   "pattern": "c-c4c028e59f.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#CABBBB",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b379bd50d5.png",
+     "x": 256.6,
+     "y": 116.2,
+     "w": 186.3,
+     "h": 155.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 44.9,
+     "w": 183.5,
+     "h": 43.0,
+     "size": 34.4,
+     "color": "#475C68",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "cy-1",
+  "country": "CY",
+  "name": "Cypr",
+  "file": "cy-1.jpg",
+  "filePl": "cy-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E5DDB7",
+  "design": {
+   "bg": "#E5DDB7",
+   "pattern": "c-711173cd54.png",
+   "patternSize": 40,
+   "patternOpacity": 30,
+   "patternColor": "#B2B989",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "center"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-29f6fd0be6.png",
+     "x": 276.2,
+     "y": 121.0,
+     "w": 155.3,
+     "h": 165.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 41.8,
+     "w": 180.1,
+     "h": 67.0,
+     "size": 53.6,
+     "color": "#5C6852",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
   }
  },
  {
@@ -960,6 +2572,163 @@
   }
  },
  {
+  "id": "do-1",
+  "country": "DO",
+  "name": "Dominikana",
+  "file": "do-1.jpg",
+  "filePl": "do-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EDECEE",
+  "design": {
+   "bg": "#EDECEE",
+   "pattern": "c-ffd1252bcf.png",
+   "patternSize": 40,
+   "patternOpacity": 38,
+   "patternColor": "#8BA67C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e9ca6151ca.png",
+     "x": 275.6,
+     "y": 119.5,
+     "w": 150.8,
+     "h": 173.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 43.6,
+     "w": 187.0,
+     "h": 74.0,
+     "size": 37.6,
+     "color": "#744F35",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "dz-1",
+  "country": "DZ",
+  "name": "Algieria",
+  "file": "dz-1.jpg",
+  "filePl": "dz-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1F1E8",
+  "design": {
+   "bg": "#E1F1E8",
+   "pattern": "c-04b422636b.png",
+   "patternSize": 40,
+   "patternOpacity": 49,
+   "patternColor": "#B9DFCA",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-5cb454c7ce.png",
+     "x": 314.7,
+     "y": 100.8,
+     "w": 67.1,
+     "h": 197.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.9,
+     "y": 45.8,
+     "w": 176.6,
+     "h": 59.0,
+     "size": 47.2,
+     "color": "#7DBF9D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "dz-2",
+  "country": "DZ",
+  "name": "Algieria 2",
+  "file": "dz-2.jpg",
+  "filePl": "dz-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F4E8E1",
+  "design": {
+   "bg": "#F4E8E1",
+   "pattern": "c-ebf10d3ea7.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#D1A79C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-852537bbdc.png",
+     "x": 290.6,
+     "y": 121.3,
+     "w": 114.7,
+     "h": 171.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 45.8,
+     "w": 177.3,
+     "h": 59.0,
+     "size": 47.2,
+     "color": "#99685D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "ee-1",
   "country": "EE",
   "name": "Estonia",
@@ -1009,6 +2778,182 @@
   "geom": {
    "back": 236.0,
    "sp": 6
+  }
+ },
+ {
+  "id": "eg-1",
+  "country": "EG",
+  "name": "Egipt",
+  "file": "eg-1.jpg",
+  "filePl": "eg-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DAB886",
+  "design": {
+   "bg": "#DAB886",
+   "pattern": "c-cbbe74d548.png",
+   "patternSize": 40,
+   "patternOpacity": 51,
+   "patternColor": "#CDA369",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-97fc8a01dc.png",
+     "x": 261.7,
+     "y": 117.4,
+     "w": 179.1,
+     "h": 126.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 268.1,
+     "y": 38.4,
+     "w": 157.4,
+     "h": 71.0,
+     "size": 56.8,
+     "color": "#986A37",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "eg-2",
+  "country": "EG",
+  "name": "Egipt 2",
+  "file": "eg-2.jpg",
+  "filePl": "eg-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FCD2D3",
+  "design": {
+   "bg": "#FCD2D3",
+   "pattern": "c-c1f2d2b7cd.png",
+   "patternSize": 40,
+   "patternOpacity": 21,
+   "patternColor": "#E27E97",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-fc6a4ff7ee.png",
+     "x": 262.6,
+     "y": 150.6,
+     "w": 175.4,
+     "h": 83.9
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 268.1,
+     "y": 38.4,
+     "w": 157.4,
+     "h": 71.0,
+     "size": 56.8,
+     "color": "#DC5B66",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "eg-alexandria",
+  "country": "EG",
+  "name": "Aleksandria",
+  "file": "eg-alexandria.jpg",
+  "filePl": "eg-alexandria-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EEE4DB",
+  "design": {
+   "bg": "#EEE4DB",
+   "pattern": "c-9c70722cfc.png",
+   "patternSize": 40,
+   "patternOpacity": 41,
+   "patternColor": "#ACC3DB",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-17c458248f.png",
+     "x": 258.4,
+     "y": 115.9,
+     "w": 185.7,
+     "h": 161.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.9,
+     "y": 46.2,
+     "w": 178.0,
+     "h": 39.0,
+     "size": 31.2,
+     "color": "#3369A6",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 259.9,
+     "y": 79.7,
+     "w": 178.0,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#8DA9CF",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Alexandria",
+   "pl": "Aleksandria"
   }
  },
  {
@@ -1820,6 +3765,58 @@
   }
  },
  {
+  "id": "et-1",
+  "country": "ET",
+  "name": "Etiopia",
+  "file": "et-1.jpg",
+  "filePl": "et-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F0D4AC",
+  "design": {
+   "bg": "#F0D4AC",
+   "pattern": "c-655462a5f6.png",
+   "patternSize": 40,
+   "patternOpacity": 10,
+   "patternColor": "#B18A47",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-88da603be0.png",
+     "x": 262.9,
+     "y": 148.7,
+     "w": 175.7,
+     "h": 93.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 45.6,
+     "w": 182.8,
+     "h": 56.0,
+     "size": 44.8,
+     "color": "#613816",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "fi-1",
   "country": "FI",
   "name": "Finlandia",
@@ -1941,6 +3938,58 @@
   "place": {
    "en": "Lapland",
    "pl": "Laponia"
+  }
+ },
+ {
+  "id": "fj-1",
+  "country": "FJ",
+  "name": "Fidżi",
+  "file": "fj-1.jpg",
+  "filePl": "fj-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#BAEADA",
+  "design": {
+   "bg": "#BAEADA",
+   "pattern": "c-9f3ac92ee3.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-11ff710b62.png",
+     "x": 258.1,
+     "y": 154.7,
+     "w": 178.8,
+     "h": 103.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 295.0,
+     "y": 37.1,
+     "w": 105.8,
+     "h": 93.0,
+     "size": 74.4,
+     "color": "#F48756",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
   }
  },
  {
@@ -3425,6 +5474,515 @@
   }
  },
  {
+  "id": "id-1",
+  "country": "ID",
+  "name": "Indonezja",
+  "file": "id-1.jpg",
+  "filePl": "id-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E5AB6F",
+  "design": {
+   "bg": "#E5AB6F",
+   "pattern": "c-9393b86332.png",
+   "patternSize": 40,
+   "patternOpacity": 20,
+   "patternColor": "#6D3320",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-41054551c7.png",
+     "x": 262.9,
+     "y": 118.0,
+     "w": 170.3,
+     "h": 157.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.0,
+     "y": 42.6,
+     "w": 187.7,
+     "h": 49.0,
+     "size": 39.2,
+     "color": "#A54D18",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ie-1",
+  "country": "IE",
+  "name": "Irlandia",
+  "file": "ie-1.jpg",
+  "filePl": "ie-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F1F0ED",
+  "design": {
+   "bg": "#F1F0ED",
+   "pattern": "c-73fec2cb21.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#666166",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c28a959308.png",
+     "x": 295.4,
+     "y": 102.9,
+     "w": 102.3,
+     "h": 193.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.9,
+     "y": 43.2,
+     "w": 179.4,
+     "h": 58.0,
+     "size": 46.4,
+     "color": "#582012",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "il-1",
+  "country": "IL",
+  "name": "Izrael",
+  "file": "il-1.jpg",
+  "filePl": "il-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EEDDB4",
+  "design": {
+   "bg": "#EEDDB4",
+   "pattern": "c-a0d2c712d3.png",
+   "patternSize": 40,
+   "patternOpacity": 26,
+   "patternColor": "#B69741",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-05a4f10881.png",
+     "x": 275.9,
+     "y": 120.4,
+     "w": 144.1,
+     "h": 177.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.4,
+     "y": 39.4,
+     "w": 180.1,
+     "h": 74.0,
+     "size": 59.2,
+     "color": "#A18029",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "il-2",
+  "country": "IL",
+  "name": "Izrael 2",
+  "file": "il-2.jpg",
+  "filePl": "il-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2E0C8",
+  "design": {
+   "bg": "#F2E0C8",
+   "pattern": "c-fe1396f9f5.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-3c2a6a8bf9.png",
+     "x": 260.2,
+     "y": 130.6,
+     "w": 176.0,
+     "h": 150.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.9,
+     "y": 37.8,
+     "w": 178.0,
+     "h": 75.0,
+     "size": 60.0,
+     "color": "#B36B37",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "in-1",
+  "country": "IN",
+  "name": "Indie",
+  "file": "in-1.jpg",
+  "filePl": "in-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E2C5AE",
+  "design": {
+   "bg": "#E2C5AE",
+   "pattern": "c-9326483aa3.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#231F20",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9059e23eb8.png",
+     "x": 274.1,
+     "y": 121.0,
+     "w": 153.5,
+     "h": 172.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 268.8,
+     "y": 40.3,
+     "w": 161.5,
+     "h": 81.0,
+     "size": 64.8,
+     "color": "#613E29",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "in-2",
+  "country": "IN",
+  "name": "Indie 2",
+  "file": "in-2.jpg",
+  "filePl": "in-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EDE8E3",
+  "design": {
+   "bg": "#EDE8E3",
+   "pattern": "c-e7e2f4ced0.png",
+   "patternSize": 40,
+   "patternOpacity": 72,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-7fbc07b1b8.png",
+     "x": 272.9,
+     "y": 142.4,
+     "w": 154.1,
+     "h": 117.6
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 279.1,
+     "y": 39.7,
+     "w": 143.6,
+     "h": 72.0,
+     "size": 57.6,
+     "color": "#6C3371",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "in-3",
+  "country": "IN",
+  "name": "Indie 3",
+  "file": "in-3.jpg",
+  "filePl": "in-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1CCB3",
+  "design": {
+   "bg": "#E1CCB3",
+   "pattern": "c-02312eb64c.png",
+   "patternSize": 40,
+   "patternOpacity": 25,
+   "patternColor": "#CAA46C",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9a7860778b.png",
+     "x": 263.5,
+     "y": 127.3,
+     "w": 174.2,
+     "h": 147.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 281.8,
+     "y": 42.9,
+     "w": 139.5,
+     "h": 69.0,
+     "size": 55.2,
+     "color": "#8F633C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ir-1",
+  "country": "IR",
+  "name": "Iran",
+  "file": "ir-1.jpg",
+  "filePl": "ir-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FDEBE8",
+  "design": {
+   "bg": "#FDEBE8",
+   "pattern": "c-27024999d4.png",
+   "patternSize": 40,
+   "patternOpacity": 46,
+   "patternColor": "#FCC7C0",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-0830078d00.png",
+     "x": 288.8,
+     "y": 121.6,
+     "w": 118.6,
+     "h": 175.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 281.2,
+     "y": 38.9,
+     "w": 134.0,
+     "h": 77.0,
+     "size": 61.6,
+     "color": "#DC5B66",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ir-2",
+  "country": "IR",
+  "name": "Iran 2",
+  "file": "ir-2.jpg",
+  "filePl": "ir-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2CC9F",
+  "design": {
+   "bg": "#F2CC9F",
+   "pattern": "c-b781387823.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 281.2,
+     "y": 39.6,
+     "w": 133.3,
+     "h": 77.0,
+     "size": 61.6,
+     "color": "#9D7558",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "is-1",
+  "country": "IS",
+  "name": "Islandia",
+  "file": "is-1.jpg",
+  "filePl": "is-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#737373",
+  "design": {
+   "bg": "#737373",
+   "pattern": "c-c0a223f7f9.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-6dd1cac584.png",
+     "x": 261.7,
+     "y": 142.3,
+     "w": 176.9,
+     "h": 139.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.2,
+     "y": 44.7,
+     "w": 183.5,
+     "h": 62.0,
+     "size": 49.6,
+     "color": "#F1F0ED",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "is-2",
   "country": "IS",
   "name": "Islandia 2",
@@ -4385,6 +6943,254 @@
   }
  },
  {
+  "id": "jp-2",
+  "country": "JP",
+  "name": "Japonia 2",
+  "file": "jp-2.jpg",
+  "filePl": "jp-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#9F582C",
+  "design": {
+   "bg": "#9F582C",
+   "pattern": "c-cbb29cf364.png",
+   "patternSize": 40,
+   "patternOpacity": 21,
+   "patternColor": "#FAB373",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2b298a7c65.png",
+     "x": 265.7,
+     "y": 145.3,
+     "w": 170.9,
+     "h": 122.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 263.2,
+     "y": 38.4,
+     "w": 170.5,
+     "h": 76.0,
+     "size": 60.8,
+     "color": "#FCDAB4",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "jp-3",
+  "country": "JP",
+  "name": "Japonia 3",
+  "file": "jp-3.jpg",
+  "filePl": "jp-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#9B9B9B",
+  "design": {
+   "bg": "#9B9B9B",
+   "pattern": "c-fc70e8b501.png",
+   "patternSize": 40,
+   "patternOpacity": 10,
+   "patternColor": "#333333",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-05a9529304.png",
+     "x": 251.6,
+     "y": 154.1,
+     "w": 192.6,
+     "h": 99.0
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 262.0,
+     "y": 38.4,
+     "w": 170.5,
+     "h": 76.0,
+     "size": 60.8,
+     "color": "#F7F7F7",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "jp-kyoto",
+  "country": "JP",
+  "name": "Kioto",
+  "file": "jp-kyoto.jpg",
+  "filePl": "jp-kyoto-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DADFB7",
+  "design": {
+   "bg": "#DADFB7",
+   "pattern": "c-4c153df1a3.png",
+   "patternSize": 40,
+   "patternOpacity": 42,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b1ddbb155a.png",
+     "x": 258.4,
+     "y": 137.5,
+     "w": 175.4,
+     "h": 146.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 39.4,
+     "w": 171.8,
+     "h": 78.0,
+     "size": 62.4,
+     "color": "#A6B63B",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.6,
+     "y": 110.0,
+     "w": 171.8,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#FFFAF7",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Kyoto",
+   "pl": "Kioto"
+  }
+ },
+ {
+  "id": "jp-tokyo-2",
+  "country": "JP",
+  "name": "Tokio",
+  "file": "jp-tokyo-2.jpg",
+  "filePl": "jp-tokyo-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F8DFC5",
+  "design": {
+   "bg": "#F8DFC5",
+   "pattern": "c-da41dff896.png",
+   "patternSize": 40,
+   "patternOpacity": 15,
+   "patternColor": "#DD9A64",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-14b0e3c06a.png",
+     "x": 262.0,
+     "y": 150.8,
+     "w": 173.6,
+     "h": 124.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.0,
+     "y": 39.4,
+     "w": 168.4,
+     "h": 74.0,
+     "size": 59.2,
+     "color": "#446823",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 264.0,
+     "y": 105.2,
+     "w": 168.4,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#F8AC2D",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Tokyo",
+   "pl": "Tokio"
+  }
+ },
+ {
   "id": "lt-1",
   "country": "LT",
   "name": "Litwa",
@@ -4694,6 +7500,78 @@
   "geom": {
    "back": 236.0,
    "sp": 6
+  }
+ },
+ {
+  "id": "mx-mexico-city-drinks",
+  "country": "MX",
+  "name": "Meksyk (drinki)",
+  "file": "mx-mexico-city-drinks.jpg",
+  "filePl": "mx-mexico-city-drinks-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F4F2E1",
+  "design": {
+   "bg": "#F4F2E1",
+   "pattern": "c-b21ce47261.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-7e3ca8196c.png",
+     "x": 283.7,
+     "y": 103.5,
+     "w": 137.2,
+     "h": 197.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.8,
+     "y": 46.9,
+     "w": 187.7,
+     "h": 43.0,
+     "size": 34.4,
+     "color": "#E2DE9C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 255.8,
+     "y": 83.9,
+     "w": 187.7,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#C7C545",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Mexico City",
+   "pl": "Meksyk"
   }
  },
  {
@@ -5991,6 +8869,139 @@
   "geom": {
    "back": 236.0,
    "sp": 6
+  }
+ },
+ {
+  "id": "us-aspen",
+  "country": "US",
+  "name": "Aspen",
+  "file": "us-aspen.jpg",
+  "filePl": "us-aspen-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3F1EF",
+  "design": {
+   "bg": "#F3F1EF",
+   "pattern": "c-4aeef95e3b.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 261.9,
+     "y": 40.6,
+     "w": 173.2,
+     "h": 75.0,
+     "size": 60.0,
+     "color": "#3A3634",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.9,
+     "y": 105.0,
+     "w": 173.2,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#979EA8",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Aspen",
+   "pl": "Aspen"
+  }
+ },
+ {
+  "id": "us-new-york-drinks",
+  "country": "US",
+  "name": "Nowy Jork (drinki)",
+  "file": "us-new-york-drinks.jpg",
+  "filePl": "us-new-york-drinks-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EEDAD3",
+  "design": {
+   "bg": "#EEDAD3",
+   "pattern": "c-6a715df620.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2a99ee3396.png",
+     "x": 280.4,
+     "y": 98.1,
+     "w": 127.0,
+     "h": 194.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 44.9,
+     "w": 180.1,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#EF4968",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.8,
+     "y": 86.6,
+     "w": 180.1,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#E59192",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "New York",
+   "pl": "Nowy Jork"
   }
  },
  {
