@@ -522,6 +522,58 @@
   }
  },
  {
+  "id": "ch-1",
+  "country": "CH",
+  "name": "Szwajcaria",
+  "file": "ch-1.jpg",
+  "filePl": "ch-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F7F1EB",
+  "design": {
+   "bg": "#F7F1EB",
+   "pattern": "c-e1945a2632.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-cf8f0f6f80.png",
+     "x": 277.7,
+     "y": 93.9,
+     "w": 146.0,
+     "h": 199.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 47.7,
+     "w": 185.6,
+     "h": 38.0,
+     "size": 30.4,
+     "color": "#A0A677",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "ch-swiss-alps-winter",
   "country": "CH",
   "name": "Winter",
@@ -960,6 +1012,58 @@
   }
  },
  {
+  "id": "es-2",
+  "country": "ES",
+  "name": "Hiszpania 2",
+  "file": "es-2.jpg",
+  "filePl": "es-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EEDAD3",
+  "design": {
+   "bg": "#EEDAD3",
+   "pattern": "c-3fbb0128e9.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#CFB5A3",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-cf0ffe2a14.png",
+     "x": 298.2,
+     "y": 113.2,
+     "w": 99.0,
+     "h": 180.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 263.3,
+     "y": 38.3,
+     "w": 167.0,
+     "h": 81.0,
+     "size": 64.8,
+     "color": "#99685D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "es-alicante-viva",
   "country": "ES",
   "name": "Viva",
@@ -1029,6 +1133,78 @@
   "place": {
    "en": "Alicante",
    "pl": "Alicante"
+  }
+ },
+ {
+  "id": "es-barcelona",
+  "country": "ES",
+  "name": "Barcelona",
+  "file": "es-barcelona.jpg",
+  "filePl": "es-barcelona-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3F1EF",
+  "design": {
+   "bg": "#F3F1EF",
+   "pattern": "c-9218ed7c3d.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9b98bc4f9c.png",
+     "x": 262.9,
+     "y": 92.4,
+     "w": 165.8,
+     "h": 200.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 253.0,
+     "y": 45.9,
+     "w": 187.0,
+     "h": 45.0,
+     "size": 36.0,
+     "color": "#774E27",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 253.0,
+     "y": 86.5,
+     "w": 187.0,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#D3AC6F",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Barcelona",
+   "pl": "Barcelona"
   }
  },
  {
@@ -1572,6 +1748,78 @@
   }
  },
  {
+  "id": "es-valencia",
+  "country": "ES",
+  "name": "Walencja",
+  "file": "es-valencia.jpg",
+  "filePl": "es-valencia-pl.jpg",
+  "hasTitle": true,
+  "bg": "#91CDC4",
+  "design": {
+   "bg": "#91CDC4",
+   "pattern": "c-c33c25e181.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-d4fbbc7448.png",
+     "x": 259.6,
+     "y": 145.7,
+     "w": 180.0,
+     "h": 100.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.4,
+     "y": 42.8,
+     "w": 185.6,
+     "h": 56.0,
+     "size": 44.8,
+     "color": "#FFFFFF",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 256.4,
+     "y": 91.4,
+     "w": 185.6,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#18458A",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Valencia",
+   "pl": "Walencja"
+  }
+ },
+ {
   "id": "fi-1",
   "country": "FI",
   "name": "Finlandia",
@@ -2049,6 +2297,78 @@
   }
  },
  {
+  "id": "gb-london",
+  "country": "GB",
+  "name": "Londyn",
+  "file": "gb-london.jpg",
+  "filePl": "gb-london-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DCD2C4",
+  "design": {
+   "bg": "#DCD2C4",
+   "pattern": "c-bc51ab449f.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#CFB5A3",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e72347efd6.png",
+     "x": 327.3,
+     "y": 122.5,
+     "w": 40.6,
+     "h": 179.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 43.1,
+     "w": 180.1,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#98713C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 259.2,
+     "y": 99.0,
+     "w": 180.1,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#BC9E73",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "London",
+   "pl": "Londyn"
+  }
+ },
+ {
   "id": "gb-london-drinks",
   "country": "GB",
   "name": "Drinks",
@@ -2118,6 +2438,78 @@
   "place": {
    "en": "London",
    "pl": "Londyn"
+  }
+ },
+ {
+  "id": "gb-scotland",
+  "country": "GB",
+  "name": "Szkocja",
+  "file": "gb-scotland.jpg",
+  "filePl": "gb-scotland-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D1AA6E",
+  "design": {
+   "bg": "#D1AA6E",
+   "pattern": "c-4381e1e608.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#DEC39A",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-0e1e7e0587.png",
+     "x": 292.7,
+     "y": 108.0,
+     "w": 112.8,
+     "h": 185.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.4,
+     "y": 45.5,
+     "w": 181.5,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#685964",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 258.4,
+     "y": 91.4,
+     "w": 181.5,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#8D7E84",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Scotland",
+   "pl": "Szkocja"
   }
  },
  {
@@ -4566,6 +4958,658 @@
   }
  },
  {
+  "id": "pl-3",
+  "country": "PL",
+  "name": "Polska 3",
+  "file": "pl-3.jpg",
+  "filePl": "pl-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#B6574E",
+  "design": {
+   "bg": "#B6574E",
+   "pattern": "c-3b9a544dba.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2f792aa97b.png",
+     "x": 259.0,
+     "y": 136.6,
+     "w": 177.2,
+     "h": 125.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 41.1,
+     "w": 178.7,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#F7F7F7",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "pl-4",
+  "country": "PL",
+  "name": "Polska 4",
+  "file": "pl-4.jpg",
+  "filePl": "pl-4-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E4CF89",
+  "design": {
+   "bg": "#E4CF89",
+   "pattern": "c-d079f21c01.png",
+   "patternSize": 40,
+   "patternOpacity": 32,
+   "patternColor": "#FFF6D1",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-983a1c6f3a.png",
+     "x": 279.2,
+     "y": 114.4,
+     "w": 148.1,
+     "h": 179.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.5,
+     "y": 41.8,
+     "w": 182.2,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#C55109",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "pl-warsaw",
+  "country": "PL",
+  "name": "Warszawa",
+  "file": "pl-warsaw.jpg",
+  "filePl": "pl-warsaw-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EFCA88",
+  "design": {
+   "bg": "#EFCA88",
+   "pattern": "c-bbd1bd3ca5.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c534230ba4.png",
+     "x": 291.2,
+     "y": 108.3,
+     "w": 114.7,
+     "h": 184.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 252.2,
+     "y": 43.8,
+     "w": 192.5,
+     "h": 59.0,
+     "size": 47.2,
+     "color": "#3F5F5C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 252.2,
+     "y": 98.3,
+     "w": 192.5,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#899A82",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Warsaw",
+   "pl": "Warszawa"
+  }
+ },
+ {
+  "id": "pt-1",
+  "country": "PT",
+  "name": "Portugalia",
+  "file": "pt-1.jpg",
+  "filePl": "pt-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2DEBE",
+  "design": {
+   "bg": "#F2DEBE",
+   "pattern": "c-ebbb18159c.png",
+   "patternSize": 40,
+   "patternOpacity": 30,
+   "patternColor": "#F47237",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-03b965908b.png",
+     "x": 261.1,
+     "y": 105.3,
+     "w": 178.2,
+     "h": 180.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.6,
+     "y": 46.2,
+     "w": 180.1,
+     "h": 48.0,
+     "size": 38.4,
+     "color": "#F47237",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "pt-lisbon",
+  "country": "PT",
+  "name": "Lizbona",
+  "file": "pt-lisbon.jpg",
+  "filePl": "pt-lisbon-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FFFFFF",
+  "design": {
+   "bg": "#FFFFFF",
+   "pattern": "c-e4e78993e7.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-877a54950d.png",
+     "x": 259.9,
+     "y": 123.1,
+     "w": 181.5,
+     "h": 160.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.0,
+     "y": 42.7,
+     "w": 168.4,
+     "h": 66.0,
+     "size": 52.8,
+     "color": "#828474",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 264.0,
+     "y": 103.8,
+     "w": 168.4,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#EAB039",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Lisbon",
+   "pl": "Lizbona"
+  }
+ },
+ {
+  "id": "pt-lisbon-2",
+  "country": "PT",
+  "name": "Lizbona 2",
+  "file": "pt-lisbon-2.jpg",
+  "filePl": "pt-lisbon-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E0D2C4",
+  "design": {
+   "bg": "#E0D2C4",
+   "pattern": "c-355de64398.png",
+   "patternSize": 40,
+   "patternOpacity": 28,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-22c305e330.png",
+     "x": 258.4,
+     "y": 151.4,
+     "w": 180.9,
+     "h": 109.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.7,
+     "y": 41.8,
+     "w": 168.4,
+     "h": 67.0,
+     "size": 53.6,
+     "color": "#C04E28",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 264.7,
+     "y": 103.8,
+     "w": 168.4,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#99B2B0",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Lisbon",
+   "pl": "Lizbona"
+  }
+ },
+ {
+  "id": "pt-porto",
+  "country": "PT",
+  "name": "Porto",
+  "file": "pt-porto.jpg",
+  "filePl": "pt-porto-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E5D8CA",
+  "design": {
+   "bg": "#E5D8CA",
+   "pattern": "c-3593208453.png",
+   "patternSize": 40,
+   "patternOpacity": 28,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-5fc2c89c31.png",
+     "x": 261.1,
+     "y": 152.9,
+     "w": 177.2,
+     "h": 93.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 41.1,
+     "w": 177.3,
+     "h": 76.0,
+     "size": 60.8,
+     "color": "#C24020",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 261.2,
+     "y": 106.6,
+     "w": 177.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#CE9D75",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Porto",
+   "pl": "Porto"
+  }
+ },
+ {
+  "id": "rs-1",
+  "country": "RS",
+  "name": "Serbia",
+  "file": "rs-1.jpg",
+  "filePl": "rs-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DAA6BE",
+  "design": {
+   "bg": "#DAA6BE",
+   "pattern": "c-b212901abe.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#9B5269",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2134a518ef.png",
+     "x": 271.4,
+     "y": 116.5,
+     "w": 173.9,
+     "h": 183.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 270.2,
+     "y": 43.8,
+     "w": 161.5,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#975E7E",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "rs-2",
+  "country": "RS",
+  "name": "Serbia 2",
+  "file": "rs-2.jpg",
+  "filePl": "rs-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DFD2D0",
+  "design": {
+   "bg": "#DFD2D0",
+   "pattern": "c-9a7931dbe8.png",
+   "patternSize": 40,
+   "patternOpacity": 25,
+   "patternColor": "#615554",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-c9ac7d2e9f.png",
+     "x": 263.8,
+     "y": 149.9,
+     "w": 168.8,
+     "h": 112.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 267.4,
+     "y": 43.1,
+     "w": 162.2,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#615554",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ru-1",
+  "country": "RU",
+  "name": "Rosja",
+  "file": "ru-1.jpg",
+  "filePl": "ru-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E8E3DF",
+  "design": {
+   "bg": "#E8E3DF",
+   "pattern": "c-69b745d19a.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-afe27111e5.png",
+     "x": 270.2,
+     "y": 142.3,
+     "w": 155.0,
+     "h": 141.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 43.4,
+     "w": 179.4,
+     "h": 70.0,
+     "size": 56.0,
+     "color": "#B6574E",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "se-1",
+  "country": "SE",
+  "name": "Szwecja",
+  "file": "se-1.jpg",
+  "filePl": "se-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DFD4E4",
+  "design": {
+   "bg": "#DFD4E4",
+   "pattern": "c-acbd391e57.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-67d2545b44.png",
+     "x": 263.2,
+     "y": 147.8,
+     "w": 171.8,
+     "h": 135.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.4,
+     "y": 43.1,
+     "w": 184.2,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#AB99C5",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "se-stockholm-drinks",
   "country": "SE",
   "name": "Drinks",
@@ -4638,6 +5682,162 @@
   }
  },
  {
+  "id": "si-1",
+  "country": "SI",
+  "name": "Słowenia",
+  "file": "si-1.jpg",
+  "filePl": "si-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E3DCD1",
+  "design": {
+   "bg": "#E3DCD1",
+   "pattern": "c-3a0b9a51b2.png",
+   "patternSize": 40,
+   "patternOpacity": 50,
+   "patternColor": "#FFFFFF",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-8a1b4017cb.png",
+     "x": 259.3,
+     "y": 132.4,
+     "w": 178.8,
+     "h": 127.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.0,
+     "y": 43.5,
+     "w": 173.9,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#E3C565",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "si-2",
+  "country": "SI",
+  "name": "Słowenia 2",
+  "file": "si-2.jpg",
+  "filePl": "si-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F4E8E1",
+  "design": {
+   "bg": "#F4E8E1",
+   "pattern": "c-ecacd04877.png",
+   "patternSize": 40,
+   "patternOpacity": 70,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-ed0ff3646b.png",
+     "x": 264.5,
+     "y": 127.9,
+     "w": 171.2,
+     "h": 148.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.0,
+     "y": 42.8,
+     "w": 173.9,
+     "h": 52.0,
+     "size": 41.6,
+     "color": "#E33E43",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "sk-1",
+  "country": "SK",
+  "name": "Słowacja",
+  "file": "sk-1.jpg",
+  "filePl": "sk-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FAF3E7",
+  "design": {
+   "bg": "#FAF3E7",
+   "pattern": "c-d8f3c0580f.png",
+   "patternSize": 40,
+   "patternOpacity": 11,
+   "patternColor": "#8B5D29",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e5d6b3b813.png",
+     "x": 261.1,
+     "y": 154.7,
+     "w": 176.0,
+     "h": 104.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 256.5,
+     "y": 43.5,
+     "w": 186.3,
+     "h": 56.0,
+     "size": 44.8,
+     "color": "#F2A564",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
   "id": "tr-brzoskwinia",
   "country": "TR",
   "name": "Brzoskwinia",
@@ -4678,6 +5878,162 @@
      "h": 63.6,
      "size": 50.9,
      "color": "#DC6140",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ua-1",
+  "country": "UA",
+  "name": "Ukraina",
+  "file": "ua-1.jpg",
+  "filePl": "ua-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DA6D7C",
+  "design": {
+   "bg": "#DA6D7C",
+   "pattern": "c-29066fcae5.png",
+   "patternSize": 40,
+   "patternOpacity": 26,
+   "patternColor": "#B82931",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b0b3d4d595.png",
+     "x": 264.5,
+     "y": 153.2,
+     "w": 167.6,
+     "h": 139.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.1,
+     "y": 42.4,
+     "w": 182.8,
+     "h": 59.0,
+     "size": 47.2,
+     "color": "#B82931",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "ua-2",
+  "country": "UA",
+  "name": "Ukraina 2",
+  "file": "ua-2.jpg",
+  "filePl": "ua-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EECD97",
+  "design": {
+   "bg": "#EECD97",
+   "pattern": "c-14ebd8ad4e.png",
+   "patternSize": 40,
+   "patternOpacity": 56,
+   "patternColor": "#E6AA63",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-2110abdd99.png",
+     "x": 272.3,
+     "y": 99.9,
+     "w": 145.7,
+     "h": 193.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.1,
+     "y": 42.2,
+     "w": 182.8,
+     "h": 60.0,
+     "size": 48.0,
+     "color": "#D06A24",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "va-1",
+  "country": "VA",
+  "name": "Watykan",
+  "file": "va-1.jpg",
+  "filePl": "va-1-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F6EEE4",
+  "design": {
+   "bg": "#F6EEE4",
+   "pattern": "c-940f406eb8.png",
+   "patternSize": 40,
+   "patternOpacity": 34,
+   "patternColor": "#C3AC95",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-27aba5cd19.png",
+     "x": 294.8,
+     "y": 80.6,
+     "w": 99.6,
+     "h": 219.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.6,
+     "y": 43.3,
+     "w": 178.0,
+     "h": 62.0,
+     "size": 49.6,
+     "color": "#AF8476",
      "align": "center",
      "font": "display",
      "type": "title"

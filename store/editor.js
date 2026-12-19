@@ -1923,7 +1923,7 @@ async function applyReadyCover(id) {
         // Nazwa kraju po polsku może być dłuższa niż w projekcie – zmniejsz czcionkę, żeby zmieściła się w szerokości z projektu
         await loadFont(tt.font || 'display');
         const target = Math.min(tt.w, g.visW - 24), wNow = measureTitle(tt);
-        if (wNow > target && !tt.multiline) tt.size = r1(tt.size * target / wNow);   // nazwa dwuwierszowa (np. Bosnia and Herzegovina) zostaje
+        if (wNow + 3 > target && !tt.multiline) tt.size = Math.floor(tt.size * (target - 3) / wNow * 10) / 10;   // nazwa dwuwierszowa (np. Bosnia and Herzegovina) zostaje
         if (tt.multiline) {
           // Nazwa w kilku wierszach: najdłuższe słowo musi zmieścić się w szerokości przodu (inaczej łamie się w środku słowa)
           const maxW = g.visW - 24, name = titleText();
@@ -1980,9 +1980,15 @@ function setPlace(name) {
     if (v) { state.place = { en: v, pl: v }; ensureCountryLine(); }
     else { delete state.place; state.cover.elements = state.cover.elements.filter((e) => e.role !== 'country'); }
     const t = state.cover.elements.find((e) => e.type === 'title');
-    if (t) fitTitleBox(t, false);
+    if (t) { shrinkTitleToFront(t); fitTitleBox(t, false); }
   });
   renderStage(); renderPanel();
+}
+// Dłuższa nazwa (np. po polsku: Warsaw → Warszawa) nie może łamać się w środku słowa – zmniejsz ją do szerokości przodu
+function shrinkTitleToFront(t) {
+  if (t.multiline) return;
+  const maxW = coverGeom(state.pages.length).visW - 24, w = measureTitle(t);
+  if (w + 3 > maxW) t.size = Math.floor(t.size * (maxW - 3) / w * 10) / 10;
 }
 function placeEditor() {
   const inp = el('input', { class: 'field', maxlength: '40', placeholder: 'np. Sewilla, Kreta, Majorka', value: state.place ? placeName() : '' });
@@ -1998,9 +2004,15 @@ async function setLang(k) {
   mutate(() => {
     state.lang = k;
     const t = state.cover.elements.find((e) => e.type === 'title');
-    if (t) fitTitleBox(t, false);
+    if (t) { shrinkTitleToFront(t); fitTitleBox(t, false); }
   });
   renderStage(); renderPanel();
+}
+// Dłuższa nazwa (np. po polsku: Warsaw → Warszawa) nie może łamać się w środku słowa – zmniejsz ją do szerokości przodu
+function shrinkTitleToFront(t) {
+  if (t.multiline) return;
+  const maxW = coverGeom(state.pages.length).visW - 24, w = measureTitle(t);
+  if (w + 3 > maxW) t.size = Math.floor(t.size * (maxW - 3) / w * 10) / 10;
 }
 let mediaReady = null;
 async function init() {
