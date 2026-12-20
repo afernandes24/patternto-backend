@@ -198,8 +198,14 @@ body.site-body { margin: 0; background: var(--bg); }
 .mini-cover { width: 78px; height: 103px; flex: none; padding: 10px 8px 10px 12px; border-radius: 2px 6px 6px 2px; display: flex; flex-direction: column; align-items: flex-end; }
 .mini-cover b { font-family: Anton, sans-serif; font-weight: 400; font-size: 13px; line-height: 1; text-transform: uppercase; align-self: stretch; }
 .mini-cover span { font-family: Anton, sans-serif; font-size: 9px; margin-top: 2px; }
-.mini-cover.has-thumb { padding: 0; overflow: hidden; box-shadow: 0 6px 14px -8px rgba(60,40,30,.45), inset 3px 0 0 rgba(0,0,0,.08); }
-.mini-cover.has-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Okładka w koszyku jak mała książka: grzbiet z cieniem, kartki z prawej i u dołu, miękki cień pod spodem */
+.mini-cover.has-thumb { position: relative; width: 92px; height: 120px; padding: 0; margin: 2px 8px 8px 2px; background: none !important; border-radius: 2px 5px 5px 2px; transform: rotate(-2deg); transition: transform .2s ease; box-shadow: 4px 4px 0 -1px #FBF8F4, 4px 4px 0 0 #E6DCD3, 8px 8px 0 -1px #FBF8F4, 8px 8px 0 0 #E6DCD3, 10px 16px 22px -10px rgba(60,40,30,.5); }
+.mini-cover.has-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.mini-cover.has-thumb::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,.22) 0, rgba(255,255,255,.28) 3px, rgba(0,0,0,.10) 6px, rgba(255,255,255,0) 10px), linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,0) 45%); }
+.cart-item:hover .mini-cover.has-thumb { transform: rotate(0deg); }
+@media (prefers-reduced-motion: reduce) { .mini-cover.has-thumb { transition: none; } }
+@media (max-width: 560px) { .cart-item:has(.has-thumb) { flex-wrap: nowrap; align-items: flex-start; gap: 16px; } .cart-item .mini-cover.has-thumb { width: 68px; height: 89px; } .cart-item:has(.has-thumb) > :nth-child(2) { flex: 1; min-width: 0; } }
 .cart-info { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; }
 .cart-info strong { font-size: 17px; }
 .cart-info .actions { display: flex; gap: 18px; margin-top: 6px; font-size: 14px; }
