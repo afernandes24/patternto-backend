@@ -1331,19 +1331,23 @@ async function checkAdmin() {
   if (isAdmin && state && current === 'cover') renderPanel();
 }
 // Podgląd przodu okładki (JPG) – rysowany w przeglądarce z tego samego HTML co druk
-async function coverFrontPreview(hideTitle) {
+// assets: zdjęcia i grafiki gotowe z buildPrintHtml (miniatura do koszyka) – wtedy niczego nie wczytujemy drugi raz
+async function coverFrontPreview(hideTitle, { outW = 900, quality = 0.88, assets = null } = {}) {
   const c = state.cover;
-  const printMedia = new Map();
+  const printMedia = assets ? assets.printMedia : new Map();
+  if (!assets) {
   for (const e of c.elements) {
     if (e.type === 'sticker') { const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki'; printMedia.set(lib + '/' + e.src, await mediaDataUrl(lib, e.src)); }
     if (e.type === 'photo' && e.graphic) printMedia.set('okladki/' + e.graphic, await mediaDataUrl('okladki', e.graphic));
   }
   if (c.pattern) printMedia.set('wzory/' + c.pattern, await mediaDataUrl('wzory', c.pattern));
+  if (c.template) printMedia.set('template', await toDataUrl(await (await fetch(c.template.url)).blob()));
+  }
   const hidden = c.elements.filter((e) => hideTitle && (e.type === 'title' || e.role === 'year'));
   const was = hidden.map((e) => e.hidden);
   hidden.forEach((e) => { e.hidden = true; });
   let page;
-  try { page = buildPage('cover', { mode: 'print', printImgs: new Map(), printMedia }); } finally { hidden.forEach((e, i) => { e.hidden = was[i]; }); }
+  try { page = buildPage('cover', { mode: 'print', printImgs: assets ? assets.printImgs : new Map(), printMedia }); } finally { hidden.forEach((e, i) => { e.hidden = was[i]; }); }
   const g = coverGeom(state.pages.length);
   const fw = g.W - g.frontX, PX = 96 / 25.4;
   const wrap = document.createElement('div');
@@ -1362,11 +1366,11 @@ async function coverFrontPreview(hideTitle) {
   await img.decode();
   await new Promise((r) => setTimeout(r, 300));
   const cv = document.createElement('canvas');
-  cv.width = 900; cv.height = Math.round(900 * H / W);
+  cv.width = outW; cv.height = Math.round(outW * H / W);
   const ctx = cv.getContext('2d');
   ctx.fillStyle = c.bg || '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.drawImage(img, 0, 0, cv.width, cv.height);
-  return cv.toDataURL('image/jpeg', 0.88);
+  return cv.toDataURL('image/jpeg', quality);
 }
 function saveAsReadyCover() {
   const opts = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, n]) => el('option', { value: k, text: n, selected: k === state.dest }));
@@ -1650,6 +1654,7 @@ body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .spine-text { position: absolute; white-space: nowrap; display: flex; align-items: center; padding: 0 4mm; }
 .back-logo { position: absolute; }`;
 
+let lastPrintAssets = null;   // zdjęcia z ostatniego składania albumu (do miniatury okładki w koszyku)
 async function buildPrintHtml(progress) {
   const printImgs = new Map();
   const printMedia = new Map();
@@ -1668,10 +1673,14 @@ async function buildPrintHtml(progress) {
   if (state.cover.template) printMedia.set('template', await toDataUrl(await (await fetch(state.cover.template.url)).blob()));
 
   const opts = { mode: 'print', printImgs, printMedia };
+  lastPrintAssets = { printImgs, printMedia };
   const W = coverW(state.pages.length);
   const parts = [];
   const cover = buildPage('cover', opts);
   cover.classList.add('cover-page');
+  // Dla serwera: gdzie zaczyna się przód okładki (z tego robi miniaturę do koszyka)
+  const g = coverGeom(state.pages.length);
+  cover.dataset.frontX = String(g.frontX); cover.dataset.coverW = String(g.W);
   parts.push(cover.outerHTML);
   const blank = `<div class="pg" style="width:${PAGE_W}mm;height:${PAGE_H}mm;background:#fff"></div>`;
   for (let i = 0; i < ENDPAPER_PAGES; i++) parts.push(blank);
@@ -1730,10 +1739,19 @@ async function addToCart() {
     const pdfFile = json.fileUrl.split('/').pop();
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { cart = []; }
-    const item = { albumId: state.id, dest: state.dest, title: titleText().toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, addedAt: Date.now() };
+    // Miniatura okładki do koszyka (gdyby się nie udała – koszyk pokaże kolorowy prostokąt jak wcześniej)
+    // Miniaturę robi serwer razem z PDF-em (thumbUrl); gdyby jej nie było – rysujemy ją tutaj
+    let thumb = null;
+    const thumbUrl = json.thumbUrl ? '/files/' + json.thumbUrl.split('/').pop() : null;
+    if (!thumbUrl) {
+      try { msg.textContent = 'Jeszcze chwila…'; thumb = await coverFrontPreview(false, { outW: 240, quality: 0.8, assets: lastPrintAssets }); } catch (e) { console.warn('Miniatura okładki:', e); }
+    }
+    lastPrintAssets = null;
+    const item = { albumId: state.id, dest: state.dest, title: titleText().toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, thumb, thumbUrl, addedAt: Date.now() };
     const i = cart.findIndex((x) => x.albumId === state.id);
     if (i >= 0) cart[i] = item; else cart.push(item);
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+    catch { cart.forEach((x) => { delete x.thumb; }); localStorage.setItem(CART_KEY, JSON.stringify(cart)); }   // brak miejsca → bez miniatur
     window.PT?.updateCartBadge?.();
     window.PTTrack?.('koszyk');
     closeModal();

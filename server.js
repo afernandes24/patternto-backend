@@ -325,6 +325,20 @@ app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {
       )
     );
 
+    // ── Miniatura przodu okładki (koszyk, Stripe, panel) – błąd nie blokuje PDF-a ──
+    let thumbBuffer = null;
+    try {
+      const box = await page.evaluate(() => {
+        const c = document.querySelector('.cover-page');
+        if (!c) return null;
+        const r = c.getBoundingClientRect();
+        const W = parseFloat(c.dataset.coverW), fx = parseFloat(c.dataset.frontX);
+        const from = W > 0 && fx > 0 ? fx / W : 0.52;
+        return { x: r.left + window.scrollX + r.width * from, y: r.top + window.scrollY, width: r.width * (1 - from), height: r.height };
+      });
+      if (box && box.width > 50) thumbBuffer = await page.screenshot({ type: 'jpeg', quality: 82, captureBeyondViewport: true, clip: { ...box, scale: Math.min(1, 480 / box.width) } });
+    } catch (e) { console.warn('[generate-pdf] miniatura:', e.message); }
+
     // ── Generate PDF ──────────────────────────────────────────────────────────
     // preferCSSPageSize: true → Chromium honors the @page CSS rules defined in
     // editor.js (default @page { size:216mm 286mm } for interior/endpaper pages,
@@ -355,12 +369,17 @@ app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {
     const filePath  = path.join(PDF_DIR, filename);
 
     await fs.writeFile(filePath, pdfBuffer);
+    let thumbUrl = null;
+    if (thumbBuffer) {
+      try { await fs.writeFile(filePath.replace(/\.pdf$/, '.jpg'), thumbBuffer); thumbUrl = `${PUBLIC_BASE_URL}/files/${filename.replace(/\.pdf$/, '.jpg')}`; }
+      catch (e) { console.warn('[generate-pdf] zapis miniatury:', e.message); }
+    }
 
     const fileUrl = `${PUBLIC_BASE_URL}/files/${filename}`;
 
     console.log(`[generate-pdf] saved: ${fileUrl} (${(pdfBuffer.length / 1024 / 1024).toFixed(2)} MB)`);
 
-    return res.status(200).json({ fileUrl });
+    return res.status(200).json({ fileUrl, thumbUrl });
 
   } catch (err) {
     console.error('[generate-pdf] error:', err);
@@ -392,8 +411,13 @@ app.get('/files/:filename', async (req, res) => {
     return res.status(404).json({ error: 'File not found' });
   }
 
-  res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  if (/\.jpg$/i.test(filename)) {
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+  } else {
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  }
   res.sendFile(filePath);
 });
 

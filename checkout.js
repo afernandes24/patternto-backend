@@ -86,7 +86,8 @@ export function checkoutApi({ pdfDir, dataDir }) {
       let info;
       try { info = await inspectPdf(path.join(pdfDir, pdfFile)); } catch { return res.status(400).json({ error: `Plik albumu ${COUNTRIES_PL[dest]} wygasł. Otwórz projekt w edytorze i dodaj go do koszyka jeszcze raz.` }); }
       if (info.covers !== 1 || info.inner < pages || info.inner > pages + 4) return res.status(400).json({ error: `Album ${COUNTRIES_PL[dest]} nie zgadza się z liczbą stron. Dodaj go do koszyka jeszcze raz z edytora.` });
-      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, year: String(it.year || '').slice(0, 9), title: `Album ${COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
+      const hasThumb = await fs.access(path.join(pdfDir, pdfFile.replace(/\.pdf$/, '.jpg'))).then(() => true, () => false);
+      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, thumb_jpg: hasThumb, year: String(it.year || '').slice(0, 9), title: `Album ${COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
     }
 
     // Kod rabatowy – liczony na serwerze
@@ -140,7 +141,7 @@ export function checkoutApi({ pdfDir, dataDir }) {
         ...(user?.email ? { customer_email: user.email } : {}),
         line_items: items.map((it) => ({
           quantity: 1,
-          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, description: `Album w twardej oprawie 21 × 28 cm${discount ? ` · rabat ${discount.code}` : ''}` } },
+          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, ...(it.thumb_jpg && /^https:/.test(base) ? { images: [`${base}/files/${it.pdfFile.replace(/\.pdf$/, '.jpg')}`] } : {}), description: `Album w twardej oprawie 21 × 28 cm${discount ? ` · rabat ${discount.code}` : ''}` } },
         })),
         shipping_address_collection: { allowed_countries: SHIP_TO },
         shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: 'Dostawa kurierem', fixed_amount: { amount: shippingGrosze, currency: 'pln' } } }],

@@ -25,10 +25,19 @@ function render() {
     cover.className = 'mini-cover';
     cover.style.background = it.color || '#E3A9A4';
     cover.setAttribute('aria-hidden', 'true');
-    const b = document.createElement('b'); b.textContent = it.title || COUNTRIES[it.dest] || '';
-    const tl = b.textContent.length; b.style.fontSize = tl > 12 ? '7px' : tl > 9 ? '9px' : tl > 7 ? '11px' : '13px';
-    const y = document.createElement('span'); y.textContent = it.year || '';
-    cover.append(b, y);
+    const src = it.thumbUrl && /^\/files\/album_[\w-]+\.jpg$/.test(it.thumbUrl) ? it.thumbUrl : (it.thumb && it.thumb.startsWith('data:image/') ? it.thumb : null);
+    if (src) {
+      // Prawdziwa okładka zaprojektowana w edytorze
+      const img = document.createElement('img'); img.src = src; img.alt = '';
+      img.onerror = () => { img.remove(); cover.classList.remove('has-thumb'); textCover(); };   // plik wygasł → zwykły prostokąt
+      cover.classList.add('has-thumb'); cover.append(img);
+    } else textCover();
+    function textCover() {
+      const b = document.createElement('b'); b.textContent = it.title || COUNTRIES[it.dest] || '';
+      const tl = b.textContent.length; b.style.fontSize = tl > 12 ? '7px' : tl > 9 ? '9px' : tl > 7 ? '11px' : '13px';
+      const y = document.createElement('span'); y.textContent = it.year || '';
+      cover.append(b, y);
+    }
 
     const info = document.createElement('div');
     info.className = 'cart-info';
@@ -112,7 +121,7 @@ $('#checkoutForm').addEventListener('submit', async (e) => {
     const r = await fetch('/api/zamowienie', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
-      body: JSON.stringify({ items, code: discount?.code || '', zgodaRegulamin: true, zgodaPersonalizacja: true, touch: window.PT.touch?.() || null }),
+      body: JSON.stringify({ items: items.map(({ thumb, thumbUrl, ...it }) => it), code: discount?.code || '', zgodaRegulamin: true, zgodaPersonalizacja: true, touch: window.PT.touch?.() || null }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) throw new Error(j.error || 'Nie udało się przejść do płatności.');
