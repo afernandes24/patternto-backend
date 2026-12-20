@@ -146,7 +146,6 @@ function render() {
   $('#bookTitle').textContent = coverName(st.dest, st.lang);
   document.querySelectorAll('.lang-pick [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
   $('#bookYear').textContent = String(new Date().getFullYear());
-  $('#bookPages').textContent = `${st.pages} str.`;
   $('#bookCover').style.background = coverColor(st.dest);
   const spine = Math.round(6 + st.pages * 0.16);
   Object.assign($('#bookSpine').style, { left: `-${spine}px`, width: `${spine + 8}px` });
@@ -167,7 +166,7 @@ function render() {
 const readyCache = {};
 const loadReady = (code) => (readyCache[code] = readyCache[code]
   || (window.PT_OFFLINE_SITE ? Promise.resolve([]) : fetch(`/api/gotowe-okladki?kraj=${code}`).then((r) => r.json()).catch(() => [])));
-// Miasto/region: przyciski tylko z miastami, dla których są gotowe okładki, plus „Inne…” do wpisania
+// Miasto/region: przyciski tylko z miastami, dla których są gotowe okładki, plus „Własne miasto/region” do wpisania
 const placeLabel = (p) => (st.lang === 'pl' ? p.pl || p.en : p.en);
 function renderPlaces(list) {
   const box = $('#placeChips');
@@ -179,16 +178,16 @@ function renderPlaces(list) {
     b.type = 'button'; b.className = 'chip'; b.textContent = text; b.setAttribute('aria-pressed', String(pressed));
     b.addEventListener('click', onClick); box.append(b);
   };
-  chip(`Cały kraj – ${COUNTRIES[st.dest]}`, !st.place, () => { st.place = null; st.ci = 0; $('#placeInput').hidden = true; render(); });
+  chip(COUNTRIES[st.dest], !st.place, () => { st.place = null; st.ci = 0; $('#placeInput').hidden = true; render(); });
   places.forEach((p) => chip(placeLabel(p), st.place?.en === p.en && !st.place.custom, () => { st.place = { ...p }; st.ci = 0; $('#placeInput').hidden = true; render(); }));
-  chip(st.place?.custom ? `Inne: ${st.place.en}` : 'Inne…', !!st.place?.custom, () => { const i = $('#placeInput'); i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); });
+  chip(st.place?.custom ? st.place.en : 'Własne miasto/region', !!st.place?.custom, () => { const i = $('#placeInput'); i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); });
   // Telefon: zamiast rzędu przycisków jedna lista rozwijana (te same opcje)
   const sel = $('#placeSelect');
   sel.innerHTML = '';
   const opt = (v, t, on) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = on; sel.append(o); };
-  opt('', `Cały kraj – ${COUNTRIES[st.dest]}`, !st.place);
+  opt('', COUNTRIES[st.dest], !st.place);
   places.forEach((p, i) => opt(String(i), placeLabel(p), st.place?.en === p.en && !st.place.custom));
-  opt('inne', st.place?.custom ? `Inne: ${st.place.en}` : 'Inne miasto lub region…', !!st.place?.custom);
+  opt('inne', st.place?.custom ? st.place.en : 'Własne miasto/region', !!st.place?.custom);
   sel.onchange = () => {
     const v = sel.value, i = $('#placeInput');
     if (v === 'inne') { i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); return; }
