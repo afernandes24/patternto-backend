@@ -23,7 +23,7 @@ body.site-body { margin: 0; background: var(--bg); }
 .hand { font-family: Caveat, 'Segoe Print', cursive; font-weight: 600; }
 
 /* Nagłówek */
-.s-header { position: sticky; top: 0; z-index: 20; background: rgba(242,188,201,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px dashed rgba(196,122,142,.55); }
+.s-header { position: sticky; top: 0; z-index: 20; background: rgba(247,227,232,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 2px solid #F2BCC9; }
 .s-header .wrap { display: flex; align-items: center; gap: 20px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
 .s-logo { display: inline-flex; align-items: center; text-decoration: none; margin-right: auto; }
 .s-logo img { display: block; height: 38px; width: auto; }
