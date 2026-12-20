@@ -20,6 +20,7 @@ import { shopApi, mediaUploadDir } from './shop-api.js';
 import { prelaunchGate } from './gate.js';
 import { checkoutApi } from './checkout.js';
 import { growthApi } from './growth/index.js';
+import { placesApi } from './places.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -120,6 +121,7 @@ const DATA_DIR = process.env.DATA_DIR || path.dirname(PDF_DIR);
 app.use(prelaunchGate({ dataDir: DATA_DIR, storeDir: STORE_DIR }));
 app.use(checkoutApi({ pdfDir: PDF_DIR, dataDir: DATA_DIR }));
 app.use(growthApi({ storeDir: STORE_DIR, dataDir: DATA_DIR }));
+app.use(placesApi({ storeDir: STORE_DIR, dataDir: DATA_DIR }));
 const PAGES = {
   '/': 'home.html', '/edytor': 'editor.html', '/koszyk': 'cart.html',
   '/jak-to-dziala': 'jak-to-dziala.html', '/o-nas': 'o-nas.html', '/faq': 'faq.html', '/kontakt': 'kontakt.html',

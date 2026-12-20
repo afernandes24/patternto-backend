@@ -7,54 +7,181 @@ const POPULAR = ['GR', 'HR', 'IT', 'ES', 'PT', 'ME', 'NO'];
 const st = { dest: 'GR', pages: 40, lang: 'en', active: -1, matches: [] };
 
 // ── Mapka ────────────────────────────────────────────────────────────────────
-// Mapa kontynentu wybranego kraju: Europa (europe.json) albo store/mapa-<af|as|na|sa|oc>.json
+// Bez miasta: mapa kontynentu wybranego kraju (Europa = europe.json, reszta = store/mapa-<af|as|na|sa|oc>.json).
+//   Mały kraj (wyspa na Karaibach, Malta…) → przybliżamy mapę kontynentu wokół niego.
+//   Duży kraj, którego mapa kontynentu nie obejmuje (Rosja, Białoruś) → mapa samego kraju.
+// Z miastem / regionem: mapa kraju (store/mapy/<KOD>.json) i kropka na mieście albo zaznaczony region.
 const CONT_NAME = { eu: 'Europy', af: 'Afryki', as: 'Azji', na: 'Ameryki Północnej', sa: 'Ameryki Południowej', oc: 'Australii i Oceanii' };
 const contOf = (code) => (KRAJE[code] && KRAJE[code][2]) || 'eu';
-const mapCache = {};
-let mapShown = null;
+const ns = 'http://www.w3.org/2000/svg';
+const W = 700, H = 600;
+const mapCache = {}, countryCache = {}, placeCache = {};
+let mapShown = null;                              // 'eu' | 'af' … albo 'kraj:GR'
+let bigDots = null;
+const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const loadBig = () => bigDots || (bigDots = getJson('/store/mapy/duze.json').then((l) => l || []));
+const loadCountry = (code) => countryCache[code] || (countryCache[code] = getJson(`/store/mapy/${code}.json`));
+const loadPlace = (code, q) => {
+  const key = `${code}|${q.toLowerCase()}`;
+  return placeCache[key] || (placeCache[key] = window.PT_OFFLINE_SITE ? Promise.resolve(null)
+    : getJson(`/api/miejsce?kraj=${code}&q=${encodeURIComponent(q)}`).then((v) => (v && !v.none && Number.isFinite(v.lat) ? v : null)));
+};
+const svgEl = (tag, attrs) => { const e = document.createElementNS(ns, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+const pathEl = (d, fill, extra = {}) => svgEl('path', { d, fill, stroke: '#FAF6F2', 'stroke-width': '1', 'vector-effect': 'non-scaling-stroke', ...extra });
+
+// Płynne przejście widoku (viewBox) – bez animacji, gdy ktoś ma wyłączony ruch
+let vb = [0, 0, W, H], vbAnim = 0;
+function setView(target, onFrame) {
+  const svg = $('#miniMap');
+  cancelAnimationFrame(vbAnim);
+  const from = vb.slice();
+  const apply = (v) => { vb = v; svg.setAttribute('viewBox', v.map((n) => Math.round(n * 10) / 10).join(' ')); onFrame && onFrame(v); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || from.every((n, i) => Math.abs(n - target[i]) < 0.5)) { apply(target); return; }
+  const t0 = performance.now(), dur = 550;
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+    apply(from.map((n, i) => n + (target[i] - n) * e));
+    if (t < 1) vbAnim = requestAnimationFrame(step);
+  };
+  vbAnim = requestAnimationFrame(step);
+}
+// Część mapki, której nie zasłania książka (ułamki szerokości/wysokości) – liczona z układu strony
+function visibleRegion() {
+  const m = $('#miniMap').getBoundingClientRect(), c = document.querySelector('#bookLabel .cover-wrap')?.getBoundingClientRect();
+  if (!m.width || !c || c.left > m.right || c.top > m.bottom - m.height * 0.25) return { x: 0.05, y: 0.06, w: 0.9, h: 0.86 };
+  const right = Math.max(0.45, (c.left - m.left) / m.width - 0.06);
+  return { x: 0.05, y: 0.06, w: right - 0.05, h: 0.86 };
+}
+// Widok, w którym prostokąt b leży w widocznej części mapki (min. szerokość widoku minW, w granicach lim)
+function fitVisible(b, minW, lim) {
+  const r = visibleRegion();
+  let w = Math.max(minW, b.w / r.w, (b.h / r.h) * W / H);
+  if (lim && w > lim.w) w = lim.w;
+  const h = w * H / W;
+  let x = b.x + b.w / 2 - (r.x + r.w / 2) * w, y = b.y + b.h / 2 - (r.y + r.h / 2) * h;
+  if (lim) {
+    x = Math.min(Math.max(x, lim.x), lim.x + lim.w - w);
+    y = Math.min(Math.max(y, lim.y), lim.y + Math.max(lim.h, h) - h);
+  }
+  return [x, y, w, h];
+}
+const inVisible = (b) => { const r = visibleRegion(); return b.x >= r.x * W && b.y >= r.y * H && b.x + b.w <= (r.x + r.w) * W && b.y + b.h <= (r.y + r.h) * H; };
+// Kropki: stały rozmiar na ekranie niezależnie od przybliżenia
+const sizeDots = (v) => document.querySelectorAll('#miniMap circle[data-r]').forEach((c) => c.setAttribute('r', String(+c.dataset.r * v[2] / W)));
+
 async function loadMap() {
   const cont = contOf(st.dest);
   if (mapShown === cont) { paintMap(); return; }
   let data = cont === 'eu' ? window.PT_EUROPE : null;
-  if (!data) {
-    try { data = mapCache[cont] || (mapCache[cont] = await (await fetch(cont === 'eu' ? '/store/europe.json' : `/store/mapa-${cont}.json`)).json()); } catch { return; }
-  }
-  if (contOf(st.dest) !== cont) return;          // w międzyczasie wybrano inny kontynent
+  if (!data) data = mapCache[cont] || (mapCache[cont] = await getJson(cont === 'eu' ? '/store/europe.json' : `/store/mapa-${cont}.json`));
+  if (!data || contOf(st.dest) !== cont || mapMode() !== 'cont') return;   // w międzyczasie zmieniono wybór
   mapShown = cont;
   const svg = $('#miniMap');
   svg.replaceChildren();
-  const ns = 'http://www.w3.org/2000/svg';
-  const add = (d, code) => {
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', d);
-    p.setAttribute('stroke', '#FAF6F2');
-    p.setAttribute('stroke-width', '1');
-    p.setAttribute('fill', code ? '#E9D8CF' : '#E9E0DA');
-    if (code) p.dataset.code = code;
-    svg.append(p);
-  };
-  data.bg.forEach((d) => add(d));
-  Object.entries(data.countries).forEach(([c, d]) => add(d, c));
+  data.bg.forEach((d) => svg.append(pathEl(d, '#E9E0DA')));
+  Object.entries(data.countries).forEach(([c, d]) => { const p = pathEl(d, '#E9D8CF'); p.dataset.code = c; svg.append(p); });
   // Małe kraje i wyspy (Monako, Malediwy, Karaiby…) – kropka na mapie
   Object.entries(data.points || {}).forEach(([c, [x, y]]) => {
-    const dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', '7');
-    dot.setAttribute('stroke', '#FFFFFF'); dot.setAttribute('stroke-width', '2');
-    dot.dataset.code = c; dot.dataset.dot = '1';
+    const dot = svgEl('circle', { cx: x, cy: y, r: '7', stroke: '#FFFFFF', 'stroke-width': '2', 'vector-effect': 'non-scaling-stroke' });
+    dot.dataset.code = c; dot.dataset.dot = '1'; dot.dataset.r = '13';
     svg.append(dot);
   });
   paintMap();
 }
+
+// Który widok: 'cont' (kontynent) albo 'kraj' (mapa samego kraju)
+let bigList = [];
+loadBig().then((l) => { bigList = l; if (l.includes(st.dest)) paintMap(); });
+const placeQuery = () => (st.place ? (st.place.custom ? st.place.en : st.place.en || st.place.pl) : '');
+const noCountryMap = new Set();
+const mapMode = () => ((st.place || bigList.includes(st.dest)) && !noCountryMap.has(st.dest) ? 'kraj' : 'cont');
+
+let mapSeq = 0;
 function paintMap() {
+  const seq = ++mapSeq;
+  if (mapMode() === 'kraj') { paintCountry(seq); return; }
   if (mapShown !== contOf(st.dest)) { loadMap(); return; }
+  let target = null;
   document.querySelectorAll('#miniMap [data-code]').forEach((p) => {
     const on = p.dataset.code === st.dest;
     p.setAttribute('fill', on ? (p.dataset.dot ? '#C47A8E' : '#EBA7B8') : '#E9D8CF');
     if (p.dataset.dot) p.style.display = on ? '' : 'none';
+    if (on && (!target || p.dataset.dot)) target = p;
   });
+  // Za mały, żeby go zobaczyć → przybliżamy okolicę (np. Karaiby, Malta)
+  // Kraj mały (wyspa, Malta) albo zasłonięty książką → przybliżamy/przesuwamy mapę, żeby był widoczny
+  let view = [0, 0, W, H];
+  if (target) {
+    const bb = target.getBBox(), box = { x: bb.x - 6, y: bb.y - 6, w: bb.width + 12, h: bb.height + 12 };
+    const small = !!target.dataset.dot || (bb.width < 40 && bb.height < 40);
+    if (small) {
+      target.setAttribute('fill', '#C47A8E');            // mała wyspa – mocniejszy kolor, żeby rzucała się w oczy
+      view = fitVisible(box, 180, { x: -W * 0.25, y: -H * 0.25, w: W * 1.5, h: H * 1.5 });   // morze za krawędzią mapy też może być w kadrze
+    }
+    else if (!inVisible(box)) view = fitVisible(box, 340, { x: 0, y: 0, w: W, h: H });
+  }
+  setView(view, sizeDots);
   $('#miniMap').setAttribute('aria-label', `Mapa ${CONT_NAME[mapShown] || 'świata'}, zaznaczony kraj: ${COUNTRIES[st.dest]}`);
 }
 
+// Odwzorowanie Mercatora z parametrami z pliku kraju (patrz scripts/build_mapy_krajow.mjs)
+const project = (m, lon, lat) => {
+  const l = ((lon - m.lon0 + 540) % 360) - 180;
+  const p = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+  return [m.tx + m.k * l * Math.PI / 180, m.ty - m.k * Math.log(Math.tan(Math.PI / 4 + p / 2))];
+};
+async function paintCountry(seq) {
+  const code = st.dest, q = placeQuery();
+  const m = await loadCountry(code);
+  if (seq !== mapSeq) return;
+  if (!m) { noCountryMap.add(code); paintMap(); return; }          // brak mapy kraju (bardzo rzadkie) → mapa kontynentu
+  const svg = $('#miniMap');
+  const key = `kraj:${code}`;
+  if (mapShown !== key) {
+    mapShown = key;
+    svg.replaceChildren(pathEl(m.bg, '#E9E0DA'), pathEl(m.c, '#EBA7B8'));
+  }
+  svg.querySelectorAll('[data-place]').forEach((e) => e.remove());
+  const label = `Mapa: ${COUNTRIES[code]}`;
+  svg.setAttribute('aria-label', label);
+  let placeBox = null;
+  if (q) {
+    const place = await loadPlace(code, q);
+    if (seq !== mapSeq) return;
+    if (place) {
+      let box;
+      if (place.kind === 'region' && place.geo) {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        const d = place.geo.map((poly) => poly.map((ring) => `M${ring.map(([lon, lat]) => {
+          const [x, y] = project(m, lon, lat);
+          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join('L')}Z`).join('')).join('');
+        const reg = pathEl(d, '#C47A8E', { 'fill-opacity': '.9', 'fill-rule': 'evenodd' });
+        reg.dataset.place = '1'; svg.append(reg);
+        box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        if (box.w < 40 && box.h < 40) { reg.remove(); box = null; }   // mały region (np. wyspa) → zamiast obrysu kropka
+      }
+      const [x, y] = project(m, place.lon, place.lat);
+      if (!box) {
+        const dot = svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: '13', fill: '#C47A8E', stroke: '#FFFFFF', 'stroke-width': '2.5', 'vector-effect': 'non-scaling-stroke' });
+        dot.dataset.place = '1'; dot.dataset.r = '13'; svg.append(dot);
+        box = { x: x - 10, y: y - 10, w: 20, h: 20 };
+      }
+      placeBox = box;
+      svg.setAttribute('aria-label', `${label}, zaznaczone: ${placeLabel(st.place)}`);
+    }
+  }
+  // Kraj (główna część) + miejsce w widocznej części mapki; Wyspy Kanaryjskie itp. poszerzą widok same
+  const [x0, y0, x1, y1] = m.b || [56, 56, W - 56, H - 56];
+  let u = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  if (placeBox) {
+    const ux0 = Math.min(u.x, placeBox.x), uy0 = Math.min(u.y, placeBox.y);
+    u = { x: ux0, y: uy0, w: Math.max(u.x + u.w, placeBox.x + placeBox.w) - ux0, h: Math.max(u.y + u.h, placeBox.y + placeBox.h) - uy0 };
+  }
+  u = { x: u.x - 12, y: u.y - 12, w: u.w + 24, h: u.h + 24 };
+  setView(fitVisible(u, 0), sizeDots);
+}
 // ── Wyszukiwarka ─────────────────────────────────────────────────────────────
 const input = $('#destInput');
 const list = $('#destSuggest');

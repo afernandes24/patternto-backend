@@ -47,12 +47,13 @@ function renderPick() {
   if (own) {
     const code = $('#pickCountry').value;
     $('#pickTitle').textContent = 'Okładka od zera';
-    $('#pickKind').textContent = 'Jasne tło, wzór, nazwa kraju i rok, a na środku puste pole – wstawisz tam zdjęcie albo grafikę.';
+    $('#pickKind').textContent = ''; $('#pickKind').hidden = true; $('#pickInfo').hidden = true;
     const r = $('#pickPages'); r.value = String(st.pages); r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
     $('#pickPagesNum').textContent = String(st.pages); $('#pickPrice').textContent = formatPrice(price(st.pages));
     $('#pickStart').href = `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}`;
     return;
   }
+  $('#pickKind').hidden = false; $('#pickInfo').hidden = false;
   $('#pickImg').src = mock(c, true);
   $('#pickTitle').textContent = title(c);
   $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';

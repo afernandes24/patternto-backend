@@ -18,7 +18,7 @@ document.title = `Okładka – ${name} – PatternTo`;
 fetch(`/api/gotowe-okladki?kraj=${kraj}`).then((r) => r.json()).catch(() => []).then((list) => {
   if (!Array.isArray(list) || !list.length) { location.replace(editorUrl()); return; }
   const year = new Date().getFullYear();
-  const own = `<p class="own-row"><a class="s-btn own-btn" href="${editorUrl()}">Okładka od zera</a> <span class="small">Jasne tło, wzór, nazwa i rok – na środku wstawisz zdjęcie albo grafikę.</span></p>`;
+  const own = `<p class="own-row"><a class="s-btn own-btn" href="${editorUrl()}">Okładka od zera</a></p>`;
   list.sort((a, b) => (a.place ? 1 : 0) - (b.place ? 1 : 0) || String(a.place?.en || '').localeCompare(String(b.place?.en || '')));
   const ready = list.map((c) => `<a class="cover-card" href="${editorUrl(c.id)}">
       <span class="cover-img" style="background:${esc(c.bg)}"><img src="${esc(lang === 'pl' ? (c.urlPl || c.url) : c.url)}" alt="" loading="lazy">${c.hasTitle ? '' : `<span class="over-title">${esc(coverName(kraj, lang))}<small>${year}</small></span>`}</span>

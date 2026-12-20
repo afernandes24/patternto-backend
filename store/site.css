@@ -114,7 +114,9 @@ body.site-body { margin: 0; background: var(--bg); }
 .book .cover.has-img .head, .book .cover.has-img .pages-tag { position: relative; z-index: 1; }
 .book .cover.has-img .pages-tag { margin-top: auto; background: rgba(255,255,255,.8); padding: 2px 8px; border-radius: 99px; }
 .book-nav { position: absolute; left: 0; right: 0; bottom: -54px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; font-weight: 700; z-index: 2; }
-.book-nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2, #d9c2b6); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; color: inherit; }
+.book-nav button { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line-2, #d9c2b6); background: #fff; line-height: 1; cursor: pointer; color: inherit; }
+.book-nav button svg { display: block; }
+.book-nav span { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .book-nav button:hover { background: var(--bg-2, #f4ece6); }
 .postmark { display: block; overflow: visible; }
 .preview p { margin: 0; }
