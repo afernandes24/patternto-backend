@@ -123,28 +123,3 @@ async function emailShipped(order, t) {
   return sendEmail(order.email, `Album wysłany – zamówienie nr ${order.number} – PatternTo`, html, undefined, 'order');
 }
 
-// ── Wycena w Gelato (kalkulator w panelu admina) ─────────────────────────────
-// Pyta Gelato o cenę druku jednego albumu (pages stron) i o metody wysyłki do Polski.
-// Adres jest przykładowy – służy tylko do wyceny, nic nie jest zamawiane.
-export async function quoteAlbum(pages) {
-  if (!gelatoEnabled()) throw new Error('Brak GELATO_API_KEY w Railway.');
-  const extra = parseInt(process.env.GELATO_PAGECOUNT_EXTRA ?? '-2', 10) || 0;
-  const body = {
-    orderReferenceId: `wycena-${pages}-${Date.now()}`,
-    customerReferenceId: 'wycena',
-    currency: 'PLN',
-    allowMultipleQuotes: false,
-    recipient: { country: 'PL', firstName: 'Jan', lastName: 'Kowalski', addressLine1: 'ul. Marszałkowska 1', city: 'Warszawa', postCode: '00-001', email: 'wycena@patternto.pl' },
-    products: [{
-      itemReferenceId: 'album', productUid: productUid(), quantity: 1,
-      pageCount: pages + 2 + extra,                // tak jak przy prawdziwym zamówieniu (strony środka PDF-u + korekta)
-      files: [{ type: 'default', url: `${siteUrl() || 'https://patternto.pl'}/store/img/logo.png` }],
-    }],
-  };
-  const q = await gelato('POST', 'https://order.gelatoapis.com/v4/orders:quote', body);
-  const quote = (q?.quotes || [])[0] || {};
-  const prod = (quote.products || [])[0] || {};
-  const ships = (quote.shipmentMethods || []).map((m) => ({ name: m.name, type: m.type, price: Number(m.price), currency: m.currency, days: [m.minDeliveryDays, m.maxDeliveryDays] }))
-    .sort((a, b) => a.price - b.price);
-  return { pages, product: Number(prod.price), currency: prod.currency || q?.currency || 'PLN', fulfillmentCountry: quote.fulfillmentCountry, shipping: ships };
-}
