@@ -110,6 +110,8 @@ body.site-body { margin: 0; background: var(--bg); }
 .book.mock .cover { background: transparent !important; box-shadow: none; }
 .book.mock .ready-img { inset: auto; left: -13.6%; top: -7.9%; width: auto; height: 115%; max-width: none; object-fit: contain; border-radius: 0; }
 .book.mock .pages-tag { margin-right: -6px; }
+/* Makieta 3D: sama książka na obrazku jest przesunięta w prawo (po lewej cień) – strzałki pod jej środkiem */
+.book.mock .book-nav { transform: translateX(9.4%); }
 .book .cover.has-img.titled .head { display: none; }
 .book .cover.has-img .head, .book .cover.has-img .pages-tag { position: relative; z-index: 1; }
 .book .cover.has-img .pages-tag { margin-top: auto; background: rgba(255,255,255,.8); padding: 2px 8px; border-radius: 99px; }
