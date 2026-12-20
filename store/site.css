@@ -696,3 +696,19 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 @media (min-width: 1001px) and (max-width: 1320px) { .book.mock { right: 48px; } }
 @media (min-width: 761px) and (max-width: 1000px) { .s-header .s-logo img { max-width: 230px; } }
 @media (min-width: 761px) and (max-width: 1000px) { .hero .preview { margin-bottom: 96px; } }
+
+/* Hero: mapka nad książką, bez nachodzenia na okładkę */
+.hero .preview { min-height: 0; display: flex; flex-direction: column; padding-bottom: 64px; }
+.hero .preview .map-card { position: relative; left: auto; top: auto; width: 58%; align-self: flex-start; margin: 8px 0 0 6px; }
+.hero .preview .book { position: relative; right: auto; top: auto; flex: none; align-self: flex-end; margin: 56px 6px 0 0; }
+.hero .preview .book.mock { margin-right: 40px; }
+@media (max-width: 640px) {
+  .hero .preview .map-card { display: none; }
+  .hero .preview .book { align-self: center; margin: 34px 0 0; }
+  .hero .preview .book.mock { margin-right: 0; transform: translateX(10px); }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .hero .preview { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .hero .preview .map-card { width: 38%; margin-top: 30px; }
+  .hero .preview .book { align-self: flex-start; margin-top: 30px; }
+}
