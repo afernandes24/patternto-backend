@@ -102,7 +102,7 @@ body.site-body { margin: 0; background: var(--bg); }
 .book .year { font-family: Anton, sans-serif; font-size: 18px; line-height: 1; margin-top: 4px; }
 .book .center { margin: auto; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; }
 .book .pages-tag { font-size: 12px; font-weight: 700; align-self: flex-end; }
-.book-stamp { position: absolute; left: -96px; bottom: -34px; pointer-events: none; mix-blend-mode: multiply; opacity: .85; }
+.book-stamp { position: absolute; left: -118px; bottom: -34px; pointer-events: none; mix-blend-mode: multiply; opacity: .85; }
 .book .ready-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .book .cover.has-img .center { display: none; }
 /* Makieta 3D: obrazek to cała książka (z grzbietem i cieniem), więc chowamy płaską okładkę i grzbiet */
@@ -180,7 +180,7 @@ body.site-body { margin: 0; background: var(--bg); }
   .book { width: 200px; height: 264px; top: 90px; }
   .book .title { font-size: 28px !important; }
   .book .center { width: 90px; height: 90px; }
-  .book-stamp { left: -60px; transform: scale(.8); }
+  .book-stamp { left: -102px; transform: scale(.8); }
   .hero h1 { font-size: 40px; }
   .postcard { transform: none !important; }
 }
@@ -697,18 +697,3 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 @media (min-width: 761px) and (max-width: 1000px) { .s-header .s-logo img { max-width: 230px; } }
 @media (min-width: 761px) and (max-width: 1000px) { .hero .preview { margin-bottom: 96px; } }
 
-/* Hero: mapka nad książką, bez nachodzenia na okładkę */
-.hero .preview { min-height: 0; display: flex; flex-direction: column; padding-bottom: 64px; }
-.hero .preview .map-card { position: relative; left: auto; top: auto; width: 58%; align-self: flex-start; margin: 8px 0 0 6px; }
-.hero .preview .book { position: relative; right: auto; top: auto; flex: none; align-self: flex-end; margin: 56px 6px 0 0; }
-.hero .preview .book.mock { margin-right: 40px; }
-@media (max-width: 640px) {
-  .hero .preview .map-card { display: none; }
-  .hero .preview .book { align-self: center; margin: 34px 0 0; }
-  .hero .preview .book.mock { margin-right: 0; transform: translateX(10px); }
-}
-@media (min-width: 641px) and (max-width: 1000px) {
-  .hero .preview { flex-direction: row; align-items: flex-start; justify-content: space-between; }
-  .hero .preview .map-card { width: 38%; margin-top: 30px; }
-  .hero .preview .book { align-self: flex-start; margin-top: 30px; }
-}

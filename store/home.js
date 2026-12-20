@@ -157,7 +157,7 @@ function render() {
   // Okładka od zera: edytor bez gotowej okładki (jasne tło, kropeczki, nazwa, rok, puste pole na zdjęcie lub grafikę)
   $('#ownBtn').setAttribute('href', `/edytor?kraj=${st.dest}&strony=${st.pages}&jezyk=${st.lang}${st.place?.custom ? `&miasto=${encodeURIComponent(st.place.en)}` : ''}`);
   const year = new Date().getFullYear();
-  $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14 });
+  $('#bookStamp').innerHTML = postmark(name, `PatternTo · ${year}`, { size: 104, rotate: -14, waves: false });
   renderPopular();
   paintMap();
   showReady();
