@@ -332,9 +332,11 @@ app.post('/api/generate-pdf', requireCaller, rateLimit, async (req, res) => {
         const c = document.querySelector('.cover-page');
         if (!c) return null;
         const r = c.getBoundingClientRect();
+        // Widoczny przód: od grzbietu do zawinięcia z prawej, bez zawinięć u góry i u dołu
         const W = parseFloat(c.dataset.coverW), fx = parseFloat(c.dataset.frontX);
-        const from = W > 0 && fx > 0 ? fx / W : 0.52;
-        return { x: r.left + window.scrollX + r.width * from, y: r.top + window.scrollY, width: r.width * (1 - from), height: r.height };
+        const H = parseFloat(c.dataset.coverH) || 326, wr = parseFloat(c.dataset.wrap) || 0;
+        const from = W > 0 && fx > 0 ? fx / W : 0.52, to = W > 0 ? 1 - wr / W : 1, top = wr / H;
+        return { x: r.left + window.scrollX + r.width * from, y: r.top + window.scrollY + r.height * top, width: r.width * (to - from), height: r.height * (1 - 2 * top) };
       });
       if (box && box.width > 50) thumbBuffer = await page.screenshot({ type: 'jpeg', quality: 82, captureBeyondViewport: true, clip: { ...box, scale: Math.min(1, 480 / box.width) } });
     } catch (e) { console.warn('[generate-pdf] miniatura:', e.message); }

@@ -1680,7 +1680,7 @@ async function buildPrintHtml(progress) {
   cover.classList.add('cover-page');
   // Dla serwera: gdzie zaczyna się przód okładki (z tego robi miniaturę do koszyka)
   const g = coverGeom(state.pages.length);
-  cover.dataset.frontX = String(g.frontX); cover.dataset.coverW = String(g.W);
+  cover.dataset.frontX = String(g.frontX); cover.dataset.coverW = String(g.W); cover.dataset.wrap = String(COVER_WRAP); cover.dataset.coverH = String(COVER_H);
   parts.push(cover.outerHTML);
   const blank = `<div class="pg" style="width:${PAGE_W}mm;height:${PAGE_H}mm;background:#fff"></div>`;
   for (let i = 0; i < ENDPAPER_PAGES; i++) parts.push(blank);
