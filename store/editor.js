@@ -412,8 +412,8 @@ function writeNow() {
   try {
     state.updatedAt = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    setStatus('Zapisano w przeglądarce');
-  } catch { setStatus('Nie udało się zapisać – brak miejsca w przeglądarce'); }
+    setStatus('Zapisano');
+  } catch { setStatus('Nie udało się zapisać – brak miejsca na urządzeniu'); }
 }
 function save() {
   clearTimeout(saveTimer);
@@ -1793,7 +1793,7 @@ function boot() {
   measureAllOverflow();
   renderStrip(); renderStage(); renderPanel(); renderTray(); renderExtras();
   updateHeader(); updateUndoButtons();
-  setStatus('Zapisano w przeglądarce');
+  setStatus('Zapisano');
   document.fonts?.ready.then(() => { if (!state) return; measureAllOverflow(); renderStrip(); renderStage(); });
 }
 
@@ -2090,7 +2090,7 @@ async function init() {
     modal((box, close) => {
       box.setAttribute('aria-label', 'Zapisany projekt');
       box.append(el('h2', { text: 'Masz zapisany projekt' }),
-        el('p', { text: `W tej przeglądarce jest już album „${COUNTRIES[saved.dest]}, ${saved.pages.length} stron”. Kontynuować go czy zacząć nowy (${COUNTRIES[wantDest || saved.dest]}, ${wantPages || saved.pages.length} stron)? Nowy projekt usunie stary razem ze zdjęciami.` }),
+        el('p', { text: `Na tym urządzeniu masz już album „${COUNTRIES[saved.dest]}, ${saved.pages.length} stron”. Kontynuować go czy zacząć nowy (${COUNTRIES[wantDest || saved.dest]}, ${wantPages || saved.pages.length} stron)? Nowy projekt usunie stary razem ze zdjęciami.` }),
         el('div', { class: 'actions' },
           el('button', { type: 'button', class: 'btn', text: 'Zacznij nowy', onClick: () => { close(); startFresh(wantDest || saved.dest, wantPages || saved.pages.length, wantCover); } }),
           el('button', { type: 'button', class: 'btn btn-primary', text: 'Kontynuuj zapisany', onClick: close })));

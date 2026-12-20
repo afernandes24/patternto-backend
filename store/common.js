@@ -109,7 +109,7 @@ function renderChrome() {
     foot.className = 's-footer';
     foot.innerHTML = `<div class="wrap">
       <div class="f-brand"><a class="s-logo" href="/">${LOGO_FOOT}</a>
-        <p>Albumy z podróży w twardej oprawie. Projektujesz w przeglądarce, my drukujemy i wysyłamy.</p></div>
+        <p>Albumy z podróży w twardej oprawie. Projektujesz na stronie, my drukujemy i wysyłamy.</p></div>
       <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/albumy">Wszystkie okładki</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
       <nav class="f-col" aria-label="Pomoc"><h2>Pomoc</h2><a href="/faq">FAQ</a><a href="/kontakt">Kontakt</a><a href="/dostawa">Dostawa</a><a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a><a href="/o-nas">O nas</a></nav>
       <nav class="f-col" aria-label="Dokumenty"><h2>Dokumenty</h2>${LEGAL_LINKS.filter(([h]) => !['/dostawa', '/zwroty-i-reklamacje'].includes(h)).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
