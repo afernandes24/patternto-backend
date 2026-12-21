@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, 'assets', 'gotowe-okladki')
 SPINES = sys.argv[1]
 ALL = '--all' in sys.argv
+ONLY = os.environ.get('ONLY')  # np. ONLY=pt-porto,al-1 – tylko wybrane okładki
 OUT_H = 900
 
 STRAIGHT = '--prosto' in sys.argv
@@ -20,8 +21,10 @@ if STRAIGHT:
     SPINE = np.float32([[821, 932], [921, 932], [921, 3279], [821, 3279]])
 else:
     m = cv2.imread(os.path.join(ROOT, 'assets', 'makieta', 'ksiazka.png'), cv2.IMREAD_UNCHANGED)
-    FRONT = np.float32([[755, 578], [1775, 538], [1755, 2093], [775, 2152]])
-    SPINE = np.float32([[669, 546], [758, 560], [775, 2153], [690, 2156]])
+    # Przód obejmuje też zaokrąglenie przy grzbiecie (to wciąż przednia okładka),
+    # a grzbiet to tylko wąski, zacieniony bok książki widoczny pod kątem.
+    FRONT = np.float32([[705, 580], [1775, 538], [1755, 2093], [721, 2155]])
+    SPINE = np.float32([[669, 547], [705, 553], [721, 2155], [689, 2157]])
 # Makiety mają węższą książkę niż nasze 21 × 28 cm – rozciągamy je w poziomie do proporcji 216:286
 w_now = ((FRONT[1, 0] - FRONT[0, 0]) + (FRONT[2, 0] - FRONT[3, 0])) / 2
 h_now = ((FRONT[3, 1] - FRONT[0, 1]) + (FRONT[2, 1] - FRONT[1, 1])) / 2
@@ -48,6 +51,8 @@ def warp(img, quad):
 
 seeds = json.load(open(os.path.join(DIR, 'okladki.json')))
 for s in seeds:
+    if ONLY and s.get('id') not in ONLY.split(','):
+        continue
     for f in (s.get('file'), s.get('filePl')):
         if not f:
             continue
@@ -56,7 +61,12 @@ for s in seeds:
         if not os.path.exists(os.path.join(DIR, f)) or not os.path.exists(sp) or (os.path.exists(out) and not ALL):
             continue
         rgb = m[..., :3].astype(np.float32)
-        sp_img, sp_m = warp(cv2.imread(sp), SPINE)
+        sp_src = cv2.imread(sp)
+        if STRAIGHT:
+            # Na wprost grzbietu nie widać – tylko krawędź w kolorze tła okładki, bez napisu
+            col = np.median(sp_src.reshape(-1, 3), axis=0)
+            sp_src = np.full_like(sp_src, col.astype(np.uint8))
+        sp_img, sp_m = warp(sp_src, SPINE)
         fr_img, fr_m = warp(cv2.imread(os.path.join(DIR, f)), FRONT)
         for img, mk in ((sp_img, sp_m), (fr_img, fr_m)):
             lit = np.clip(img * np.minimum(shade, 1) + (255 - img) * np.clip(shade - 1, 0, 1), 0, 255)
