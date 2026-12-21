@@ -341,7 +341,7 @@ async function showReady() {
   if (st.place) $('#bookTitle').textContent = placeLabel(st.place);
   if (!n || st.place?.custom) {
     // Brak gotowych okładek: podgląd jak „okładka od zera” (jasny róż, kropeczki, rok nad nazwą) i od razu do edytora
-    img.hidden = true; nav.hidden = true; cover.classList.remove('has-img', 'titled'); cover.classList.toggle('own-start', !n); $('#bookLabel').classList.remove('mock');
+    img.hidden = true; nav.hidden = true; $('#bookCol').hidden = true; cover.classList.remove('has-img', 'titled'); cover.classList.toggle('own-start', !n); $('#bookLabel').classList.remove('mock');
     if (!window.PT_OFFLINE_SITE) $('#startBtn').setAttribute('href', n ? `/okladka?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}` : `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${placeQ}`);
     return;
   }
@@ -349,6 +349,10 @@ async function showReady() {
   nav.hidden = n < 2;
   $('#coverIdx').textContent = `${st.ci + 1} / ${n}`;
   const c = list[st.ci];
+  // Okładka z kolekcji: link do całej serii na stronie Albumy
+  const col = c.collection && window.PT.COLLECTIONS?.[c.collection];
+  $('#bookCol').hidden = !col;
+  if (col) { $('#bookCol').innerHTML = `Kolekcja ${window.PT.esc(col.name)}<span class="col-more"> – zobacz całą serię</span> →`; $('#bookCol').href = `/albumy?kolekcja=${c.collection}`; }
   // Makieta 3D (książka pod kątem, widać grzbiet), a jeśli jej nie ma – płaski podgląd przodu
   const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;
   img.src = mock || (st.lang === 'pl' ? (c.urlPl || c.url) : c.url); img.hidden = false;

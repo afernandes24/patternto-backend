@@ -420,7 +420,7 @@ export function shopApi({ dataDir, assetsDir }) {
     if (fe && existsSync(path.join(dir, fe))) Object.assign(out, { flat: gUrl(fe), flatPl: gUrl(existsSync(path.join(dir, fp)) ? fp : fe) });
     return out;
   };
-  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: gUrl(c.file), urlPl: gUrl(c.filePl || c.file), hasTitle: !!c.hasTitle, bg: c.bg, ...mockups(c), order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null });
+  const pub = (c) => ({ id: c.id, country: c.country, name: c.name, file: c.file, url: gUrl(c.file), urlPl: gUrl(c.filePl || c.file), hasTitle: !!c.hasTitle, bg: c.bg, ...mockups(c), order: c.order || 0, design: c.design || null, geom: c.geom || null, place: c.place || null, collection: c.collection || null });
   r.get('/api/gotowe-okladki', async (req, res) => {
     const kraj = String(req.query.kraj || '').toUpperCase();
     const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && (!kraj || c.country === kraj || c.country === '*')).sort((x, y) => (x.order || 0) - (y.order || 0));

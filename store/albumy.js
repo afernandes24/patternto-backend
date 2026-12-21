@@ -1,9 +1,9 @@
 /* PatternTo – strona „Albumy”: wszystkie gotowe okładki (makiety 3D), szukajka, sortowanie, wybór liczby stron */
 (() => {
 'use strict';
-const { COUNTRIES, COUNTRIES_EN, coverName, esc, price, formatPrice, norm } = window.PT;
+const { COLLECTIONS = {}, COUNTRIES, COUNTRIES_EN, coverName, esc, price, formatPrice, norm } = window.PT;
 const $ = (s) => document.querySelector(s);
-const st = { q: '', kind: 'all', sort: 'az', lang: 'en', list: [], pick: null, pages: 40 };
+const st = { col: '', q: '', kind: 'all', sort: 'az', lang: 'en', list: [], pick: null, pages: 40 };
 try { const s = JSON.parse(localStorage.getItem('pt-albumy') || '{}'); if (s.lang === 'pl') st.lang = 'pl'; if (s.pages) st.pages = s.pages; } catch {}
 const keep = () => { try { localStorage.setItem('pt-albumy', JSON.stringify({ lang: st.lang, pages: st.pages })); } catch {} };
 const fold = (s) => (norm ? norm(s) : String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'));
@@ -21,7 +21,7 @@ const mock = (c, big) => {
 
 function render() {
   const q = fold(st.q.trim());
-  let list = st.list.filter((c) => (st.kind === 'all' || (st.kind === 'city' ? !!c.place : !c.place)));
+  let list = st.list.filter((c) => (st.kind === 'all' || (st.kind === 'city' ? !!c.place : !c.place)) && (!st.col || c.collection === st.col));
   if (q) list = list.filter((c) => c._search.includes(q));
   const by = (c) => fold(title(c));
   if (st.sort === 'az') list.sort((a, b) => by(a).localeCompare(by(b), 'pl') || a._i - b._i);
@@ -33,10 +33,36 @@ function render() {
       <span class="album-img"><img src="${esc(mock(c))}" alt="" loading="lazy" decoding="async"></span>
       <strong>${esc(title(c))}</strong>
       <span class="small">${esc(sub(c))}</span>
+      ${c.collection && COLLECTIONS[c.collection] ? `<span class="col-badge">Kolekcja ${esc(COLLECTIONS[c.collection].name)}</span>` : ''}
     </button>`).join('') : `<p class="small">Nic nie znaleźliśmy dla „${esc(st.q)}”. Spróbuj nazwy kraju albo <a href="/">zaprojektuj własną okładkę</a>.</p>`;
   document.querySelectorAll('#albumsKind [data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === st.kind)));
+  renderCollections();
   document.querySelectorAll('#albumsLang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
 }
+
+// Kafelki kolekcji nad listą: nazwa, opis, liczba okładek i trzy okładki obok siebie
+function renderCollections() {
+  const groups = Object.keys(COLLECTIONS).map((k) => [k, st.list.filter((c) => c.collection === k)]).filter(([, l]) => l.length);
+  $('#collections').hidden = !groups.length;
+  $('#colRow').innerHTML = groups.map(([k, l]) => `
+    <button type="button" class="col-card" data-col="${k}" aria-pressed="${st.col === k}">
+      <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc(mock(c))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+      <strong>${esc(COLLECTIONS[k].name)}</strong>
+      <span class="small">${esc(COLLECTIONS[k].desc)} · ${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
+    </button>`).join('');
+  const b = $('#colBanner');
+  b.hidden = !st.col;
+  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
+}
+function setCol(k) {
+  st.col = st.col === k ? '' : k;
+  const u = new URL(location.href); if (st.col) u.searchParams.set('kolekcja', st.col); else u.searchParams.delete('kolekcja');
+  history.replaceState(null, '', u);
+  render();
+  if (st.col) $('#colBanner').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('#colRow').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) setCol(b.dataset.col); });
+$('#colBanner').addEventListener('click', (e) => { if (e.target.closest('#colAll')) setCol(st.col); });
 
 function renderPick() {
   const c = st.pick; if (!c) return;
@@ -57,6 +83,9 @@ function renderPick() {
   $('#pickImg').src = mock(c, true);
   $('#pickTitle').textContent = title(c);
   $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
+  const col = c.collection && COLLECTIONS[c.collection];
+  $('#pickCol').hidden = !col;
+  if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – zobacz całą serię`; $('#pickCol').dataset.col = c.collection; }
   const r = $('#pickPages'); r.value = String(st.pages);
   r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
   $('#pickPagesNum').textContent = String(st.pages);
@@ -71,6 +100,7 @@ $('#albumsGrid').addEventListener('click', (e) => {
 });
 $('#ownStart').addEventListener('click', () => { st.pick = { id: '__own' }; renderPick(); $('#albumPick').showModal(); });
 $('#albumPick').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#pickCol').addEventListener('click', (e) => { $('#albumPick').close(); st.col = ''; setCol(e.currentTarget.dataset.col); });
 // Lista krajów do okładki od zera (po polsku, alfabetycznie)
 $('#pickCountry').innerHTML = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, v]) => `<option value="${k}"${k === 'GR' ? ' selected' : ''}>${esc(v)}</option>`).join('');
 $('#pickCountry').addEventListener('change', renderPick);
@@ -83,6 +113,8 @@ window.addEventListener('pt:prices', () => { render(); renderPick(); });
 
 // ?q=… w adresie (np. link z innej strony) od razu filtruje
 const q0 = new URLSearchParams(location.search).get('q');
+const col0 = new URLSearchParams(location.search).get('kolekcja');
+if (col0 && COLLECTIONS[col0]) st.col = col0;
 if (q0) { st.q = q0; $('#albumsQ').value = q0; }
 
 fetch('/api/gotowe-okladki?lekko=1').then((r) => r.json()).catch(() => []).then((list) => {

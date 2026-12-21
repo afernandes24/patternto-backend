@@ -278,7 +278,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "tidal"
  },
  {
   "id": "ar-1",
@@ -1569,7 +1570,8 @@
   "place": {
    "en": "Swiss Alps",
    "pl": "Alpy Szwajcarskie"
-  }
+  },
+  "collection": "winter"
  },
  {
   "id": "cl-1",
@@ -2224,7 +2226,8 @@
   "place": {
    "en": "Havana",
    "pl": "Hawana"
-  }
+  },
+  "collection": "drinks"
  },
  {
   "id": "cv-1",
@@ -3203,7 +3206,8 @@
   "place": {
    "en": "Alicante",
    "pl": "Alicante"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-barcelona",
@@ -3347,7 +3351,8 @@
   "place": {
    "en": "Granada",
    "pl": "Grenada"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-ibiza",
@@ -3475,7 +3480,8 @@
   "place": {
    "en": "Madrid",
    "pl": "Madryt"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-malaga-viva",
@@ -3547,7 +3553,8 @@
   "place": {
    "en": "Malaga",
    "pl": "Malaga"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-mallorca-lemo",
@@ -3619,7 +3626,8 @@
   "place": {
    "en": "Mallorca",
    "pl": "Majorka"
-  }
+  },
+  "collection": "lemo"
  },
  {
   "id": "es-ronda-viva",
@@ -3691,7 +3699,8 @@
   "place": {
    "en": "Ronda",
    "pl": "Ronda"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-seville-viva",
@@ -3763,7 +3772,8 @@
   "place": {
    "en": "Seville",
    "pl": "Sewilla"
-  }
+  },
+  "collection": "viva"
  },
  {
   "id": "es-tidal",
@@ -3815,7 +3825,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "tidal"
  },
  {
   "id": "es-valencia",
@@ -4063,7 +4074,8 @@
   "place": {
    "en": "Lapland",
    "pl": "Laponia"
-  }
+  },
+  "collection": "winter"
  },
  {
   "id": "fj-1",
@@ -4343,7 +4355,8 @@
   "place": {
    "en": "Nice",
    "pl": "Nicea"
-  }
+  },
+  "collection": "lemo"
  },
  {
   "id": "fr-paris",
@@ -4612,7 +4625,8 @@
   "place": {
    "en": "London",
    "pl": "Londyn"
-  }
+  },
+  "collection": "drinks"
  },
  {
   "id": "gb-scotland",
@@ -5088,7 +5102,8 @@
   "place": {
    "en": "Crete",
    "pl": "Kreta"
-  }
+  },
+  "collection": "lemo"
  },
  {
   "id": "gr-tidal",
@@ -5140,7 +5155,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "tidal"
  },
  {
   "id": "hr-2",
@@ -5244,7 +5260,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "tidal"
  },
  {
   "id": "hu-1",
@@ -6281,7 +6298,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "winter"
  },
  {
   "id": "it-1",
@@ -6653,7 +6671,8 @@
   "place": {
    "en": "Amalfi Coast",
    "pl": "Wybrzeże Amalfi"
-  }
+  },
+  "collection": "lemo"
  },
  {
   "id": "it-naples",
@@ -7013,7 +7032,8 @@
   "place": {
    "en": "Sicily",
    "pl": "Sycylia"
-  }
+  },
+  "collection": "lemo"
  },
  {
   "id": "it-tidal",
@@ -7065,7 +7085,8 @@
   "geom": {
    "back": 236.0,
    "sp": 6
-  }
+  },
+  "collection": "tidal"
  },
  {
   "id": "jo-1",
@@ -8393,7 +8414,8 @@
   "place": {
    "en": "Mexico City",
    "pl": "Meksyk"
-  }
+  },
+  "collection": "drinks"
  },
  {
   "id": "my-1",
@@ -9849,7 +9871,8 @@
   "place": {
    "en": "Stockholm",
    "pl": "Sztokholm"
-  }
+  },
+  "collection": "drinks"
  },
  {
   "id": "sg-1",
@@ -10866,7 +10889,8 @@
   "place": {
    "en": "Aspen",
    "pl": "Aspen"
-  }
+  },
+  "collection": "winter"
  },
  {
   "id": "us-austin",
@@ -11442,7 +11466,8 @@
   "place": {
    "en": "New York",
    "pl": "Nowy Jork"
-  }
+  },
+  "collection": "drinks"
  },
  {
   "id": "us-phoenix",
