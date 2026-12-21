@@ -46,7 +46,7 @@ function renderCollections() {
   $('#collections').hidden = !groups.length;
   $('#colRow').innerHTML = groups.map(([k, l]) => `
     <button type="button" class="col-card" data-col="${k}" aria-pressed="${st.col === k}">
-      <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc(mock(c))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+      <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc((st.lang === 'pl' ? c.urlPl || c.url : c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
       <strong>${esc(COLLECTIONS[k].name)}</strong>
       <span class="small">${esc(COLLECTIONS[k].desc)} · ${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
     </button>`).join('');

@@ -168,8 +168,8 @@ async function getSession() {
 // Kolekcje okładek – serie w jednym stylu (pole „collection” w okladki.json)
 const COLLECTIONS = {
   tidal: { name: 'Tidal', desc: 'Muszle, morze i nadmorskie kraje' },
-  lemo: { name: 'Lemo', desc: 'Lemoniady i kratka – wakacje na południu' },
-  viva: { name: 'Viva', desc: 'Zabytki słonecznej Hiszpanii' },
+  lemo: { name: 'Lemonade', desc: 'Lemoniady i kratka – wakacje na południu' },
+  viva: { name: 'Viva España', desc: 'Zabytki słonecznej Hiszpanii' },
   drinks: { name: 'Drinks', desc: 'Drinki z miast, w których się je pije' },
   winter: { name: 'Winter', desc: 'Śnieg, góry i zimowe wyjazdy' },
 };
