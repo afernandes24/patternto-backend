@@ -299,6 +299,8 @@ let patternFilter = 'all';
 const PATTERN_CATS = [['paski', 'Paski'], ['kropki', 'Kropki'], ['fale', 'Fale i linie'], ['zygzaki', 'Zygzaki'], ['kratka', 'Kratka'],
   ['kwiaty', 'Kwiaty i liście'], ['serduszka', 'Serduszka i kokardki'], ['gwiazdki', 'Gwiazdki'], ['zwierzece', 'Zwierzęce'], ['inne', 'Inne']];
 const patternCat = (name) => patternCats[name] || 'inne';
+// „ukryty” = wzór tylko do konkretnej gotowej okładki (np. Rosja) – nie ma go na liście wzorów do wyboru
+const patternHidden = (name) => patternCats[name] === 'ukryty';
 
 // ── Stan ─────────────────────────────────────────────────────────────────────
 let state = null;
@@ -1244,7 +1246,7 @@ function renderCoverPanel(body) {
     type: 'button', class: 'chip', 'aria-pressed': String(patternFilter === k), text: label,
     onClick: () => { patternFilter = k; renderPanel(); },
   })));
-  media.wzory.filter((name) => patternFilter === 'all' || patternCat(name) === patternFilter || name === c.pattern).forEach((name) => grid.append(el('button', {
+  media.wzory.filter((name) => name === c.pattern || (!patternHidden(name) && (patternFilter === 'all' || patternCat(name) === patternFilter))).forEach((name) => grid.append(el('button', {
     type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
     style: { backgroundColor: c.bg, position: 'relative' },
     onClick: () => mutate(() => { c.pattern = name; const d = patternMM(name); if (d) c.patternSize = d; else if (c.patternSize > 150) c.patternSize = 40; }),
