@@ -1388,7 +1388,7 @@ function saveAsReadyCover() {
         const preview = await coverFrontPreview(all);
         const g = coverGeom(state.pages.length);
         const design = JSON.parse(JSON.stringify(state.cover));
-        delete design.template; delete design.readyId;
+        delete design.template; delete design.readyId; delete design.collection;
         design.elements.forEach((e) => { if (e.type === 'photo') e.photo = null; });
         const r = await fetch(`${API_BASE}/api/admin/gotowe-okladki/projekt`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },
@@ -1749,7 +1749,7 @@ async function addToCart() {
       try { msg.textContent = 'Jeszcze chwila…'; thumb = await coverFrontPreview(false, { outW: 240, quality: 0.8, assets: lastPrintAssets }); } catch (e) { console.warn('Miniatura okładki:', e); }
     }
     lastPrintAssets = null;
-    const item = { albumId: state.id, dest: state.dest, title: titleText().toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, thumb, thumbUrl, addedAt: Date.now() };
+    const item = { albumId: state.id, dest: state.dest, title: titleText().toUpperCase(), year, color: state.cover.bg, pages: state.pages.length, pdfFile, thumb, thumbUrl, readyId: state.cover.readyId || null, collection: state.cover.collection || null, addedAt: Date.now() };
     const i = cart.findIndex((x) => x.albumId === state.id);
     if (i >= 0) cart[i] = item; else cart.push(item);
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
@@ -1974,7 +1974,7 @@ async function applyReadyCover(id) {
       const mid = t.geom ? t.geom.back + t.geom.sp / 2 : g.back + g.sp / 2;
       d.elements.forEach((e) => { e.id = uid(); if (e.x + e.w / 2 >= mid) e.x = r1(e.x + dx); if (e.type === 'photo') e.photo = null; });
       delete d.template;
-      state.cover = { ...d, readyId: t.id };
+      state.cover = { ...d, readyId: t.id, ...(t.collection ? { collection: t.collection } : {}) };
       if (t.place) state.place = { en: t.place.en, pl: t.place.pl || t.place.en };
       const tt = state.cover.elements.find((e) => e.type === 'title');
       // Rok jest na każdej okładce: pod nazwą kraju, trochę mniejszy, w jej kolorze (można go potem zmienić albo usunąć)

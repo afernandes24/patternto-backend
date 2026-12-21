@@ -16,7 +16,7 @@ import { getAdminClient, getPrices } from './shop-api.js';
 import { notifyOwner, emailOrderConfirmation } from './mailer.js';
 import { checkFileToken } from './sign.js';
 import { gelatoEnabled, sendOrderToGelato, handleGelatoEvent } from './gelato.js';
-import { codeDiscount, codeValid } from './growth/core.js';
+import { codeDiscount, codeValid, collectionDiscount } from './growth/core.js';
 import { channelOf, parseTouch, geoFromReq, visitorHash } from './growth/stats.js';
 import { recordLedger } from './growth/ledger.js';
 
@@ -56,6 +56,19 @@ async function inspectPdf(file) {
   return { inner: boxes.filter(([w]) => w < 700).length, covers: boxes.filter(([w]) => w >= 700).length };
 }
 
+// Kolekcja gotowej okładki (pole „collection” w okladki.json) – po id okładki, nie z przeglądarki
+const COLLECTION_NAMES = { tidal: 'Tidal', lemo: 'Lemonade', viva: 'Viva España', drinks: 'Drinks', winter: 'Winter' };
+let seedCols = { at: 0, map: new Map() };
+async function collectionOf(readyId) {
+  if (!readyId) return null;
+  const file = new URL('./assets/gotowe-okladki/okladki.json', import.meta.url);
+  try {
+    const st = await fs.stat(file);
+    if (st.mtimeMs !== seedCols.at) seedCols = { at: st.mtimeMs, map: new Map(JSON.parse(await fs.readFile(file, 'utf8')).filter((c) => c.collection).map((c) => [c.id, c.collection])) };
+  } catch { return null; }
+  return seedCols.map.get(readyId) || null;
+}
+
 export function checkoutApi({ pdfDir, dataDir }) {
   const r = express.Router();
   const ordersDir = path.join(dataDir, 'zamowienia');
@@ -87,7 +100,8 @@ export function checkoutApi({ pdfDir, dataDir }) {
       try { info = await inspectPdf(path.join(pdfDir, pdfFile)); } catch { return res.status(400).json({ error: `Plik albumu ${COUNTRIES_PL[dest]} wygasł. Otwórz projekt w edytorze i dodaj go do koszyka jeszcze raz.` }); }
       if (info.covers !== 1 || info.inner < pages || info.inner > pages + 4) return res.status(400).json({ error: `Album ${COUNTRIES_PL[dest]} nie zgadza się z liczbą stron. Dodaj go do koszyka jeszcze raz z edytora.` });
       const hasThumb = await fs.access(path.join(pdfDir, pdfFile.replace(/\.pdf$/, '.jpg'))).then(() => true, () => false);
-      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, thumb_jpg: hasThumb, year: String(it.year || '').slice(0, 9), title: `Album ${COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
+      const collection = await collectionOf(String(it.readyId || '').slice(0, 80));
+      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, thumb_jpg: hasThumb, ...(collection ? { collection } : {}), year: String(it.year || '').slice(0, 9), title: `Album ${COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
     }
 
     // Kod rabatowy – liczony na serwerze
@@ -102,13 +116,26 @@ export function checkoutApi({ pdfDir, dataDir }) {
       discount = data;
       discountGrosze = d.amount;
     }
+    // Rabat za kolekcję liczy się sam; z kodem się nie sumuje – zostaje korzystniejszy dla klienta
+    const col = collectionDiscount(items);
+    let colLabel = '';
+    if (col.amount > discountGrosze) {
+      discount = null; discountGrosze = Math.min(col.amount, subtotal - items.length * 100);
+      colLabel = col.groups.map((g) => `kolekcja ${COLLECTION_NAMES[g.collection] || g.collection} −${g.percent}%`).join(', ');
+    }
     // Rabat rozkładamy proporcjonalnie na albumy (Stripe dostaje już obniżone ceny)
-    let left = discountGrosze;
-    items.forEach((it, i) => {
-      const cut = i === items.length - 1 ? left : Math.round(discountGrosze * it.price_grosze / subtotal);
-      it.paid_grosze = it.price_grosze - cut;
-      left -= cut;
-    });
+    // (rabat za kolekcję – tylko na albumy z tej kolekcji, każdy o swój procent)
+    if (colLabel) {
+      const pct = Object.fromEntries(col.groups.map((g) => [g.collection, g.percent]));
+      items.forEach((it) => { it.paid_grosze = it.price_grosze - (pct[it.collection] ? Math.round((it.price_grosze * pct[it.collection]) / 100) : 0); });
+    } else {
+      let left = discountGrosze;
+      items.forEach((it, i) => {
+        const cut = i === items.length - 1 ? left : Math.round(discountGrosze * it.price_grosze / subtotal);
+        it.paid_grosze = it.price_grosze - cut;
+        left -= cut;
+      });
+    }
     const shippingGrosze = grosze(prices.shippingPLN || 0);
     const total = items.reduce((a, i) => a + i.paid_grosze, 0) + shippingGrosze;
 
@@ -123,7 +150,7 @@ export function checkoutApi({ pdfDir, dataDir }) {
     const base = {
       user_id: user?.id || null,
       email: user?.email || (isEmail(String(b.email || '')) ? b.email : 'nieznany@patternto.pl'),
-      items, total_grosze: total, discount_code: discount?.code || null, status: 'nowe',
+      items, total_grosze: total, discount_code: discount?.code || (colLabel ? `KOLEKCJA` : null), status: 'nowe',
       shipping: { price_grosze: shippingGrosze },
     };
     let { data: order, error } = await admin.from('orders').insert({ ...base, ...extra }).select('*').single();
@@ -141,7 +168,7 @@ export function checkoutApi({ pdfDir, dataDir }) {
         ...(user?.email ? { customer_email: user.email } : {}),
         line_items: items.map((it) => ({
           quantity: 1,
-          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, ...(it.thumb_jpg && /^https:/.test(base) ? { images: [`${base}/files/${it.pdfFile.replace(/\.pdf$/, '.jpg')}`] } : {}), description: `Album w twardej oprawie 21 × 28 cm${discount ? ` · rabat ${discount.code}` : ''}` } },
+          price_data: { currency: 'pln', unit_amount: it.paid_grosze, product_data: { name: `${it.title}, ${it.pages} stron`, ...(it.thumb_jpg && /^https:/.test(base) ? { images: [`${base}/files/${it.pdfFile.replace(/\.pdf$/, '.jpg')}`] } : {}), description: `Album w twardej oprawie 21 × 28 cm${discount ? ` · rabat ${discount.code}` : colLabel ? ` · rabat: ${colLabel}` : ''}` } },
         })),
         shipping_address_collection: { allowed_countries: SHIP_TO },
         shipping_options: [{ shipping_rate_data: { type: 'fixed_amount', display_name: 'Dostawa kurierem', fixed_amount: { amount: shippingGrosze, currency: 'pln' } } }],

@@ -741,3 +741,6 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
   .book.mock .book-col, .book-col { left: auto; right: 0; margin: 0; bottom: -88px; }
   .book-col .col-more { display: none; }
 }
+.col-tip { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
+.cart-info .col-badge { align-self: flex-start; margin: 2px 0 4px; }
+.col-deal { color: var(--accent-deep); font-weight: 700; }

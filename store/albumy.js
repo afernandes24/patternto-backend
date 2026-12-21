@@ -52,7 +52,7 @@ function renderCollections() {
     </button>`).join('');
   const b = $('#colBanner');
   b.hidden = !st.col;
-  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
+  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><span class="small">2 albumy z tej kolekcji −15%, 3 i więcej −20%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
 }
 function setCol(k) {
   st.col = st.col === k ? '' : k;
@@ -85,7 +85,7 @@ function renderPick() {
   $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
   const col = c.collection && COLLECTIONS[c.collection];
   $('#pickCol').hidden = !col;
-  if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – zobacz całą serię`; $('#pickCol').dataset.col = c.collection; }
+  if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – 2 albumy −15%, 3 −20% · zobacz serię`; $('#pickCol').dataset.col = c.collection; }
   const r = $('#pickPages'); r.value = String(st.pages);
   r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
   $('#pickPagesNum').textContent = String(st.pages);

@@ -1,7 +1,7 @@
 /* PatternTo – koszyk i przejście do płatności Stripe */
 (() => {
 'use strict';
-const { COUNTRIES, price, formatPrice, cart, PRICE } = window.PT;
+const { COUNTRIES, price, formatPrice, cart, PRICE, COLLECTIONS = {} } = window.PT;
 let discount = null; // { code, percent, amountPLN }
 const $ = (s) => document.querySelector(s);
 
@@ -53,7 +53,9 @@ function render() {
     rm.addEventListener('click', () => { const all = cart.get(); all.splice(i, 1); cart.set(all); render(); });
     actions.append(edit, rm);
     if (!it.pdfFile) { const w = document.createElement('span'); w.className = 'small warn-line'; w.textContent = 'Otwórz projekt i kliknij „Dodaj do koszyka” jeszcze raz, żeby przygotować go do druku.'; actions.append(w); }
-    info.append(t, d, actions);
+    info.append(t, d);
+    if (it.collection && COLLECTIONS[it.collection]) { const cb = document.createElement('span'); cb.className = 'col-badge'; cb.textContent = `Kolekcja ${COLLECTIONS[it.collection].name}`; info.append(cb); }
+    info.append(actions);
 
     const p = document.createElement('span');
     p.className = 'cart-price';
@@ -75,9 +77,25 @@ function render() {
     } else cut = discount.percent ? Math.round(sum * discount.percent) / 100 : discount.amountPLN;
     cut = Math.max(0, Math.min(sum - items.length, cut));
   }
+  // Rabat za kolekcję: 2 albumy z jednej kolekcji −15%, 3+ −20%. Nie sumuje się z kodem – liczy się korzystniejszy.
+  const groups = {};
+  items.forEach((it) => { if (it.collection && COLLECTIONS[it.collection]) (groups[it.collection] = groups[it.collection] || []).push(it); });
+  let colCut = 0; const colNames = [], colTips = [];
+  Object.entries(groups).forEach(([k, l]) => {
+    const pct = l.length >= 3 ? 20 : l.length === 2 ? 15 : 0;
+    if (pct) { colCut += l.reduce((a, it) => a + Math.round(price(it.pages) * pct) / 100, 0); colNames.push(`${COLLECTIONS[k].name} −${pct}%`); }
+    if (l.length < 3) colTips.push(`Dodaj ${l.length === 1 ? 'drugi album' : 'trzeci album'} z kolekcji ${COLLECTIONS[k].name}, a rabat wzrośnie do ${l.length === 1 ? '15' : '20'}% na całą kolekcję.`);
+  });
+  let label = discount?.code || '';
+  if (colCut > cut) {
+    if (cut && $('#codeHint')) $('#codeHint').textContent = `Kod ${discount.code} nie łączy się z rabatem za kolekcję – liczymy korzystniejszy, czyli rabat za kolekcję.`;
+    cut = colCut; label = `kolekcja ${colNames.join(', ')}`;
+  }
+  $('#colTip').hidden = !colTips.length;
+  $('#colTip').textContent = colTips.join(' ');
   const ship = Number(PRICE.shippingPLN || 0);
   $('#discountRow').hidden = !cut;
-  if (cut) { $('#discountCode').textContent = discount.code; $('#discountValue').textContent = `− ${formatPrice(cut)}`; }
+  if (cut) { $('#discountCode').textContent = label; $('#discountValue').textContent = `− ${formatPrice(cut)}`; }
   $('#sumShip').textContent = ship ? formatPrice(ship) : 'gratis';
   $('#sumCount').textContent = String(items.length);
   $('#sumItems').textContent = formatPrice(sum);

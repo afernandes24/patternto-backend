@@ -73,6 +73,22 @@ export async function allRows(build, max = 200000) {
   return { data: out, error: null };
 }
 
+// ── Rabat za kolekcję: 2 albumy z tej samej kolekcji −15%, 3 i więcej −20% (na albumy z tej kolekcji) ──
+export const collectionPercent = (n) => (n >= 3 ? 20 : n === 2 ? 15 : 0);
+/** items: [{ price_grosze, collection }] → { amount, groups: [{ collection, count, percent }] } */
+export function collectionDiscount(items) {
+  const by = new Map();
+  items.forEach((it) => { if (it.collection) by.set(it.collection, [...(by.get(it.collection) || []), it]); });
+  let amount = 0; const groups = [];
+  for (const [collection, list] of by) {
+    const percent = collectionPercent(list.length);
+    if (!percent) continue;
+    amount += list.reduce((a, it) => a + Math.round((it.price_grosze * percent) / 100), 0);
+    groups.push({ collection, count: list.length, percent });
+  }
+  return { amount, groups };
+}
+
 // ── Kody rabatowe: procent / kwota / „drugi album −X%” ────────────────────
 /** Rabat „drugi album taniej”: ceny od najwyższej, co drugi album (tańszy z pary) −X%. */
 export const secondItemDiscount = (prices, percent) => [...prices].sort((a, b) => b - a).reduce((s, p, i) => (i % 2 === 1 ? s + Math.round((p * percent) / 100) : s), 0);
