@@ -335,3 +335,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 
 /* Podglądy wzorów: pionowe jak przód książki; poza widokiem panelu nie są rysowane (szybszy edytor) */
 .patterns .pattern-btn { aspect-ratio: 216 / 286; content-visibility: auto; contain-intrinsic-size: auto 120px; }
+
+/* Zwijane sekcje panelu (wzory, grafiki) */
+.group.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.group.fold > summary::-webkit-details-marker { display: none; }
+.group.fold > summary h3 { margin: 0; }
+.group.fold > summary::after { content: 'Pokaż'; font-size: 12.5px; font-weight: 600; color: var(--accent-deep, #9C4F5F); padding: 4px 10px; border-radius: 12px; background: var(--accent-soft, #F7DCE4); }
+.group.fold[open] > summary::after { content: 'Zwiń'; }
+.group.fold[open] > summary { margin-bottom: 10px; }
+@media (max-width: 900px) { .group.fold .patterns, .group.fold .gfx-grid, .group.fold .graphics { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; } }

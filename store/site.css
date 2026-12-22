@@ -162,7 +162,7 @@ body.site-body { margin: 0; background: var(--bg); }
 .final p { margin: 0 auto 26px; max-width: 540px; color: var(--ink-2); line-height: 1.6; }
 .final .final-hand { font-size: 30px; color: var(--accent-deep); margin-bottom: 4px; }
 .final-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; position: relative; }
-.final-stamp { position: absolute; right: 22px; top: 18px; opacity: .55; mix-blend-mode: multiply; }
+.final-stamp { position: absolute; right: 22px; bottom: 14px; opacity: .55; mix-blend-mode: multiply; }
 
 @media (max-width: 1000px) {
   .hero { grid-template-columns: 1fr; gap: 24px; }
@@ -756,3 +756,4 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 @media (max-width: 600px) { .spread-big { padding: 6px 6px 9px; } .spread-big .pg { padding: 11px; } .spread-big::after { width: 22px; top: 6px; bottom: 9px; } }
 .pc-stamp { display: grid; place-items: center; color: #6B4F45; }
 .pc-stamp svg { width: 30px; height: 30px; }
+@media (max-width: 600px) { .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }

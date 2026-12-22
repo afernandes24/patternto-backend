@@ -1009,6 +1009,15 @@ function showTab(name) {
   }
 }
 const group = (title, ...ch) => el('div', { class: 'group' }, title ? el('h3', { text: title }) : null, ...ch);
+// Długie sekcje (wzory, grafiki) na telefonie są zwinięte – inaczej panel pod okładką ciągnie się w nieskończoność.
+// Stan rozwinięcia pamiętamy między przerysowaniami panelu.
+const foldOpen = {};
+function foldGroup(key, title, ...ch) {
+  const d = el('details', { class: 'group fold' }, el('summary', {}, el('h3', { text: title })), ...ch);
+  d.open = foldOpen[key] ?? !window.matchMedia('(max-width: 900px)').matches;
+  d.addEventListener('toggle', () => { foldOpen[key] = d.open; });
+  return d;
+}
 
 function swatches(value, onPick, label, colors = PALETTE) {
   const row = el('div', { class: 'swatches', role: 'group', 'aria-label': label });
@@ -1294,7 +1303,7 @@ function renderCoverPanel(body) {
     type: 'button', class: 'chip', 'aria-pressed': String(patternFilter === k), text: label,
     onClick: () => { patternFilter = k; renderPanel(); },
   })));
-  const wz = group('Wzór okładki', chips, grid);
+  const wz = foldGroup('wzory', 'Wzór okładki', chips, grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
     const pc = swatches(c.patternColor || '', (v) => mutate(() => { c.patternColor = v; }), 'Kolor wzoru');
@@ -1325,7 +1334,7 @@ function renderCoverPanel(body) {
   if (!c.elements.some((e) => e.type === 'photo')) {
     body.append(group('', el('button', { type: 'button', class: 'btn btn-small', text: 'Dodaj pole na zdjęcie', onClick: () => addElement('photo') })));
   }
-  body.append(group('Grafiki na okładkę', el('p', { class: 'note', text: 'Kliknij grafikę, żeby dodać ją na przód. Potem możesz ją przesuwać, zmniejszać, obracać albo usunąć.' }), graphicsGrid(null, addGraphic)));
+  body.append(foldGroup('grafiki', 'Grafiki na okładkę', el('p', { class: 'note', text: 'Kliknij grafikę, żeby dodać ją na przód. Potem możesz ją przesuwać, zmniejszać, obracać albo usunąć.' }), graphicsGrid(null, addGraphic)));
   if (isAdmin) body.append(group('Panel admina', el('p', { class: 'note', text: 'Zapisz tę okładkę jako gotowy projekt. Klient wybierze ją przed edytorem i będzie mógł zmienić każdy element.' }),
     el('button', { type: 'button', class: 'btn btn-primary btn-small', text: 'Zapisz jako gotową okładkę', onClick: saveAsReadyCover })));
 }
