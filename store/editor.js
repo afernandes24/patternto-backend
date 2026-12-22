@@ -816,7 +816,19 @@ function onPointerMove(ev) {
     e.ox = rx > 0.01 ? clamp(drag.ox0 + dx / rx, -1, 1) : 0;
     e.oy = ry > 0.01 ? clamp(drag.oy0 + dy / ry, -1, 1) : 0;
   }
-  renderStage();
+  patchStage(e);
+}
+// Podczas przeciągania przerysowujemy tylko przesuwany element, zaznaczenie i linie przyciągania –
+// nie całą stronę (tło, wzór, zdjęcia), co na słabszych komputerach i telefonach mocno spowalniało edytor.
+function patchStage(e) {
+  const old = stagePage?.querySelector(`.el[data-id="${CSS.escape(e.id)}"]`);
+  const n = old && buildEl(e, { mode: 'edit' });
+  if (!n) { renderStage(); return; }
+  old.replaceWith(n);
+  stagePage.querySelectorAll(':scope > .sel-box, :scope > .snap-line').forEach((x) => x.remove());
+  drawSelection();
+  drawSnapLines();
+  if (n.matches('.el-text, .el-title')) checkOverflowVisible();
 }
 
 function onPointerUp(ev) {
@@ -1223,6 +1235,28 @@ function swapPages(a, b) {
   goTo(b);
 }
 
+// Siatka wzorów (ponad 200 podglądów z maską) jest budowana tylko wtedy, gdy zmieni się to, co na niej widać
+// (kolor tła/wzoru, filtr, ukryty wzór tej okładki). Przy zwykłych zmianach przenosimy gotowe przyciski
+// i przestawiamy tylko zaznaczenie – wcześniej każda zmiana na okładce przerysowywała całą siatkę (wolny edytor).
+let patternGridCache = null;
+function patternGrid(c) {
+  const extra = c.pattern && patternHidden(c.pattern) ? c.pattern : '';
+  const key = [c.bg, c.patternColor || '', patternFilter, extra, media.wzory.length].join('|');
+  if (!patternGridCache || patternGridCache.key !== key) {
+    const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
+    grid.append(el('button', { type: 'button', class: 'pattern-btn', 'data-pattern': '', 'aria-pressed': 'false', onClick: () => mutate(() => { state.cover.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
+    media.wzory.filter((name) => name === extra || (!patternHidden(name) && (patternFilter === 'all' || patternCat(name) === patternFilter))).forEach((name) => grid.append(el('button', {
+      type: 'button', class: 'pattern-btn', 'data-pattern': name, 'aria-pressed': 'false', 'aria-label': `Wzór ${name}`,
+      style: { backgroundColor: c.bg, position: 'relative' },
+      onClick: () => mutate(() => { const cv = state.cover; cv.pattern = name; const d = patternMM(name); if (d) cv.patternSize = d; else if (cv.patternSize > 150) cv.patternSize = 40; }),
+    }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(lightSrc('wzory', name, 's'), c.patternColor, isFullPattern(name) ? 'cover' : '50% auto', 1, isFullPattern(name)) } }))));
+    patternGridCache = { key, grid };
+  }
+  const cur = c.pattern || '';
+  patternGridCache.grid.querySelectorAll('.pattern-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pattern === cur)));
+  return patternGridCache.grid;
+}
+
 function renderCoverPanel(body) {
   const c = state.cover;
   body.append(group('', el('p', { class: 'note', text: `Album: ${COUNTRIES[state.dest]}, ${state.pages.length} stron. Kliknij nazwę, rok albo pole na środku, żeby je zmienić.` })));
@@ -1238,19 +1272,13 @@ function renderCoverPanel(body) {
   body.append(group('Miasto lub region (opcjonalnie)', placeEditor()));
   body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
-  const grid = el('div', { class: 'patterns', role: 'group', 'aria-label': 'Wzór okładki' });
-  grid.append(el('button', { type: 'button', class: 'pattern-btn', 'aria-pressed': String(!c.pattern), onClick: () => mutate(() => { c.pattern = null; }) }, el('span', { class: 'pname', text: 'Brak' })));
+  const grid = patternGrid(c);
   const cats = PATTERN_CATS.filter(([k]) => media.wzory.some((n) => patternCat(n) === k));
   const chips = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Rodzaj wzoru' });
   [['all', 'Wszystkie'], ...cats].forEach(([k, label]) => chips.append(el('button', {
     type: 'button', class: 'chip', 'aria-pressed': String(patternFilter === k), text: label,
     onClick: () => { patternFilter = k; renderPanel(); },
   })));
-  media.wzory.filter((name) => name === c.pattern || (!patternHidden(name) && (patternFilter === 'all' || patternCat(name) === patternFilter))).forEach((name) => grid.append(el('button', {
-    type: 'button', class: 'pattern-btn', 'aria-pressed': String(c.pattern === name), 'aria-label': `Wzór ${name}`,
-    style: { backgroundColor: c.bg, position: 'relative' },
-    onClick: () => mutate(() => { c.pattern = name; const d = patternMM(name); if (d) c.patternSize = d; else if (c.patternSize > 150) c.patternSize = 40; }),
-  }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(lightSrc('wzory', name, 's'), c.patternColor, isFullPattern(name) ? 'cover' : '50% auto', 1, isFullPattern(name)) } }))));
   const wz = group('Wzór okładki', chips, grid);
   if (!media.wzory.length) wz.append(el('p', { class: 'note', text: 'Brak wzorów. Wgraj pliki do folderu assets/wzory na serwerze, a pojawią się tutaj.' }));
   if (c.pattern) {
