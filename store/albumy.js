@@ -8,8 +8,8 @@ try { const s = JSON.parse(localStorage.getItem('pt-albumy') || '{}'); if (s.lan
 const keep = () => { try { localStorage.setItem('pt-albumy', JSON.stringify({ lang: st.lang, pages: st.pages })); } catch {} };
 const fold = (s) => (norm ? norm(s) : String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'));
 
-// Nazwa na karcie: miasto/region albo kraj, w wybranym języku napisu
-const title = (c) => (c.place ? (st.lang === 'pl' ? c.place.pl || c.place.en : c.place.en) : coverName(c.country, st.lang));
+// Nazwa na karcie: miasto/region albo kraj – zawsze po polsku (język napisu na okładce widać na samej okładce)
+const title = (c) => (c.place ? c.place.pl || c.place.en : COUNTRIES[c.country] || coverName(c.country, 'pl'));
 const sub = (c) => (c.place ? COUNTRIES[c.country] : '');
 // Lekka makieta do siatki (WEBP ok. 560 px z serwera), duża w okienku wyboru
 const VIEW = new URLSearchParams(location.search).get('widok') === '3d' ? '3d' : 'prosto';
