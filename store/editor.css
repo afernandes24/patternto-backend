@@ -234,7 +234,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .editing .el { cursor: move; }
 .editing .el-photo.empty { outline: .5mm dashed #C4A99C; outline-offset: -.5mm; cursor: pointer; }
 .editing .el-text.empty, .editing .el-title.empty { outline: .4mm dashed #C4A99C; }
-.editing .el .txt[data-placeholder]:empty::before { content: attr(data-placeholder); color: #B9A49C; font-style: italic; font-size: 3.6mm; font-family: 'DM Sans', sans-serif; }
+.editing .el .txt[data-placeholder]:empty::before, .editing .el .txt[data-placeholder]:has(> br:only-child)::before { content: attr(data-placeholder); color: #B9A49C; font-style: italic; pointer-events: none; }
 .editing .el.editing { cursor: text; outline: .5mm solid var(--accent); }
 .editing .el.editing .txt { overflow: visible; }
 .editing .el.overflow { outline: .6mm solid var(--warn) !important; }

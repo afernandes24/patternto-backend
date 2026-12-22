@@ -77,14 +77,14 @@ function render() {
     } else cut = discount.percent ? Math.round(sum * discount.percent) / 100 : discount.amountPLN;
     cut = Math.max(0, Math.min(sum - items.length, cut));
   }
-  // Rabat za kolekcję: 2 albumy z jednej kolekcji −15%, 3+ −20%. Nie sumuje się z kodem – liczy się korzystniejszy.
+  // Rabat za kolekcję: 2 albumy z jednej kolekcji −10%, 3+ −15%. Nie sumuje się z kodem – liczy się korzystniejszy.
   const groups = {};
   items.forEach((it) => { if (it.collection && COLLECTIONS[it.collection]) (groups[it.collection] = groups[it.collection] || []).push(it); });
   let colCut = 0; const colNames = [], colTips = [];
   Object.entries(groups).forEach(([k, l]) => {
-    const pct = l.length >= 3 ? 20 : l.length === 2 ? 15 : 0;
+    const pct = l.length >= 3 ? 15 : l.length === 2 ? 10 : 0;
     if (pct) { colCut += l.reduce((a, it) => a + Math.round(price(it.pages) * pct) / 100, 0); colNames.push(`${COLLECTIONS[k].name} −${pct}%`); }
-    if (l.length < 3) colTips.push(`Dodaj ${l.length === 1 ? 'drugi album' : 'trzeci album'} z kolekcji ${COLLECTIONS[k].name}, a rabat wzrośnie do ${l.length === 1 ? '15' : '20'}% na całą kolekcję.`);
+    if (l.length < 3) colTips.push(`Dodaj ${l.length === 1 ? 'drugi album' : 'trzeci album'} z kolekcji ${COLLECTIONS[k].name}, a rabat wzrośnie do ${l.length === 1 ? '10' : '15'}% na całą kolekcję.`);
   });
   let label = discount?.code || '';
   if (colCut > cut) {

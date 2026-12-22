@@ -73,8 +73,8 @@ export async function allRows(build, max = 200000) {
   return { data: out, error: null };
 }
 
-// ── Rabat za kolekcję: 2 albumy z tej samej kolekcji −15%, 3 i więcej −20% (na albumy z tej kolekcji) ──
-export const collectionPercent = (n) => (n >= 3 ? 20 : n === 2 ? 15 : 0);
+// ── Rabat za kolekcję: 2 albumy z tej samej kolekcji −10%, 3 i więcej −15% (na albumy z tej kolekcji) ──
+export const collectionPercent = (n) => (n >= 3 ? 15 : n === 2 ? 10 : 0);
 /** items: [{ price_grosze, collection }] → { amount, groups: [{ collection, count, percent }] } */
 export function collectionDiscount(items) {
   const by = new Map();

@@ -537,7 +537,7 @@ function buildEl(e, opts) {
       lineHeight: e.type === 'title' || tight(e.font) ? '1.1' : '1.3',
     });
     const inner = el('div', { class: 'txt', text: txt || '' });
-    if (!txt) { box.classList.add('empty'); if (edit) inner.setAttribute('data-placeholder', 'Kliknij dwa razy, aby wpisać tekst'); }
+    if (!txt) { box.classList.add('empty'); if (edit) inner.setAttribute('data-placeholder', 'Wpisz tekst'); }
     if (edit && overflowIds.has(e.id)) box.classList.add('overflow');
     box.append(inner);
   }
@@ -620,7 +620,7 @@ function renderStage() {
   $('#nextBtn').disabled = current !== 'cover' && current >= state.pages.length - 1;
   $('#stageHint').textContent = cropMode
     ? 'Kadrowanie: przeciągnij zdjęcie, żeby wybrać kadr. Kliknij obok albo naciśnij Esc, żeby skończyć.'
-    : 'Kliknij element, żeby go zaznaczyć, przeciągnij, żeby przesunąć, a kropkami zmień rozmiar. Przeciągnięcie zdjęcia przesuwa je w ramce – ramkę przesuniesz różowym uchwytem nad nią.';
+    : 'Kliknij, żeby zaznaczyć · przeciągnij, żeby przesunąć · kropkami zmień rozmiar.';
 }
 
 function drawSelection() {
@@ -869,6 +869,7 @@ function activateTextEditor(id) {
   node.classList.remove('empty');
   inner.removeAttribute('data-placeholder');
   inner.contentEditable = 'plaintext-only';
+  inner.setAttribute('data-placeholder', 'Wpisz tekst');
   if (inner.contentEditable !== 'plaintext-only') inner.contentEditable = 'true';
   inner.setAttribute('role', 'textbox');
   inner.setAttribute('aria-multiline', 'true');
@@ -2177,7 +2178,7 @@ $('#redoBtn').addEventListener('click', redo);
 $('#prevBtn').addEventListener('click', () => goTo(current === 0 ? 'cover' : current - 1));
 $('#nextBtn').addEventListener('click', () => goTo(current === 'cover' ? 0 : current + 1));
 $('#previewBtn').addEventListener('click', openPreview);
-$('#pdfBtn').addEventListener('click', () => issuesModal(collectIssues(), 'Twórz PDF mimo to', () => (window.PT_OFFLINE_PDF ? window.PT_OFFLINE_PDF(modal, el) : generatePdf())));
+$('#pdfBtn')?.addEventListener('click', () => issuesModal(collectIssues(), 'Twórz PDF mimo to', () => (window.PT_OFFLINE_PDF ? window.PT_OFFLINE_PDF(modal, el) : generatePdf())));
 $('#cartBtn').addEventListener('click', () => issuesModal(collectIssues(), 'Dodaj mimo to', addToCart));
 for (const t of ['page', 'photos', 'extras']) $(`#tab-${t}`).addEventListener('click', () => showTab(t));
 function syncAids() {

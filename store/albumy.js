@@ -10,7 +10,7 @@ const fold = (s) => (norm ? norm(s) : String(s || '').toLowerCase().normalize('N
 
 // Nazwa na karcie: miasto/region albo kraj, w wybranym języku napisu
 const title = (c) => (c.place ? (st.lang === 'pl' ? c.place.pl || c.place.en : c.place.en) : coverName(c.country, st.lang));
-const sub = (c) => (c.place ? `${st.lang === 'pl' ? COUNTRIES[c.country] : COUNTRIES_EN[c.country]}` : 'Cały kraj');
+const sub = (c) => (c.place ? COUNTRIES[c.country] : 'Cały kraj');
 // Lekka makieta do siatki (WEBP ok. 560 px z serwera), duża w okienku wyboru
 const VIEW = new URLSearchParams(location.search).get('widok') === '3d' ? '3d' : 'prosto';
 const mock = (c, big) => {
@@ -52,7 +52,7 @@ function renderCollections() {
     </button>`).join('');
   const b = $('#colBanner');
   b.hidden = !st.col;
-  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><span class="small">2 albumy z tej kolekcji −15%, 3 i więcej −20%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
+  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><span class="small">2 albumy z tej kolekcji −10%, 3 i więcej −15%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
 }
 function setCol(k) {
   st.col = st.col === k ? '' : k;
@@ -85,7 +85,7 @@ function renderPick() {
   $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
   const col = c.collection && COLLECTIONS[c.collection];
   $('#pickCol').hidden = !col;
-  if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – 2 albumy −15%, 3 −20% · zobacz serię`; $('#pickCol').dataset.col = c.collection; }
+  if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – 2 albumy −10%, 3 −15% · zobacz serię`; $('#pickCol').dataset.col = c.collection; }
   const r = $('#pickPages'); r.value = String(st.pages);
   r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
   $('#pickPagesNum').textContent = String(st.pages);
