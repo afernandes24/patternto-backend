@@ -744,3 +744,4 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 .col-tip { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
 .cart-info .col-badge { align-self: flex-start; margin: 2px 0 4px; }
 .col-deal { color: var(--accent-deep); font-weight: 700; }
+@media (max-width: 600px) { .spread-big .pg .hand { font-size: 15px; white-space: nowrap; } }
