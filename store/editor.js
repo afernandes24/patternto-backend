@@ -296,8 +296,9 @@ async function loadMedia() {
 // Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
 let patternCats = {};
 let patternFilter = 'all';
-const PATTERN_CATS = [['paski', 'Paski'], ['kropki', 'Kropki'], ['fale', 'Fale i linie'], ['zygzaki', 'Zygzaki'], ['kratka', 'Kratka'],
-  ['kwiaty', 'Kwiaty i liście'], ['serduszka', 'Serduszka i kokardki'], ['gwiazdki', 'Gwiazdki'], ['zwierzece', 'Zwierzęce'], ['inne', 'Inne']];
+const PATTERN_CATS = [['paski', 'Paski'], ['kropki', 'Kropki'], ['fale', 'Fale i linie'], ['poziomice', 'Poziomice'], ['zygzaki', 'Zygzaki'], ['kratka', 'Kratka'],
+  ['geometryczne', 'Geometryczne'], ['kwiaty', 'Kwiaty i liście'], ['ornamenty', 'Ornamenty'], ['serduszka', 'Serduszka i kokardki'], ['gwiazdki', 'Gwiazdki'],
+  ['zwierzece', 'Zwierzęce'], ['retro', 'Retro'], ['tekstury', 'Tekstury'], ['motywy', 'Motywy'], ['inne', 'Inne']];
 const patternCat = (name) => patternCats[name] || 'inne';
 // „ukryty” = wzór tylko do konkretnej gotowej okładki (np. Rosja) – nie ma go na liście wzorów do wyboru
 const patternHidden = (name) => patternCats[name] === 'ukryty';
