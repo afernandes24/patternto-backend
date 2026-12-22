@@ -745,3 +745,12 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 .cart-info .col-badge { align-self: flex-start; margin: 2px 0 4px; }
 .col-deal { color: var(--accent-deep); font-weight: 700; }
 @media (max-width: 600px) { .spread-big .pg .hand { font-size: 15px; white-space: nowrap; } }
+/* Rozkładówka jak otwarta książka: twarda okładka pod spodem, dwie strony wygięte do grzbietu, cień w środku i krawędzie kartek */
+.spread-big { background: #A9806C; padding: 9px 9px 12px; gap: 0; border-radius: 8px; box-shadow: 0 18px 38px rgba(69, 51, 46, .28), 0 3px 8px rgba(69, 51, 46, .18); }
+.spread-big .pg { position: relative; padding: 18px; background: #FFFDF9; }
+.spread-big .pg:first-child { border-radius: 4px 2px 2px 4px; background: linear-gradient(90deg, #F4EFE8 0, #FFFDF9 4%, #FFFDF9 82%, #EDE5DB 96%, #D9CEC2 100%);
+  box-shadow: -1px 1px 0 #EFE8DF, -2px 2px 0 #E4DBD0, -3px 3px 0 #EFE8DF, -4px 4px 0 #DCD2C6; }
+.spread-big .pg:last-child { border-radius: 2px 4px 4px 2px; background: linear-gradient(270deg, #F4EFE8 0, #FFFDF9 4%, #FFFDF9 82%, #EDE5DB 96%, #D9CEC2 100%);
+  box-shadow: 1px 1px 0 #EFE8DF, 2px 2px 0 #E4DBD0, 3px 3px 0 #EFE8DF, 4px 4px 0 #DCD2C6; }
+.spread-big::after { width: 34px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(69, 51, 46, .18) 46%, rgba(69, 51, 46, .3) 50%, rgba(69, 51, 46, .18) 54%, transparent); top: 9px; bottom: 12px; }
+@media (max-width: 600px) { .spread-big { padding: 6px 6px 9px; } .spread-big .pg { padding: 11px; } .spread-big::after { width: 22px; top: 6px; bottom: 9px; } }
