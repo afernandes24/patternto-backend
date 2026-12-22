@@ -171,7 +171,7 @@ const COLLECTIONS = {
   lemo: { name: 'Lemonade', desc: 'Lemoniady i kratka – wakacje na południu' },
   viva: { name: 'Viva España', desc: 'Zabytki słonecznej Hiszpanii' },
   drinks: { name: 'Drinks', desc: 'Drinki z miast, w których się je pije' },
-  winter: { name: 'Winter', desc: 'Śnieg, góry i zimowe wyjazdy' },
+  winter: { name: 'Frost & Peaks', desc: 'Śnieg, góry i zimowe wyjazdy' },
 };
 window.PT = { COLLECTIONS, COUNTRIES, COUNTRIES_EN, KRAJE, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
 
