@@ -18,7 +18,7 @@ const SELLER = {
   shopName: 'PatternTo',
   shopUrl: 'https://patternto.pl',
   effectiveDate: '13 grudnia 2026 r', // zmień na dzień startu sklepu
-  shipDays: 'zwykle 5–6 dni roboczych od opłacenia zamówienia*',
+  shipDays: 'zwykle 5–7 dni roboczych od opłacenia zamówienia*',
   shipNote: '* To typowy czas realizacji, a nie termin gwarantowany. Na termin mogą wpłynąć m.in. kolejka w drukarni naszego partnera (Gelato), okresy przedświąteczne i wyprzedażowe, opóźnienia firmy kurierskiej lub inne okoliczności, na które nie mamy wpływu. O dłuższym opóźnieniu poinformujemy Cię e-mailem.',
 };
 
