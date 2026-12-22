@@ -18,7 +18,8 @@ const SELLER = {
   shopName: 'PatternTo',
   shopUrl: 'https://patternto.pl',
   effectiveDate: '13 grudnia 2026 r', // zmień na dzień startu sklepu
-  shipDays: 'zwykle 7–14 dni roboczych od opłacenia zamówienia (druk 2–5 dni roboczych, potem dostawa)',
+  shipDays: 'zwykle 5–6 dni roboczych od opłacenia zamówienia*',
+  shipNote: '* To typowy czas realizacji, a nie termin gwarantowany. Na termin mogą wpłynąć m.in. kolejka w drukarni naszego partnera (Gelato), okresy przedświąteczne i wyprzedażowe, opóźnienia firmy kurierskiej lub inne okoliczności, na które nie mamy wpływu. O dłuższym opóźnieniu poinformujemy Cię e-mailem.',
 };
 
 const S = () => {
@@ -90,6 +91,8 @@ ${sellerBlock(s)}
 <ol>
 <li>Album jest drukowany na zamówienie przez partnera drukarskiego Sprzedawcy i wysyłany na adres podany przez Klienta. Szczegóły na stronie <a href="/dostawa">Dostawa</a>.</li>
 <li>Przewidywany czas realizacji: ${s.shipDays}.</li>
+<li>${s.shipNote}</li>
+<li>Album jest drukowany i doręczany przez zewnętrznych partnerów (drukarnię i firmę kurierską). Sprzedawca nie odpowiada za opóźnienia wynikające z okoliczności, na które nie ma wpływu, w szczególności siły wyższej i zdarzeń po stronie przewoźnika. Postanowienie to nie ogranicza uprawnień Konsumenta wynikających z przepisów prawa, w tym prawa do odstąpienia od umowy, jeżeli album nie zostanie dostarczony w dodatkowym terminie wyznaczonym przez Konsumenta (art. 543<sup>1</sup> Kodeksu cywilnego).</li>
 </ol>
 <h2>§9. Brak prawa odstąpienia od umowy</h2>
 <ol>
@@ -213,7 +216,8 @@ ${sellerBlock(s)}
 <h2>Jak powstaje i dociera album</h2>
 <p>Po opłaceniu zamówienia Twój album trafia do druku u naszego partnera drukarskiego (Gelato), w drukarni możliwie blisko adresu dostawy. Gotowy album wysyłamy kurierem lub pocztą na podany adres.</p>
 <h2>Czas realizacji</h2>
-<p>${s.shipDays}. Numer przesyłki wyślemy e-mailem, gdy tylko album zostanie nadany.</p>
+<p>${s.shipDays.charAt(0).toUpperCase() + s.shipDays.slice(1)}. Numer przesyłki wyślemy e-mailem, gdy tylko album zostanie nadany.</p>
+<p class="small">${s.shipNote}</p>
 <h2>Gdzie wysyłamy</h2>
 <p>Do Polski i większości krajów Europy: wszystkie kraje Unii Europejskiej oraz Norwegia, Szwajcaria i Wielka Brytania. Przy wysyłce poza UE odbiorca może zapłacić cło lub podatek importowy.</p>
 <h2>Koszt dostawy</h2>
