@@ -2146,7 +2146,7 @@ async function init() {
     saved.photos = saved.photos.filter((p) => viewUrls.has(p.id));
   }
   const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length) || (wantCover && (saved.cover.readyId || saved.cover.template?.id) !== wantCover) || (wantPlace && wantPlace !== saved.place?.en));
-  if (!saved) await startFresh(wantDest || 'GR', wantPages || 40, wantCover);
+  if (!saved) await startFresh(wantDest || 'GR', wantPages || 30, wantCover);
   else if (differs) {
     state = saved;
     boot();
