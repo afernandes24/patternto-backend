@@ -291,7 +291,7 @@ async function loadMedia() {
     } catch { media[kind] = []; }
   }
   if (!window.PT_MEDIA) { try { patternSizes = await (await fetch(`${API_BASE}/api/media-rozmiary/wzory`)).json(); } catch { patternSizes = {}; } }
-  if (!window.PT_MEDIA) { try { patternCats = await (await fetch(`${API_BASE}/assets/wzory/kategorie.json`)).json(); } catch { patternCats = {}; } }
+  if (!window.PT_MEDIA) { try { patternCats = await (await fetch(`${API_BASE}/assets/wzory/kategorie.json`, { cache: 'no-cache' })).json(); } catch { patternCats = {}; } }
 }
 // Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
 let patternCats = {};

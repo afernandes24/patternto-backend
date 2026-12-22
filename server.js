@@ -177,6 +177,8 @@ app.get('/assets/min/:kind/:size/:name', async (req, res) => {
   } catch (err) { console.error('miniatura', name, err.message); res.redirect(`/assets/${kind}/${encodeURIComponent(name)}`); }
 });
 // Wzory i grafiki wgrane z panelu admina (Railway Volume) – pod tymi samymi adresami co pliki z repo
+// Lista kategorii/ukrytych wzorów – zawsze świeża (po zmianie od razu u klientów)
+app.get('/assets/wzory/kategorie.json', (_req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(__dirname, 'assets', 'wzory', 'kategorie.json')));
 app.use('/assets/wzory', express.static(mediaUploadDir(DATA_DIR, 'wzory'), { maxAge: '1d' }));
 app.use('/assets/okladki', express.static(mediaUploadDir(DATA_DIR, 'okladki'), { maxAge: '1d' }));
 app.use('/assets/gotowe-okladki', express.static(mediaUploadDir(DATA_DIR, 'gotowe-okladki'), { maxAge: '7d' }));
