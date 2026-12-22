@@ -1,4 +1,4 @@
-// growth/mails.js – newsletter (zapis z potwierdzeniem), seria powitalna z kodem „drugi album −20%”,
+// growth/mails.js – newsletter (zapis z potwierdzeniem), seria powitalna z kodem „drugi album −10%”,
 // newsletter co tydzień („Kierunek tygodnia”) i mail po zakupie. Jak w Aktach, dla albumów.
 import fs from 'fs/promises';
 import path from 'path';
@@ -53,7 +53,7 @@ export async function subscribe(email, source) {
     if (error) throw new Error(error.message);
     token = data.token;
   }
-  const s = await getSetting('newsletter', { welcomePercent: 20 });
+  const s = await getSetting('newsletter', { welcomePercent: 10 });
   const url = `${siteUrl()}/newsletter/potwierdz?token=${token}`;
   const html = layout({
     eyebrow: 'Newsletter PatternTo', title: 'Potwierdź zapis',
@@ -67,7 +67,7 @@ export async function subscribe(email, source) {
 
 /** Kod powitalny: drugi album −X%, jeden raz, ważny N dni od potwierdzenia. */
 export async function ensureWelcomeCode(email, confirmedAt) {
-  const s = await getSetting('newsletter', { welcomePercent: 20, welcomeDays: 30 });
+  const s = await getSetting('newsletter', { welcomePercent: 10, welcomeDays: 30 });
   const code = personalCode('DRUGI', email);
   const until = new Date(new Date(confirmedAt || Date.now()).getTime() + s.welcomeDays * 864e5);
   const { data: ex } = await db().from('discount_codes').select('code, valid_until, used, max_uses').eq('code', code).maybeSingle();
@@ -151,7 +151,7 @@ export async function runWelcomeSeries(limit = 20) {
     if (!dc || !dc.active || (dc.max_uses != null && dc.used >= dc.max_uses)) continue;
     if (!(await sentOnce('SERIA-2', e))) continue;
     budget--;
-    const mail = welcomeMail(2, sub, { code, percent: (await getSetting('newsletter', { welcomePercent: 20 })).welcomePercent, until: new Date(dc.valid_until) });
+    const mail = welcomeMail(2, sub, { code, percent: (await getSetting('newsletter', { welcomePercent: 10 })).welcomePercent, until: new Date(dc.valid_until) });
     if (await sendEmail(sub.email, mail.subject, mail.html, undefined, 'marketing')) sent++;
     else await unsend('SERIA-2', e);
   }
@@ -159,7 +159,7 @@ export async function runWelcomeSeries(limit = 20) {
 }
 
 // ── Newsletter co tydzień: „Kierunek tygodnia” ────────────────────────────
-const WEEKLY_DEFAULTS = { auto: false, dow: 4, hour: 18, kind: 'second', percent: 20, min: 2, code: '' };
+const WEEKLY_DEFAULTS = { auto: false, dow: 4, hour: 18, kind: 'second', percent: 10, min: 2, code: '' };
 export const getWeeklySettings = () => getSetting('weekly', WEEKLY_DEFAULTS);
 export const weekKey = (at = new Date()) => { const w = warsawNow(at); return `TYDZIEN-${w.year}-${String(w.week).padStart(2, '0')}`; };
 // Kod ważny do niedzieli; wysłany w weekend – do niedzieli za tydzień (żeby był czas go użyć)
@@ -208,7 +208,7 @@ export async function weeklyPromo(key, s, create) {
   const until = sundayEnd();
   const code = `TYDZIEN${key.slice(-2)}`;
   const second = s.kind !== 'percent';
-  const percent = Math.min(90, Math.max(5, Number(s.percent) || 20));
+  const percent = Math.min(90, Math.max(5, Number(s.percent) || 10));
   const min = second ? 2 : Math.max(1, Number(s.min) || 1);
   if (create) {
     const { error } = await db().from('discount_codes').upsert({

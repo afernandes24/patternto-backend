@@ -10,7 +10,7 @@ const fold = (s) => (norm ? norm(s) : String(s || '').toLowerCase().normalize('N
 
 // Nazwa na karcie: miasto/region albo kraj, w wybranym języku napisu
 const title = (c) => (c.place ? (st.lang === 'pl' ? c.place.pl || c.place.en : c.place.en) : coverName(c.country, st.lang));
-const sub = (c) => (c.place ? COUNTRIES[c.country] : 'Cały kraj');
+const sub = (c) => (c.place ? COUNTRIES[c.country] : '');
 // Lekka makieta do siatki (WEBP ok. 560 px z serwera), duża w okienku wyboru
 const VIEW = new URLSearchParams(location.search).get('widok') === '3d' ? '3d' : 'prosto';
 const mock = (c, big) => {
@@ -32,7 +32,7 @@ function render() {
     <button type="button" class="album-card" data-id="${esc(c.id)}">
       <span class="album-img"><img src="${esc(mock(c))}" alt="" loading="lazy" decoding="async"></span>
       <strong>${esc(title(c))}</strong>
-      <span class="small">${esc(sub(c))}</span>
+      ${sub(c) ? `<span class="small">${esc(sub(c))}</span>` : ""}
       ${c.collection && COLLECTIONS[c.collection] ? `<span class="col-badge">Kolekcja ${esc(COLLECTIONS[c.collection].name)}</span>` : ''}
     </button>`).join('') : `<p class="small">Nic nie znaleźliśmy dla „${esc(st.q)}”. Spróbuj nazwy kraju albo <a href="/">zaprojektuj własną okładkę</a>.</p>`;
   document.querySelectorAll('#albumsKind [data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === st.kind)));

@@ -757,3 +757,11 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 .pc-stamp { display: grid; place-items: center; color: #6B4F45; }
 .pc-stamp svg { width: 30px; height: 30px; }
 @media (max-width: 600px) { .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+.ticket-stub .own-link { display: block; margin-top: 10px; text-align: center; font-size: 13.5px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.ticket-stub .own-link:hover { color: var(--accent-deep); }
+.home-cols .col-row { margin-top: 6px; }
+.home-cols .sec-lead { margin: -4px 0 18px; color: var(--ink-2); }
+.home-cols .sec-lead strong { color: var(--accent-deep); }
+.route-more { margin: 18px 0 0; font-size: 14.5px; } .route-more a { color: var(--accent-deep); font-weight: 600; }
+a.col-card { text-decoration: none; }
+.home-cols { margin-top: 56px; }

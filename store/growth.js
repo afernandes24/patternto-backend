@@ -1,5 +1,5 @@
 /* PatternTo – licznik wejść (bez cookies), źródło wejścia, kod z linku (?kod=)
- * oraz zapis do newslettera (stopka i okienko „drugi album −20%”). Jak w Aktach Detektywa. */
+ * oraz zapis do newslettera (stopka i okienko „drugi album −10%”). Jak w Aktach Detektywa. */
 (() => {
 'use strict';
 if (window.PT_OFFLINE_SITE) return;
@@ -44,7 +44,7 @@ if (linkCode) store('pt-kod', JSON.stringify({ code: linkCode, at: Date.now() })
 
 // ── Newsletter ────────────────────────────────────────────────────────────
 const SUBSCRIBED = 'pt-newsletter';
-let info = { percent: 20, text: 'Chcę dostawać newsletter PatternTo z inspiracjami na albumy z podróży, promocjami i kodami rabatowymi na podany adres e-mail. Mogę wypisać się w każdej chwili.' };
+let info = { percent: 10, text: 'Chcę dostawać newsletter PatternTo z inspiracjami na albumy z podróży, promocjami i kodami rabatowymi na podany adres e-mail. Mogę wypisać się w każdej chwili.' };
 const infoP = fetch('/api/newsletter/zgoda').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) info = { ...info, ...j }; return info; }).catch(() => info);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let seq = 0;

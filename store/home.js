@@ -306,14 +306,14 @@ function renderPlaces(list) {
     b.addEventListener('click', onClick); box.append(b);
   };
   chip(COUNTRIES[st.dest], !st.place, () => { st.place = null; st.ci = 0; $('#placeInput').hidden = true; render(); });
-  places.forEach((p) => chip(placeLabel(p), st.place?.en === p.en && !st.place.custom, () => { st.place = { ...p }; st.ci = 0; $('#placeInput').hidden = true; render(); }));
+  places.forEach((p) => chip(p.pl || p.en, st.place?.en === p.en && !st.place.custom, () => { st.place = { ...p }; st.ci = 0; $('#placeInput').hidden = true; render(); }));
   chip(st.place?.custom ? st.place.en : 'Własne miasto/region', !!st.place?.custom, () => { const i = $('#placeInput'); i.hidden = false; i.value = st.place?.custom ? st.place.en : ''; i.focus(); });
   // Telefon: zamiast rzędu przycisków jedna lista rozwijana (te same opcje)
   const sel = $('#placeSelect');
   sel.innerHTML = '';
   const opt = (v, t, on) => { const o = document.createElement('option'); o.value = v; o.textContent = t; o.selected = on; sel.append(o); };
   opt('', COUNTRIES[st.dest], !st.place);
-  places.forEach((p, i) => opt(String(i), placeLabel(p), st.place?.en === p.en && !st.place.custom));
+  places.forEach((p, i) => opt(String(i), p.pl || p.en, st.place?.en === p.en && !st.place.custom));
   opt('inne', st.place?.custom ? st.place.en : 'Własne miasto/region', !!st.place?.custom);
   sel.onchange = () => {
     const v = sel.value, i = $('#placeInput');
@@ -375,4 +375,24 @@ window.addEventListener('pt:prices', render);
 loadMap();
 render();
 window.PT.updateCartBadge();
+})();
+
+// Kolekcje na stronie głównej: 5 kafelków (wachlarz 3 okładek), klik → Albumy z filtrem kolekcji
+(() => {
+  const C = window.PT.COLLECTIONS || {};
+  const box = document.getElementById('homeColRow');
+  if (!box || !Object.keys(C).length) return;
+  const esc = window.PT.esc;
+  fetch('/api/gotowe-okladki?lekko=1').then((r) => r.json()).catch(() => []).then((list) => {
+    if (!Array.isArray(list)) return;
+    const groups = Object.keys(C).map((k) => [k, list.filter((c) => c.collection === k)]).filter(([, l]) => l.length);
+    if (!groups.length) return;
+    box.innerHTML = groups.map(([k, l]) => `
+      <a class="col-card" href="/albumy?kolekcja=${k}">
+        <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc(String(c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+        <strong>${esc(C[k].name)}</strong>
+        <span class="small">${esc(C[k].desc)} · ${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
+      </a>`).join('');
+    document.getElementById('homeCols').hidden = false;
+  });
 })();

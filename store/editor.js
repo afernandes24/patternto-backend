@@ -1065,6 +1065,7 @@ function renderPanel() {
   body.innerHTML = '';
   body.dataset.key = key;
   const e = selected && findEl(selected);
+  $('#tab-page').textContent = e ? 'Element' : current === 'cover' ? 'Okładka' : 'Strona';
   if (e) renderElementPanel(body, e);
   else if (current === 'cover') renderCoverPanel(body);
   else renderPagePanel(body);
@@ -1357,7 +1358,9 @@ async function addGraphic(name) {
   const ratio = await imageRatio(lightSrc('okladki', name, 's'));
   let w = 120, h = w * ratio;
   if (h > 170) { h = 170; w = h / ratio; }
-  const e = makeEl({ type: 'sticker', lib: 'okladki', src: name, x: r1(g.frontX + g.visW / 2 - w / 2), y: r1(COVER_H * 0.62 - h / 2), w: r1(w), h: r1(h) });
+  let gx = g.frontX + g.visW / 2 - w / 2, gy = COVER_H * 0.62 - h / 2;
+  for (let i = 0; i < 8 && state.cover.elements.some((o) => Math.abs(o.x - gx) < 4 && Math.abs(o.y - gy) < 4); i++) { gx += 10; gy += 10; }
+  const e = makeEl({ type: 'sticker', lib: 'okladki', src: name, x: r1(gx), y: r1(gy), w: r1(w), h: r1(h) });
   mutate(() => state.cover.elements.push(e));
   selected = e.id;
   renderStage(); renderPanel();
@@ -1470,7 +1473,10 @@ function addElement(type, extra = {}) {
   const sizes = { text: [120, 24], photo: [110, 110], shape: [60, 60], sticker: [40, 40] };
   let [w, h] = sizes[type];
   if (type === 'shape' && extra.shape === 'line') { w = 120; h = 1.5; }
-  const e = makeEl({ type, x: r1(cx - w / 2), y: r1(PH / 2 - h / 2), w, h, ...(type === 'text' ? { size: 6 } : {}), ...extra });
+  let x = cx - w / 2, y = PH / 2 - h / 2;
+  // jeśli w tym miejscu już coś stoi (np. poprzednio dodany element), przesuwamy nowy o 10 mm po skosie
+  for (let i = 0; i < 8 && page.elements.some((o) => Math.abs(o.x - x) < 4 && Math.abs(o.y - y) < 4); i++) { x += 10; y += 10; }
+  const e = makeEl({ type, x: r1(Math.min(x, PW - w)), y: r1(Math.min(y, PH - h)), w, h, ...(type === 'text' ? { size: 6 } : {}), ...extra });
   mutate(() => page.elements.push(e));
   selected = e.id;
   showTab('page');

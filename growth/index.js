@@ -53,7 +53,7 @@ export function growthApi({ storeDir, dataDir }) {
       res.json(r2.already ? { ok: true, already: true } : { ok: true });
     } catch (e) { console.error('[newsletter]', e.message); res.status(500).json({ error: 'Nie udało się zapisać. Spróbuj ponownie za chwilę.' }); }
   });
-  r.get('/api/newsletter/zgoda', async (_req, res) => { const s = await getSetting('newsletter', { welcomePercent: 20 }).catch(() => ({ welcomePercent: 20 })); res.set('Cache-Control', 'public, max-age=300').json({ text: CONSENT_TEXT, percent: s.welcomePercent || 20 }); });
+  r.get('/api/newsletter/zgoda', async (_req, res) => { const s = await getSetting('newsletter', { welcomePercent: 10 }).catch(() => ({ welcomePercent: 10 })); res.set('Cache-Control', 'public, max-age=300').json({ text: CONSENT_TEXT, percent: s.welcomePercent || 20 }); });
   r.post('/api/newsletter/potwierdz', express.json({ limit: '2kb' }), limiter(20, 15 * 60 * 1000), async (req, res) => {
     if (!db()) return notReady(res);
     try {
@@ -147,7 +147,7 @@ export function growthApi({ storeDir, dataDir }) {
   a.get('/maile-auto', async (_req, res) => {
     try {
       const [usage, allowance, weekly, follow, nl, subs, sends] = await Promise.all([
-        getUsage(), marketingAllowance(), getWeeklySettings(), getFollowupSettings(), getSetting('newsletter', { welcomePercent: 20, welcomeDays: 30 }), getSubscribers(true),
+        getUsage(), marketingAllowance(), getWeeklySettings(), getFollowupSettings(), getSetting('newsletter', { welcomePercent: 10, welcomeDays: 30 }), getSubscribers(true),
         db().from('newsletter_sends').select('campaign, email, sent_at').order('sent_at', { ascending: false }).limit(300),
       ]);
       const week = weekKey();
@@ -175,7 +175,7 @@ export function growthApi({ storeDir, dataDir }) {
   });
   a.put('/maile-auto/powitalny', async (req, res) => {
     const b = req.body || {};
-    const v = { welcomePercent: intIn(b.welcomePercent, 5, 100, 20), welcomeDays: intIn(b.welcomeDays, 3, 365, 30) };
+    const v = { welcomePercent: intIn(b.welcomePercent, 5, 100, 10), welcomeDays: intIn(b.welcomeDays, 3, 365, 30) };
     try { await setSetting('newsletter', v); res.json({ ok: true, settings: v }); } catch (e) { fail(res, e); }
   });
 
@@ -194,7 +194,7 @@ export function growthApi({ storeDir, dataDir }) {
       return followupHtml(o, s, fakeSub(email).token);
     }
     // seria powitalna (1 = po potwierdzeniu, 2 = przypomnienie) – podgląd bez tworzenia kodu
-    const nl = await getSetting('newsletter', { welcomePercent: 20, welcomeDays: 30 });
+    const nl = await getSetting('newsletter', { welcomePercent: 10, welcomeDays: 30 });
     const w = { code: personalCode('DRUGI', email), percent: nl.welcomePercent, until: new Date(Date.now() + nl.welcomeDays * 864e5) };
     return welcomeMail(typ === 'przypomnienie' ? 2 : 1, fakeSub(email), w);
   }
