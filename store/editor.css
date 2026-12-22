@@ -268,7 +268,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .add-btn:hover { border-color: var(--accent); }
 .add-btn svg { width: 28px; height: 28px; }
 .add-btn .big-t { font-family: Anton, sans-serif; font-size: 26px; line-height: 28px; }
-.patterns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.patterns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .pattern-btn { aspect-ratio: 1; border: 1px solid var(--line-2); border-radius: 8px; padding: 0; position: relative; overflow: hidden; background-repeat: repeat; }
 .pattern-btn[aria-pressed="true"] { border: 3px solid var(--accent-deep); }
 .pattern-btn .pname { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; background: rgba(255,249,245,.9); padding: 2px 0; }
@@ -333,5 +333,5 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .pg.cover .el-photo .add { font-size: 7mm; font-weight: 600; color: #C47A8E; gap: 3mm; }
 .pg.cover .el-photo .add svg { width: 16mm; height: 16mm; }
 
-/* Podglądy wzorów poza widokiem panelu nie są rysowane (szybszy edytor) */
-.patterns .pattern-btn { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+/* Podglądy wzorów: pionowe jak przód książki; poza widokiem panelu nie są rysowane (szybszy edytor) */
+.patterns .pattern-btn { aspect-ratio: 216 / 286; content-visibility: auto; contain-intrinsic-size: auto 120px; }

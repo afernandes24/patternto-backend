@@ -1240,6 +1240,20 @@ function swapPages(a, b) {
 // (kolor tła/wzoru, filtr, ukryty wzór tej okładki). Przy zwykłych zmianach przenosimy gotowe przyciski
 // i przestawiamy tylko zaznaczenie – wcześniej każda zmiana na okładce przerysowywała całą siatkę (wolny edytor).
 let patternGridCache = null;
+// Miniatura wzoru = wycinek przodu okładki (pionowy jak książka), w tej skali co na okładce,
+// a kolor wzoru zawsze wyraźnie odcina się od tła – żeby od razu było widać, co to za wzór.
+function thumbPatternStyle(name, c) {
+  let color = c.patternColor || null;
+  const bg = hexRgb(c.bg) || [255, 255, 255];
+  if (color && hexRgb(color) && contrast(hexRgb(color), bg) < 2.2) color = contrast(hexRgb(titleColor()) || [69, 51, 46], bg) >= 2.2 ? titleColor() : '#45332E';
+  const src = lightSrc('wzory', name, 's');
+  if (isFullPattern(name)) {
+    // cały wzór = cała okładka (tył + grzbiet + przód); pokazujemy prawą część, czyli przód
+    return patternStyle(src, color, 'auto 100%', 1, true, 'right center');
+  }
+  const mmSize = patternMM(name) || 40;
+  return patternStyle(src, color, `${Math.max(12, (mmSize / 216) * 100).toFixed(1)}% auto`);
+}
 function patternGrid(c) {
   const extra = c.pattern && patternHidden(c.pattern) ? c.pattern : '';
   const key = [c.bg, c.patternColor || '', patternFilter, extra, media.wzory.length].join('|');
@@ -1250,7 +1264,7 @@ function patternGrid(c) {
       type: 'button', class: 'pattern-btn', 'data-pattern': name, 'aria-pressed': 'false', 'aria-label': `Wzór ${name}`,
       style: { backgroundColor: c.bg, position: 'relative' },
       onClick: () => mutate(() => { const cv = state.cover; cv.pattern = name; const d = patternMM(name); if (d) cv.patternSize = d; else if (cv.patternSize > 150) cv.patternSize = 40; }),
-    }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...patternStyle(lightSrc('wzory', name, 's'), c.patternColor, isFullPattern(name) ? 'cover' : '50% auto', 1, isFullPattern(name)) } }))));
+    }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...thumbPatternStyle(name, c) } }))));
     patternGridCache = { key, grid };
   }
   const cur = c.pattern || '';
