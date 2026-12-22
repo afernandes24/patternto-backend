@@ -4,7 +4,7 @@
 const { COUNTRIES, COUNTRIES_EN, KRAJE, coverName, coverColor, price, formatPrice, norm, postmark } = window.PT;
 const $ = (s) => document.querySelector(s);
 const POPULAR = ['GR', 'HR', 'IT', 'ES', 'PT', 'ME', 'NO'];
-const st = { dest: 'GR', pages: 40, lang: 'en', active: -1, matches: [] };
+const st = { dest: 'GR', pages: 30, lang: 'en', active: -1, matches: [] };
 
 // ── Mapka ────────────────────────────────────────────────────────────────────
 // Bez miasta: mapa kontynentu wybranego kraju (Europa = europe.json, reszta = store/mapa-<af|as|na|sa|oc>.json).

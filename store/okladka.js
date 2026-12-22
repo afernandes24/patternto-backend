@@ -4,7 +4,7 @@
 const { COUNTRIES, coverName, coverColor, esc, price, formatPrice } = window.PT;
 const q = new URLSearchParams(location.search);
 const kraj = (q.get('kraj') || '').toUpperCase();
-const strony = parseInt(q.get('strony') || '40', 10) || 40;
+const strony = parseInt(q.get('strony') || '30', 10) || 30;
 const box = document.getElementById('coverChoice');
 const lang = q.get('jezyk') === 'pl' ? 'pl' : 'en';
 const miasto = (q.get('miasto') || '').trim().slice(0, 40);
