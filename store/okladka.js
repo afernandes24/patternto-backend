@@ -25,7 +25,7 @@ fetch(`/api/gotowe-okladki?kraj=${kraj}`).then((r) => r.json()).catch(() => []).
   const label = (c) => (c.place ? (c.place.pl || c.place.en) : `${COUNTRIES[kraj] || name} – wzór ${++nr}`);
   const ready = list.map((c) => `<a class="cover-card" href="${editorUrl(c.id)}">
       <span class="cover-img" style="background:${esc(c.bg)}"><img src="${esc(lang === 'pl' ? (c.urlPl || c.url) : c.url)}" alt="" loading="lazy">${c.hasTitle ? '' : `<span class="over-title">${esc(coverName(kraj, lang))}<small>${year}</small></span>`}</span>
-      <strong>${esc(label(c))}</strong><span class="small">${c.place ? 'Miasto / region' : 'Cały kraj'}</span>${c.collection && COLLECTIONS[c.collection] ? `<span class="col-badge">Kolekcja ${esc(COLLECTIONS[c.collection].name)}</span>` : ''}</a>`).join('');
+      <strong>${esc(label(c))}</strong>${c.collection && COLLECTIONS[c.collection] ? `<span class="col-badge">Kolekcja ${esc(COLLECTIONS[c.collection].name)}</span>` : ''}</a>`).join('');
   box.innerHTML = `<div class="cover-grid">${ready}</div>${own}
     <p class="small" style="margin-top:18px">${strony} stron · ${formatPrice(price(strony))} · <a href="/">zmień kraj lub liczbę stron</a> · napis na okładce: <strong>${lang === 'pl' ? 'po polsku' : 'po angielsku'}</strong> (<a href="?kraj=${kraj}&strony=${strony}&jezyk=${lang === 'pl' ? 'en' : 'pl'}${miasto ? `&miasto=${encodeURIComponent(miasto)}` : ''}">zmień na ${lang === 'pl' ? 'angielski' : 'polski'}</a>)</p>`;
 });
