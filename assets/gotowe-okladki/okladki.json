@@ -2492,6 +2492,78 @@
   }
  },
  {
+  "id": "cz-prague",
+  "country": "CZ",
+  "name": "Praga",
+  "file": "cz-prague.jpg",
+  "filePl": "cz-prague-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3EFED",
+  "design": {
+   "bg": "#F3EFED",
+   "pattern": "c-af28f63f42.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e329a0a67c.png",
+     "x": 262.9,
+     "y": 119.5,
+     "w": 171.8,
+     "h": 173.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 272.2,
+     "y": 43.0,
+     "w": 157.4,
+     "h": 55.0,
+     "size": 44.0,
+     "color": "#BAB1AE",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 272.2,
+     "y": 92.1,
+     "w": 157.4,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#BAB1AE",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Prague",
+   "pl": "Praga"
+  }
+ },
+ {
   "id": "de-1",
   "country": "DE",
   "name": "Niemcy",
@@ -5668,6 +5740,78 @@
   }
  },
  {
+  "id": "id-bali",
+  "country": "ID",
+  "name": "Bali",
+  "file": "id-bali.jpg",
+  "filePl": "id-bali-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3D985",
+  "design": {
+   "bg": "#F3D985",
+   "pattern": "c-ad3f1309ef.png",
+   "patternSize": 40,
+   "patternOpacity": 49,
+   "patternColor": "#F9EED4",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-91bfcb6591.png",
+     "x": 270.8,
+     "y": 139.6,
+     "w": 160.7,
+     "h": 159.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 283.9,
+     "y": 40.4,
+     "w": 135.4,
+     "h": 85.0,
+     "size": 68.0,
+     "color": "#F0BB3A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 283.9,
+     "y": 114.8,
+     "w": 135.4,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#FFFAF7",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Bali",
+   "pl": "Bali"
+  }
+ },
+ {
   "id": "ie-1",
   "country": "IE",
   "name": "Irlandia",
@@ -6675,6 +6819,294 @@
   "collection": "lemo"
  },
  {
+  "id": "it-bari",
+  "country": "IT",
+  "name": "Bari",
+  "file": "it-bari.jpg",
+  "filePl": "it-bari-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E4D8C3",
+  "design": {
+   "bg": "#E4D8C3",
+   "pattern": "c-b85e447e59.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-1b0517a016.png",
+     "x": 257.8,
+     "y": 135.4,
+     "w": 184.2,
+     "h": 151.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 274.4,
+     "y": 40.4,
+     "w": 151.9,
+     "h": 89.0,
+     "size": 71.2,
+     "color": "#AB431A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 274.4,
+     "y": 116.9,
+     "w": 151.9,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#68683C",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Bari",
+   "pl": "Bari"
+  }
+ },
+ {
+  "id": "it-dolomites",
+  "country": "IT",
+  "name": "Dolomity",
+  "file": "it-dolomites.jpg",
+  "filePl": "it-dolomites-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E7DAD2",
+  "design": {
+   "bg": "#E7DAD2",
+   "pattern": "c-adcffc7ab8.png",
+   "patternSize": 40,
+   "patternOpacity": 54,
+   "patternColor": "#DEAEB0",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-6a06f7be99.png",
+     "x": 285.5,
+     "y": 97.2,
+     "w": 129.4,
+     "h": 193.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 44.9,
+     "w": 184.2,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#6B8777",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.8,
+     "y": 91.4,
+     "w": 184.2,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#AC7679",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Dolomites",
+   "pl": "Dolomity"
+  }
+ },
+ {
+  "id": "it-florence",
+  "country": "IT",
+  "name": "Florencja",
+  "file": "it-florence.jpg",
+  "filePl": "it-florence-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E4D3BD",
+  "design": {
+   "bg": "#E4D3BD",
+   "pattern": "c-5afec527a9.png",
+   "patternSize": 40,
+   "patternOpacity": 36,
+   "patternColor": "#D2A696",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9942345a93.png",
+     "x": 250.6,
+     "y": 103.8,
+     "w": 192.9,
+     "h": 192.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.8,
+     "y": 45.8,
+     "w": 189.0,
+     "h": 55.0,
+     "size": 44.0,
+     "color": "#A56E5F",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 255.8,
+     "y": 94.9,
+     "w": 189.0,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#D2A696",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Florence",
+   "pl": "Florencja"
+  }
+ },
+ {
+  "id": "it-milan",
+  "country": "IT",
+  "name": "Mediolan",
+  "file": "it-milan.jpg",
+  "filePl": "it-milan-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E3D5CD",
+  "design": {
+   "bg": "#E3D5CD",
+   "pattern": "c-1034184b2c.png",
+   "patternSize": 40,
+   "patternOpacity": 42,
+   "patternColor": "#D9BFAE",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-f509ab66e0.png",
+     "x": 287.0,
+     "y": 120.7,
+     "w": 121.3,
+     "h": 171.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 271.6,
+     "y": 42.9,
+     "w": 157.4,
+     "h": 69.0,
+     "size": 55.2,
+     "color": "#D79585",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 271.6,
+     "y": 105.3,
+     "w": 157.4,
+     "h": 17.0,
+     "size": 13.6,
+     "color": "#DEAFA1",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Milan",
+   "pl": "Mediolan"
+  }
+ },
+ {
   "id": "it-naples",
   "country": "IT",
   "name": "Neapol",
@@ -7087,6 +7519,150 @@
    "sp": 6
   },
   "collection": "tidal"
+ },
+ {
+  "id": "it-venice",
+  "country": "IT",
+  "name": "Wenecja",
+  "file": "it-venice.jpg",
+  "filePl": "it-venice-pl.jpg",
+  "hasTitle": true,
+  "bg": "#BBD5D3",
+  "design": {
+   "bg": "#BBD5D3",
+   "pattern": "c-8ef191d3b5.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-f3d6ba812e.png",
+     "x": 286.7,
+     "y": 107.1,
+     "w": 127.0,
+     "h": 185.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 42.0,
+     "w": 173.2,
+     "h": 70.0,
+     "size": 56.0,
+     "color": "#1F7281",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.6,
+     "y": 105.3,
+     "w": 173.2,
+     "h": 17.0,
+     "size": 13.6,
+     "color": "#73AFB3",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Venice",
+   "pl": "Wenecja"
+  }
+ },
+ {
+  "id": "it-venice-2",
+  "country": "IT",
+  "name": "Wenecja 2",
+  "file": "it-venice-2.jpg",
+  "filePl": "it-venice-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DFD7CF",
+  "design": {
+   "bg": "#DFD7CF",
+   "pattern": "c-0c6d628039.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-4684c31e5c.png",
+     "x": 272.0,
+     "y": 126.7,
+     "w": 154.1,
+     "h": 172.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 42.0,
+     "w": 173.2,
+     "h": 70.0,
+     "size": 56.0,
+     "color": "#A37B6D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 262.6,
+     "y": 105.3,
+     "w": 173.2,
+     "h": 17.0,
+     "size": 13.6,
+     "color": "#CBAFA3",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Venice",
+   "pl": "Wenecja"
+  }
  },
  {
   "id": "jo-1",
@@ -9149,6 +9725,344 @@
   }
  },
  {
+  "id": "pl-gdansk",
+  "country": "PL",
+  "name": "Gdańsk",
+  "file": "pl-gdansk.jpg",
+  "filePl": "pl-gdansk-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E8E3DF",
+  "design": {
+   "bg": "#E8E3DF",
+   "pattern": "c-12b687abdf.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 262.6,
+     "y": 36.4,
+     "w": 171.8,
+     "h": 71.0,
+     "size": 56.8,
+     "color": "#795C55",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 99.7,
+     "w": 171.8,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#A08A88",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Gdańsk",
+   "pl": "Gdańsk"
+  }
+ },
+ {
+  "id": "pl-gdansk-2",
+  "country": "PL",
+  "name": "Gdańsk 2",
+  "file": "pl-gdansk-2.jpg",
+  "filePl": "pl-gdansk-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2DEE6",
+  "design": {
+   "bg": "#F2DEE6",
+   "pattern": "c-546034cc04.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 262.6,
+     "y": 36.4,
+     "w": 171.8,
+     "h": 71.0,
+     "size": 56.8,
+     "color": "#825561",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 262.6,
+     "y": 99.7,
+     "w": 171.8,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#A08991",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Gdańsk",
+   "pl": "Gdańsk"
+  }
+ },
+ {
+  "id": "pl-krakow",
+  "country": "PL",
+  "name": "Kraków",
+  "file": "pl-krakow.jpg",
+  "filePl": "pl-krakow-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E1D6D2",
+  "design": {
+   "bg": "#E1D6D2",
+   "pattern": "c-ebe79d60d2.png",
+   "patternSize": 40,
+   "patternOpacity": 31,
+   "patternColor": "#BE7269",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g3",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-3e67fbfc2e.png",
+     "x": 255.7,
+     "y": 129.3,
+     "w": 185.7,
+     "h": 155.5
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 263.3,
+     "y": 36.5,
+     "w": 173.2,
+     "h": 66.0,
+     "size": 52.8,
+     "color": "#8D293A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 263.3,
+     "y": 94.7,
+     "w": 173.2,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#BE7269",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Kraków",
+   "pl": "Kraków"
+  }
+ },
+ {
+  "id": "pl-krakow-2",
+  "country": "PL",
+  "name": "Kraków 2",
+  "file": "pl-krakow-2.jpg",
+  "filePl": "pl-krakow-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DFD3D8",
+  "design": {
+   "bg": "#DFD3D8",
+   "pattern": "c-71f6b8962e.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-e6e652a335.png",
+     "x": 263.5,
+     "y": 125.8,
+     "w": 167.3,
+     "h": 167.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 263.3,
+     "y": 36.5,
+     "w": 173.2,
+     "h": 66.0,
+     "size": 52.8,
+     "color": "#B44B6D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 263.3,
+     "y": 94.7,
+     "w": 173.2,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#BF8299",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Kraków",
+   "pl": "Kraków"
+  }
+ },
+ {
+  "id": "pl-torun",
+  "country": "PL",
+  "name": "Toruń",
+  "file": "pl-torun.jpg",
+  "filePl": "pl-torun-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2E4D3",
+  "design": {
+   "bg": "#F2E4D3",
+   "pattern": "c-d975756bac.png",
+   "patternSize": 40,
+   "patternOpacity": 66,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-eeb34c1ca6.png",
+     "x": 266.3,
+     "y": 123.1,
+     "w": 171.2,
+     "h": 170.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.7,
+     "y": 29.5,
+     "w": 167.0,
+     "h": 84.0,
+     "size": 67.2,
+     "color": "#CB8E61",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 264.7,
+     "y": 105.2,
+     "w": 167.0,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#EAC7A5",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Toruń",
+   "pl": "Toruń"
+  }
+ },
+ {
   "id": "pl-warsaw",
   "country": "PL",
   "name": "Warszawa",
@@ -9218,6 +10132,78 @@
   "place": {
    "en": "Warsaw",
    "pl": "Warszawa"
+  }
+ },
+ {
+  "id": "pl-zakopane",
+  "country": "PL",
+  "name": "Zakopane",
+  "file": "pl-zakopane.jpg",
+  "filePl": "pl-zakopane-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EFEFED",
+  "design": {
+   "bg": "#EFEFED",
+   "pattern": "c-f29d74dcae.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#D6DAD9",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-5527ec6b73.png",
+     "x": 257.5,
+     "y": 118.9,
+     "w": 178.2,
+     "h": 165.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.7,
+     "y": 45.3,
+     "w": 185.6,
+     "h": 49.0,
+     "size": 39.2,
+     "color": "#C7867F",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 255.7,
+     "y": 87.8,
+     "w": 185.6,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#DBADA5",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Zakopane",
+   "pl": "Zakopane"
   }
  },
  {
