@@ -767,3 +767,4 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 .route-more { margin: 18px 0 0; font-size: 14.5px; } .route-more a { color: var(--accent-deep); font-weight: 600; }
 a.col-card { text-decoration: none; }
 .home-cols { margin-top: 56px; }
+.sum-row > span:last-child { white-space: nowrap; }
