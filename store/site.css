@@ -767,4 +767,26 @@ button.col-badge { border: 0; cursor: pointer; font-family: inherit; }
 .route-more { margin: 18px 0 0; font-size: 14.5px; } .route-more a { color: var(--accent-deep); font-weight: 600; }
 a.col-card { text-decoration: none; }
 .home-cols { margin-top: 56px; }
+.home-cols + .occasions { margin-top: 0; }
 .sum-row > span:last-child { white-space: nowrap; }
+
+/* Telefon: przypięty przycisk na dole strony głównej */
+.mobile-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(249,241,236,.94); backdrop-filter: blur(6px); border-top: 1px solid var(--line); }
+.mobile-cta .s-btn { width: 100%; }
+.mobile-cta[hidden] { display: none; }
+/* Tła sekcji na stronie głównej: kolekcje na jasnym różu, okazje na kremowym */
+.home-cols { background: #F6E1E1; box-shadow: 0 0 0 100vmax #F6E1E1; clip-path: inset(0 -100vmax); padding-top: 48px; padding-bottom: 48px; }
+.home-cols .col-card { background: #FFFBF9; }
+.occasions { background: #FBF4EC; box-shadow: 0 0 0 100vmax #FBF4EC; clip-path: inset(0 -100vmax); padding-bottom: 56px; }
+/* Kolekcje na telefonie: mniejsze kafelki, widać ponad dwa */
+@media (max-width: 600px) {
+  .col-row { grid-auto-columns: 43%; gap: 10px; }
+  .col-card { padding: 10px 10px 12px; border-radius: 14px; }
+  .col-card strong { font-size: 16px; }
+  .col-card .small { font-size: 12px; }
+  .col-imgs { height: 96px; margin-bottom: 8px; }
+  body.has-mobile-cta { padding-bottom: 72px; }
+}
+.trust { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.trust li { display: flex; align-items: center; gap: 8px; }
+.trust svg { flex: none; color: var(--accent-deep); }

@@ -344,6 +344,13 @@ function newPage(layoutId = 'blank') {
   const L = LAYOUTS.find((l) => l.id === layoutId) || LAYOUTS[0];
   return { id: uid(), layout: L.id, bg: '#FFFFFF', elements: L.els().map(makeEl) };
 }
+// Nowe strony od razu z ramkami na zdjęcia (bez pustych podpisów), na zmianę kilka układów
+const START_LAYOUTS = ['one', 'twoH', 'threeTop', 'four', 'twoV', 'mosaic'];
+function startPage(i) {
+  const p = newPage(START_LAYOUTS[i % START_LAYOUTS.length]);
+  p.elements = p.elements.filter((e) => e.type !== 'text');
+  return p;
+}
 
 // Wzór okładki: bez koloru – oryginalny plik, z kolorem – plik jako maska wypełniona kolorem
 // full = true: jeden obraz na całą okładkę (bez powtarzania, wyśrodkowany)
@@ -416,7 +423,7 @@ async function startBlankCover() {
 function newAlbum(dest, pages, lang = 'en') {
   const code = COUNTRIES[dest] ? dest : 'GR';
   const n = clamp(pages - (pages % 2), MIN_PAGES, MAX_PAGES);
-  return { v: 2, id: uid(), dest: code, lang: lang === 'pl' ? 'pl' : 'en', cover: newCover(code, n, lang), photos: [], pages: Array.from({ length: n }, () => newPage('blank')), updatedAt: Date.now() };
+  return { v: 2, id: uid(), dest: code, lang: lang === 'pl' ? 'pl' : 'en', cover: newCover(code, n, lang), photos: [], pages: Array.from({ length: n }, (_, i) => startPage(i)), updatedAt: Date.now() };
 }
 
 // ── Kilka projektów na urządzeniu ────────────────────────────────────────────
@@ -2066,7 +2073,8 @@ function usedPhotoIds() {
   return used;
 }
 function albumHasContent() {
-  return state.pages.some((p) => p.elements.length) || state.cover.elements.some((e) => e.type === 'photo' && (e.photo || e.graphic));
+  const filled = (e) => (e.type === 'photo' ? !!(e.photo || e.graphic) : e.type === 'text' ? !!(e.text || '').trim() : true);
+  return state.pages.some((p) => p.elements.some(filled)) || state.cover.elements.some((e) => e.type === 'photo' && (e.photo || e.graphic));
 }
 // Cały album z losowymi układami (bez tekstów): zdjęcie na okładkę, reszta po stronach
 function buildMagicAlbum(ids) {
@@ -2077,7 +2085,7 @@ function buildMagicAlbum(ids) {
   let prev = null;
   state.pages = state.pages.map((old, i) => {
     const left = state.pages.length - i;
-    if (!queue.length) return { ...newPage('blank'), id: old.id, bg: old.bg };
+    if (!queue.length) return { ...startPage(i), id: old.id, bg: old.bg };
     let want = clamp(Math.round(queue.length / left), 1, 6);
     // najbliższa dostępna liczba ramek, nie większa niż liczba zdjęć; czasem odmiana dla urozmaicenia
     if (Math.random() < 0.3) want = clamp(want + pickRandom([-1, 1]), 1, 6);

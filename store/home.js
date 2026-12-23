@@ -368,6 +368,18 @@ $('#coverPrev').addEventListener('click', () => { st.ci = (st.ci || 0) - 1; show
 $('#coverNext').addEventListener('click', () => { st.ci = (st.ci || 0) + 1; showReady(); });
 
 $('#finalStamp').innerHTML = postmark('Do zobaczenia', 'w drodze', { size: 118, rotate: 9 });
+// Telefon: przypięty przycisk na dole, dopóki nie widać formularza z kierunkiem ani stopki
+(() => {
+  const bar = document.getElementById('mobileCta');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  const seen = new Set();
+  const update = () => { bar.hidden = !matchMedia('(max-width: 760px)').matches || seen.size > 0; document.body.classList.toggle('has-mobile-cta', !bar.hidden); };
+  const io = new IntersectionObserver((ents) => { ents.forEach((en) => (en.isIntersecting ? seen.add(en.target) : seen.delete(en.target))); update(); });
+  [document.querySelector('.ticket'), document.querySelector('.final'), document.getElementById('siteFooter')].filter(Boolean).forEach((t) => io.observe(t));
+  addEventListener('resize', update);
+  bar.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); input.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); input.focus({ preventScroll: true }); });
+  update();
+})();
 $('#finalBtn').addEventListener('click', (e) => { e.preventDefault(); input.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); input.focus({ preventScroll: true }); });
 
 window.PTHome = { render };
