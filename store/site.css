@@ -636,6 +636,8 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 .own-blank .own-plus { margin-top: auto; margin-bottom: 22%; width: 74px; height: 74px; border-radius: 50%; border: 3px dashed #C47A8E; display: flex; align-items: center; justify-content: center; font-size: 42px; background: rgba(255,255,255,.6); }
 .cover-card .cover-img.own-blank { padding-top: 0; }
 .pick-country { display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.pick-country input { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line-2); background: #fff; font: inherit; color: var(--ink); }
+.pick-country .small { color: var(--ink-2); font-size: 13px; }
 .pick-country select { min-height: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid var(--line-2); background: #fff; font: inherit; color: var(--ink); }
 .album-card .own-blank .own-year, .album-card .own-blank .own-title { position: static; color: #C47A8E; }
 .album-card .own-blank .own-title { font-size: clamp(20px, 2.2vw, 30px); }

@@ -68,6 +68,7 @@ function renderPick() {
   const c = st.pick; if (!c) return;
   const own = c.id === '__own';
   $('#pickCountryRow').hidden = !own;
+  $('#pickPlaceRow').hidden = !own;
   $('#pickImg').hidden = own;
   $('#albumPick').classList.toggle('is-own', own);
   if (own) {
@@ -76,7 +77,8 @@ function renderPick() {
     $('#pickKind').textContent = ''; $('#pickKind').hidden = true; $('#pickInfo').hidden = true;
     const r = $('#pickPages'); r.value = String(st.pages); r.style.setProperty('--fill', `${((st.pages - 30) / 70) * 100}%`);
     $('#pickPagesNum').textContent = String(st.pages); $('#pickPrice').textContent = formatPrice(price(st.pages));
-    $('#pickStart').href = `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}`;
+    const place = $('#pickPlace').value.trim().slice(0, 40);
+    $('#pickStart').href = `/edytor?kraj=${code}&strony=${st.pages}&jezyk=${st.lang}${place ? `&miasto=${encodeURIComponent(place)}` : ''}`;
     return;
   }
   $('#pickKind').hidden = false; $('#pickInfo').hidden = false;
@@ -104,6 +106,7 @@ $('#pickCol').addEventListener('click', (e) => { $('#albumPick').close(); st.col
 // Lista krajów do okładki od zera (po polsku, alfabetycznie)
 $('#pickCountry').innerHTML = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, v]) => `<option value="${k}"${k === 'GR' ? ' selected' : ''}>${esc(v)}</option>`).join('');
 $('#pickCountry').addEventListener('change', renderPick);
+$('#pickPlace').addEventListener('input', renderPick);
 $('#pickPages').addEventListener('input', (e) => { st.pages = parseInt(e.target.value, 10); keep(); renderPick(); });
 $('#albumsQ').addEventListener('input', (e) => { st.q = e.target.value; render(); });
 $('#albumsSort').addEventListener('change', (e) => { st.sort = e.target.value; render(); });
