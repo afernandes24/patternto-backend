@@ -344,3 +344,21 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .group.fold[open] > summary::after { content: 'Zwiń'; }
 .group.fold[open] > summary { margin-bottom: 10px; }
 @media (max-width: 900px) { .group.fold .patterns, .group.fold .gfx-grid, .group.fold .graphics { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; } }
+
+/* Moje projekty */
+.modal.projects { max-width: 560px; }
+.proj-list { list-style: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow-y: auto; }
+.proj-list li { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.proj-list li.cur { border-color: var(--accent); }
+.proj-list .proj-empty { justify-content: center; color: var(--ink-2); }
+.proj-thumb { flex: none; width: 46px; height: 60px; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: Anton, sans-serif; font-size: 20px; color: var(--ink-2); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.proj-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.proj-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.proj-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-info .small, .proj-actions .small { font-size: 13px; color: var(--ink-2); }
+.proj-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+.proj-actions .btn { min-height: 36px; padding: 0 12px; }
+.proj-actions .btn-icon { width: 36px; padding: 0; }
+.proj-cur { font-size: 13px; color: var(--accent-deep, var(--ink-2)); font-weight: 700; padding: 0 6px; }
+.btn-danger { border-color: var(--warn); }
+@media (max-width: 480px) { .modal.projects { padding: 18px 14px; } .proj-list li { gap: 10px; } .proj-actions .btn { padding: 0 10px; } .proj-cur { padding: 0 2px; } }

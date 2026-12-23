@@ -189,16 +189,16 @@ const db = (() => {
         return await new Promise((res, rej) => {
           const t = d.transaction('photos', mode);
           const s = t.objectStore('photos');
-          const req = op === 'put' ? s.put(a, b) : op === 'get' ? s.get(a) : s.clear();
+          const req = op === 'put' ? s.put(a, b) : op === 'get' ? s.get(a) : op === 'del' ? s.delete(a) : s.clear();
           t.oncomplete = () => res(req.result);
           t.onerror = () => rej(t.error);
         });
       } catch { useMem = true; }
     }
-    if (op === 'put') mem.set(b, a); else if (op === 'get') return mem.get(a); else mem.clear();
+    if (op === 'put') mem.set(b, a); else if (op === 'get') return mem.get(a); else if (op === 'del') mem.delete(a); else mem.clear();
     return undefined;
   };
-  return { put: (id, val) => run('readwrite', 'put', val, id), get: (id) => run('readonly', 'get', id), clear: () => run('readwrite', 'clear') };
+  return { put: (id, val) => run('readwrite', 'put', val, id), get: (id) => run('readonly', 'get', id), del: (id) => run('readwrite', 'del', id), clear: () => run('readwrite', 'clear') };
 })();
 
 const viewUrls = new Map();
@@ -408,13 +408,124 @@ function newAlbum(dest, pages, lang = 'en') {
   return { v: 2, id: uid(), dest: code, lang: lang === 'pl' ? 'pl' : 'en', cover: newCover(code, n, lang), photos: [], pages: Array.from({ length: n }, () => newPage('blank')), updatedAt: Date.now() };
 }
 
+// ── Kilka projektów na urządzeniu ────────────────────────────────────────────
+// Każdy projekt osobno w localStorage (pt-album-v2:<id>), lista z krótkim opisem w pt-projekty.
+const LIST_KEY = 'pt-projekty', ACTIVE_KEY = 'pt-projekt-aktywny';
+const projKey = (id) => `${STORAGE_KEY}:${id}`;
+const readList = () => { try { const l = JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+const writeList = (l) => { try { localStorage.setItem(LIST_KEY, JSON.stringify(l)); } catch { /* trudno */ } };
+const projMeta = (s) => ({ id: s.id, dest: s.dest, lang: s.lang, place: s.place?.pl || '', pages: s.pages.length, readyId: s.cover.readyId || null, bg: s.cover.bg || '#F4E8E1', photos: s.photos.length, updatedAt: s.updatedAt || Date.now() });
+const projName = (m) => m.place || COUNTRIES[m.dest] || 'Album';
+// Stary zapis (jeden projekt pod pt-album-v2) → nowa lista
+function migrateProjects() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s?.v === 2 && s.id && !localStorage.getItem(projKey(s.id))) {
+      localStorage.setItem(projKey(s.id), raw);
+      writeList([projMeta(s), ...readList().filter((m) => m.id !== s.id)]);
+      localStorage.setItem(ACTIVE_KEY, s.id);
+    }
+    localStorage.removeItem(STORAGE_KEY);
+  } catch { /* zostaw jak jest */ }
+}
+async function readProject(id) {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(projKey(id)) || 'null'); } catch { s = null; }
+  if (!s || s.v !== 2) return null;
+  if (s.photos?.length) {
+    await Promise.all(s.photos.map((p) => loadViewUrl(p.id).catch(() => null)));
+    s.photos = s.photos.filter((p) => viewUrls.has(p.id));
+  }
+  return s;
+}
+async function openProject(id) {
+  if (state && saveTimer) writeNow();
+  const s = await readProject(id);
+  if (!s) return false;
+  state = s; undoStack = []; redoStack = [];
+  try { localStorage.setItem(ACTIVE_KEY, id); } catch { /* trudno */ }
+  boot();
+  return true;
+}
+async function deleteProject(id) {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(projKey(id)) || 'null'); } catch { s = null; }
+  const mine = new Set((s?.photos || []).map((p) => p.id));
+  // zdjęcie usuwamy tylko, gdy nie używa go inny projekt
+  for (const m of readList()) {
+    if (m.id === id || !mine.size) continue;
+    try { (JSON.parse(localStorage.getItem(projKey(m.id)) || '{}').photos || []).forEach((p) => mine.delete(p.id)); } catch { /* pomiń */ }
+  }
+  await Promise.all([...mine].map((pid) => db.del(pid).catch(() => {})));
+  mine.forEach((pid) => { const u = viewUrls.get(pid); if (u) URL.revokeObjectURL(u); viewUrls.delete(pid); });
+  try { localStorage.removeItem(projKey(id)); } catch { /* trudno */ }
+  writeList(readList().filter((m) => m.id !== id));
+}
+const fmtDate = (t) => new Date(t).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const plZdj = (n) => `${n} ${n === 1 ? 'zdjęcie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'zdjęcia' : 'zdjęć'}`;
+function projectsModal({ firstVisit = false } = {}) {
+  if (state && saveTimer) writeNow();
+  modal((box, close) => {
+    box.classList.add('projects');
+    box.setAttribute('aria-label', 'Moje projekty');
+    const list = el('ul', { class: 'proj-list' });
+    const draw = () => {
+      const items = readList();
+      list.innerHTML = '';
+      if (!items.length) list.append(el('li', { class: 'proj-empty', text: 'Nie masz jeszcze zapisanych projektów.' }));
+      for (const m of items) {
+        const isCur = state && m.id === state.id;
+        const img = m.readyId ? el('img', { src: `/assets/gotowe-okladki/${encodeURIComponent(m.readyId)}${m.lang === 'pl' ? '-pl' : ''}.jpg`, alt: '', loading: 'lazy' }) : null;
+        const thumb = el('span', { class: 'proj-thumb', style: { background: m.bg } }, img || el('span', { text: projName(m).slice(0, 1) }));
+        img?.addEventListener('error', () => img.remove());
+        const info = el('span', { class: 'proj-info' }, el('strong', { text: projName(m) }), el('span', { class: 'small', text: `${m.pages} stron · ${plZdj(m.photos || 0)} · ${fmtDate(m.updatedAt)}` }));
+        const actions = el('span', { class: 'proj-actions' });
+        const normal = () => {
+          actions.innerHTML = '';
+          actions.append(
+            isCur ? el('span', { class: 'proj-cur', text: 'Otwarty' })
+              : el('button', { type: 'button', class: 'btn btn-primary', text: 'Otwórz', onClick: async () => { close(); await openProject(m.id); } }),
+            Object.assign(el('button', { type: 'button', class: 'btn btn-icon', 'aria-label': `Usuń projekt ${projName(m)}`, title: 'Usuń', onClick: ask }), { innerHTML: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>' }));
+        };
+        const ask = () => {
+          actions.innerHTML = '';
+          actions.append(el('span', { class: 'small', text: 'Usunąć?' }),
+            el('button', { type: 'button', class: 'btn', text: 'Nie', onClick: normal }),
+            el('button', { type: 'button', class: 'btn btn-danger', text: 'Tak', onClick: async () => {
+              await deleteProject(m.id);
+              if (isCur) {
+                const rest = readList();
+                if (rest.length) await openProject(rest[0].id);
+                else { close(); location.href = '/albumy'; return; }
+              }
+              draw();
+            } }));
+        };
+        normal();
+        list.append(el('li', { class: isCur ? 'cur' : '' }, thumb, info, actions));
+      }
+    };
+    draw();
+    box.append(el('h2', { text: firstVisit ? 'Który projekt otwieramy?' : 'Moje projekty' }),
+      el('p', { class: 'small', text: 'Projekty zapisują się na tym urządzeniu.' }),
+      list,
+      el('div', { class: 'actions' },
+        el('a', { class: 'btn', href: '/albumy', text: '+ Nowy projekt' }),
+        el('button', { type: 'button', class: 'btn btn-primary', text: firstVisit ? 'Kontynuuj ostatni' : 'Zamknij', onClick: close })));
+  });
+}
+
 function writeNow() {
   clearTimeout(saveTimer);
   saveTimer = null;
   if (!state) return;
   try {
     state.updatedAt = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(projKey(state.id), JSON.stringify(state));
+    writeList([projMeta(state), ...readList().filter((m) => m.id !== state.id)]);
+    try { localStorage.setItem(ACTIVE_KEY, state.id); } catch { /* trudno */ }
     setStatus('Zapisano');
   } catch { setStatus('Nie udało się zapisać – brak miejsca na urządzeniu'); }
 }
@@ -2071,9 +2182,7 @@ async function applyReadyCover(id) {
 }
 
 async function startFresh(dest, pages, coverId, lang = wantLang) {
-  await db.clear().catch(() => {});
-  viewUrls.forEach((u) => URL.revokeObjectURL(u));
-  viewUrls.clear();
+  if (state && saveTimer) writeNow();
   state = newAlbum(dest, pages, lang);
   undoStack = []; redoStack = [];
   try { await document.fonts?.load(`20px Anton`); } catch {}
@@ -2154,27 +2263,39 @@ async function init() {
   wantLang = params.get('jezyk') === 'pl' ? 'pl' : 'en';
   wantPlace = (params.get('miasto') || '').trim().slice(0, 40);
 
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { saved = null; }
-  if (saved && saved.v !== 2) saved = null;
-  if (saved?.photos?.length) {
-    await Promise.all(saved.photos.map((p) => loadViewUrl(p.id).catch(() => null)));
-    saved.photos = saved.photos.filter((p) => viewUrls.has(p.id));
+  migrateProjects();
+  const projects = readList();
+  const hasParams = !!(wantDest || wantPages || wantCover || wantPlace);
+  if (!hasParams) {
+    // bez wyboru okładki: otwórz ostatni projekt (przy kilku – pokaż listę)
+    const last = localStorage.getItem(ACTIVE_KEY);
+    const ids = [last, ...projects.map((m) => m.id)].filter(Boolean);
+    let ok = false;
+    for (const id of ids) { if (await openProject(id)) { ok = true; break; } }
+    if (!ok) await startFresh('GR', 30, null);
+    else if (projects.length > 1) projectsModal({ firstVisit: true });
+  } else {
+    // wybrana okładka: jeśli taki projekt już jest, zapytaj; inaczej nowy projekt (stare zostają)
+    let same = null;
+    for (const m of projects) {
+      if ((wantDest && m.dest !== wantDest) || (wantCover && m.readyId !== wantCover) || (!wantCover && !wantDest)) continue;
+      const p = await readProject(m.id);
+      if (p && (!wantCover || (p.cover.readyId || p.cover.template?.id) === wantCover) && (!wantPlace || wantPlace === p.place?.en)) { same = p; break; }
+    }
+    const really = !!same;
+    if (!really) await startFresh(wantDest || 'GR', wantPages || 30, wantCover);
+    else {
+      await openProject(same.id);
+      modal((box, close) => {
+        box.setAttribute('aria-label', 'Zapisany projekt');
+        box.append(el('h2', { text: 'Masz już taki projekt' }),
+          el('p', { text: `Masz zapisany album „${projName(projMeta(same))}”, ${same.pages.length} stron (zmieniony ${fmtDate(same.updatedAt)}). Kontynuować go czy zacząć nowy? Stary zostanie w „Moich projektach”.` }),
+          el('div', { class: 'actions' },
+            el('button', { type: 'button', class: 'btn', text: 'Zacznij nowy', onClick: () => { close(); startFresh(wantDest || same.dest, wantPages || 30, wantCover); } }),
+            el('button', { type: 'button', class: 'btn btn-primary', text: 'Kontynuuj zapisany', onClick: close })));
+      });
+    }
   }
-  const differs = saved && ((wantDest && wantDest !== saved.dest) || (wantPages && wantPages !== saved.pages.length) || (wantCover && (saved.cover.readyId || saved.cover.template?.id) !== wantCover) || (wantPlace && wantPlace !== saved.place?.en));
-  if (!saved) await startFresh(wantDest || 'GR', wantPages || 30, wantCover);
-  else if (differs) {
-    state = saved;
-    boot();
-    modal((box, close) => {
-      box.setAttribute('aria-label', 'Zapisany projekt');
-      box.append(el('h2', { text: 'Masz zapisany projekt' }),
-        el('p', { text: `Na tym urządzeniu masz już album „${COUNTRIES[saved.dest]}, ${saved.pages.length} stron”. Kontynuować go czy zacząć nowy (${COUNTRIES[wantDest || saved.dest]}, ${wantPages || saved.pages.length} stron)? Nowy projekt usunie stary razem ze zdjęciami.` }),
-        el('div', { class: 'actions' },
-          el('button', { type: 'button', class: 'btn', text: 'Zacznij nowy', onClick: () => { close(); startFresh(wantDest || saved.dest, wantPages || saved.pages.length, wantCover); } }),
-          el('button', { type: 'button', class: 'btn btn-primary', text: 'Kontynuuj zapisany', onClick: close })));
-    });
-  } else { state = saved; boot(); }
   if (!window.PT_PARAMS && location.search) history.replaceState(null, '', location.pathname);
 }
 
@@ -2184,6 +2305,7 @@ $('#redoBtn').addEventListener('click', redo);
 $('#prevBtn').addEventListener('click', () => goTo(current === 0 ? 'cover' : current - 1));
 $('#nextBtn').addEventListener('click', () => goTo(current === 'cover' ? 0 : current + 1));
 $('#previewBtn').addEventListener('click', openPreview);
+$('#projectsBtn').addEventListener('click', () => projectsModal());
 $('#pdfBtn')?.addEventListener('click', () => issuesModal(collectIssues(), 'Twórz PDF mimo to', () => (window.PT_OFFLINE_PDF ? window.PT_OFFLINE_PDF(modal, el) : generatePdf())));
 $('#cartBtn').addEventListener('click', () => issuesModal(collectIssues(), 'Dodaj mimo to', addToCart));
 for (const t of ['page', 'photos', 'extras']) $(`#tab-${t}`).addEventListener('click', () => showTab(t));
