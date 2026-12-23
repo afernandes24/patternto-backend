@@ -293,14 +293,17 @@ async function loadMedia() {
   if (!window.PT_MEDIA) { try { patternSizes = await (await fetch(`${API_BASE}/api/media-rozmiary/wzory`)).json(); } catch { patternSizes = {}; } }
   if (!window.PT_MEDIA) { try { patternCats = await (await fetch(`${API_BASE}/assets/wzory/kategorie.json`, { cache: 'no-cache' })).json(); } catch { patternCats = {}; } }
   if (!window.PT_MEDIA) { try { gfxInfo = await (await fetch(`${API_BASE}/assets/okladki/kategorie.json`, { cache: 'no-cache' })).json(); } catch { gfxInfo = {}; } }
+  if (!window.PT_MEDIA) { try { stickerInfo = await (await fetch(`${API_BASE}/assets/stickers/kategorie.json`, { cache: 'no-cache' })).json(); } catch { stickerInfo = {}; } }
 }
 // Grafiki: kategoria i kolory (assets/okladki/kategorie.json: plik → { cat, colors })
 let gfxInfo = {};
-let gfxCat = null, gfxColor = null;   // null = pierwsza kategoria
+let stickerInfo = {};
+// filtr osobno dla grafik okładki i naklejek; cat null = pierwsza kategoria
+const mediaFilter = { okladki: { cat: null, color: null }, naklejki: { cat: null, color: null } };
 const GFX_CATS = [['swieta', 'Święta'], ['wakacje', 'Wakacje'], ['rosliny', 'Rośliny'], ['jedzenie', 'Jedzenie i drinki'], ['zwierzeta', 'Zwierzęta'], ['miejsca', 'Miejsca'], ['ozdoby', 'Ozdoby']];
 const GFX_COLORS = [['rozowy', 'Różowy', '#F2A7BE'], ['czerwony', 'Czerwony', '#C8323C'], ['pomaranczowy', 'Pomarańczowy', '#F08A3C'], ['zolty', 'Żółty', '#F3CF45'], ['zielony', 'Zielony', '#6DA55A'], ['niebieski', 'Niebieski', '#4F86C6'], ['fioletowy', 'Fioletowy', '#9C6BC4'], ['brazowy', 'Brązowy', '#8A5A3C'], ['bialy', 'Biały i beżowy', '#F6EFE6'], ['szary', 'Szary i czarny', '#6B6B6B']];
-const gfxCatOf = (n) => gfxInfo[n]?.cat || null;
-const gfxHidden = (n) => gfxCatOf(n) === 'ukryty' || /^przyklad-/.test(n);
+const infoOf = (lib) => (lib === 'naklejki' ? stickerInfo : gfxInfo);
+const gfxHidden = (n, lib = 'okladki') => infoOf(lib)[n]?.cat === 'ukryty' || /^przyklad-/.test(n);
 // Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
 let patternCats = {};
 let patternFilter = null;   // null = pierwsza kategoria z wzorami (żeby było widać, że są kategorie)
@@ -1457,32 +1460,32 @@ function renderCoverPanel(body) {
 }
 
 // ── Grafiki na okładkę (pliki z assets/okladki) jako swobodne elementy ──────
-function graphicsGrid(active, onPick) {
+function graphicsGrid(active, onPick, lib = 'okladki') {
+  const info = infoOf(lib), f = mediaFilter[lib], all = media[lib];
+  const catOf = (n) => info[n]?.cat || null;
   const wrap = el('div', { class: 'gfx-wrap' });
-  const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki' });
-  const cats = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Rodzaj grafiki' });
-  const cols = el('div', { class: 'gfx-colors', role: 'group', 'aria-label': 'Kolor grafiki' });
-  const visible = () => media.okladki.filter((n) => n === active || (!gfxHidden(n) && (gfxCat === 'all' || gfxCatOf(n) === gfxCat)));
+  const grid = el('div', { class: lib === 'naklejki' ? 'stickers' : 'graphics', role: 'group', 'aria-label': lib === 'naklejki' ? 'Naklejki' : 'Grafiki' });
+  const cats = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Kategoria' });
+  const cols = el('div', { class: 'gfx-colors', role: 'group', 'aria-label': 'Kolor' });
   const fill = () => {
     cats.innerHTML = ''; cols.innerHTML = ''; grid.innerHTML = '';
-    const usedCats = GFX_CATS.filter(([k]) => media.okladki.some((n) => gfxCatOf(n) === k));
-    if (gfxCat == null) gfxCat = usedCats[0]?.[0] || 'all';
-    [['all', 'Wszystkie'], ...usedCats].forEach(([k, label]) => cats.append(el('button', {
-      type: 'button', class: 'chip', 'aria-pressed': String(gfxCat === k), text: label, onClick: () => { gfxCat = k; fill(); },
+    const usedCats = GFX_CATS.filter(([k]) => all.some((n) => catOf(n) === k));
+    if (f.cat == null) f.cat = usedCats[0]?.[0] || 'all';
+    if (usedCats.length) [['all', 'Wszystkie'], ...usedCats].forEach(([k, label]) => cats.append(el('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(f.cat === k), text: label, onClick: () => { f.cat = k; fill(); },
     })));
-    const base = visible();
-    const avail = GFX_COLORS.filter(([k]) => base.some((n) => gfxInfo[n]?.colors?.includes(k)));
-    if (gfxColor && !avail.some(([k]) => k === gfxColor)) gfxColor = null;
+    const base = all.filter((n) => n === active || (!gfxHidden(n, lib) && (f.cat === 'all' || catOf(n) === f.cat)));
+    const avail = GFX_COLORS.filter(([k]) => base.some((n) => info[n]?.colors?.includes(k)));
+    if (f.color && !avail.some(([k]) => k === f.color)) f.color = null;
     avail.forEach(([k, label, hex]) => cols.append(el('button', {
-      type: 'button', class: 'gfx-dot', title: label, 'aria-label': `Kolor: ${label}`, 'aria-pressed': String(gfxColor === k), style: { background: hex },
-      onClick: () => { gfxColor = gfxColor === k ? null : k; fill(); },
+      type: 'button', class: 'gfx-dot', title: label, 'aria-label': `Kolor: ${label}`, 'aria-pressed': String(f.color === k), style: { background: hex },
+      onClick: () => { f.color = f.color === k ? null : k; fill(); },
     })));
-    const list = base.filter((n) => !gfxColor || gfxInfo[n]?.colors?.includes(gfxColor));
-    if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
-    else if (!list.length) grid.append(el('p', { class: 'note', text: 'Nic tu nie ma w tym kolorze.' }));
+    const list = base.filter((n) => !f.color || info[n]?.colors?.includes(f.color));
+    if (!all.length) grid.append(el('p', { class: 'note', text: lib === 'naklejki' ? 'Brak naklejek.' : 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
     list.forEach((name) => grid.append(el('button', {
-      type: 'button', 'aria-pressed': String(active === name), 'aria-label': `Grafika ${name}`, onClick: () => onPick(name),
-    }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
+      type: 'button', class: lib === 'naklejki' ? 'sticker-btn' : null, 'aria-pressed': lib === 'naklejki' ? null : String(active === name), 'aria-label': `${lib === 'naklejki' ? 'Naklejka' : 'Grafika'} ${name}`, onClick: () => onPick(name),
+    }, el('img', { src: lightSrc(lib, name, 's'), alt: '', loading: 'lazy' }))));
   };
   fill();
   wrap.append(cats, cols, grid);
@@ -1635,12 +1638,10 @@ function renderExtras() {
     icon.innerHTML = id === 'line' ? "<svg viewBox='0 0 100 100' style='width:100%;height:100%'><rect y='46' width='100' height='8' fill='#F2BCC9'/></svg>" : shapeSvg(id, '#F2BCC9');
     shapes.append(el('button', { type: 'button', class: 'shape-btn', 'aria-label': `Dodaj kształt: ${s.name}`, onClick: () => addElement('shape', { shape: id }) }, icon, s.name));
   });
-  const grid = $('#stickerGrid');
-  grid.innerHTML = '';
-  if (!media.naklejki.length) grid.append(el('p', { class: 'note', text: 'Brak naklejek.' }));
-  media.naklejki.forEach((name) => grid.append(el('button', {
-    type: 'button', class: 'sticker-btn', 'aria-label': `Naklejka ${name}`, onClick: () => addElement('sticker', { src: name }),
-  }, el('img', { src: lightSrc('naklejki', name, 's'), alt: '', loading: 'lazy' }))));
+  const holder = $('#stickerGrid');
+  holder.classList.remove('stickers');
+  holder.innerHTML = '';
+  holder.append(graphicsGrid(null, (name) => addElement('sticker', { src: name }), 'naklejki'));
 }
 
 // ── Zdjęcia: wgrywanie i lista ───────────────────────────────────────────────
