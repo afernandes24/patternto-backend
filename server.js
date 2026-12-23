@@ -9,7 +9,7 @@
 import express              from 'express';
 import chromium             from '@sparticuz/chromium';
 import puppeteer            from 'puppeteer-core';
-import { existsSync }       from 'fs';
+import { existsSync, statSync, readFileSync } from 'fs';
 import fs                   from 'fs/promises';
 import path                 from 'path';
 import crypto               from 'crypto';
@@ -136,8 +136,24 @@ PAGES['/albumy'] = 'albumy.html';
 PAGES['/zamowienie/dziekujemy'] = 'dziekujemy.html';
 app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(STORE_DIR, 'img', 'favicon-32.png'), { maxAge: '7d' }));
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));
+// Strony HTML z wersją przy plikach JS/CSS (?v=skrót treści), żeby telefony nie trzymały starego edytora w pamięci
+const assetVer = new Map();
+function verOf(rel) {
+  const f = path.join(STORE_DIR, rel);
+  try {
+    const st = statSync(f), key = `${rel}:${st.mtimeMs}:${st.size}`;
+    let v = assetVer.get(key);
+    if (!v) { v = crypto.createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 10); assetVer.set(key, v); }
+    return v;
+  } catch { return ''; }
+}
 for (const [route, file] of Object.entries(PAGES)) {
-  app.get(route, (_req, res) => res.sendFile(path.join(STORE_DIR, file)));
+  app.get(route, (_req, res) => {
+    let html;
+    try { html = readFileSync(path.join(STORE_DIR, file), 'utf8'); } catch { return res.status(404).end(); }
+    html = html.replace(/(src|href)="\/store\/([^"?#]+\.(?:js|css))"/g, (m, attr, rel) => { const v = verOf(rel); return v ? `${attr}="/store/${rel}?v=${v}"` : m; });
+    res.set('Cache-Control', 'no-cache').type('html').send(html);
+  });
 }
 // Przeglądarkowa wersja Supabase (logowanie) – z node_modules, bez CDN
 app.use('/store/vendor', express.static(path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd'), { maxAge: '1d' }));
