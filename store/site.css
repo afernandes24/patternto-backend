@@ -656,7 +656,7 @@ ul.plain.scroll { max-height: 240px; overflow-y: auto; padding-right: 4px; }
 .ticket-stub .own-btn { margin-top: 8px; width: 100%; justify-content: center; }
 .albums-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 0; }
-@media (max-width: 640px) { .preview { overflow-x: clip; overflow-y: visible; } .book.mock { right: 14px; } }
+@media (max-width: 640px) { .preview { overflow-x: clip; overflow-y: visible; } .book.mock { right: 14px; } .map-card { left: 18px; top: 18px; } }
 
 /* ── Telefon: zwinięte menu (☰) + mały koszyk obok ───────────────────────── */
 .s-burger, .s-cart-mini { display: none; }
