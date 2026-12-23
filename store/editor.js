@@ -296,14 +296,14 @@ async function loadMedia() {
 }
 // Grafiki: kategoria i kolory (assets/okladki/kategorie.json: plik → { cat, colors })
 let gfxInfo = {};
-let gfxCat = 'all', gfxColor = null;
+let gfxCat = null, gfxColor = null;   // null = pierwsza kategoria
 const GFX_CATS = [['swieta', 'Święta'], ['wakacje', 'Wakacje'], ['rosliny', 'Rośliny'], ['jedzenie', 'Jedzenie i drinki'], ['zwierzeta', 'Zwierzęta'], ['miejsca', 'Miejsca'], ['ozdoby', 'Ozdoby']];
 const GFX_COLORS = [['rozowy', 'Różowy', '#F2A7BE'], ['czerwony', 'Czerwony', '#C8323C'], ['pomaranczowy', 'Pomarańczowy', '#F08A3C'], ['zolty', 'Żółty', '#F3CF45'], ['zielony', 'Zielony', '#6DA55A'], ['niebieski', 'Niebieski', '#4F86C6'], ['fioletowy', 'Fioletowy', '#9C6BC4'], ['brazowy', 'Brązowy', '#8A5A3C'], ['bialy', 'Biały i beżowy', '#F6EFE6'], ['szary', 'Szary i czarny', '#6B6B6B']];
 const gfxCatOf = (n) => gfxInfo[n]?.cat || null;
 const gfxHidden = (n) => gfxCatOf(n) === 'ukryty' || /^przyklad-/.test(n);
 // Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
 let patternCats = {};
-let patternFilter = 'all';
+let patternFilter = null;   // null = pierwsza kategoria z wzorami (żeby było widać, że są kategorie)
 const PATTERN_CATS = [['paski', 'Paski'], ['kropki', 'Kropki'], ['fale', 'Fale i linie'], ['poziomice', 'Poziomice'], ['zygzaki', 'Zygzaki'], ['kratka', 'Kratka'],
   ['geometryczne', 'Geometryczne'], ['kwiaty', 'Kwiaty i liście'], ['ornamenty', 'Ornamenty'], ['serduszka', 'Serduszka i kokardki'], ['gwiazdki', 'Gwiazdki'],
   ['zwierzece', 'Zwierzęce'], ['retro', 'Retro'], ['tekstury', 'Tekstury'], ['motywy', 'Motywy'], ['inne', 'Inne']];
@@ -1388,7 +1388,7 @@ function patternGrid(c) {
     media.wzory.filter((name) => name === extra || (!patternHidden(name) && (patternFilter === 'all' || patternCat(name) === patternFilter))).forEach((name) => grid.append(el('button', {
       type: 'button', class: 'pattern-btn', 'data-pattern': name, 'aria-pressed': 'false', 'aria-label': `Wzór ${name}`,
       style: { backgroundColor: c.bg, position: 'relative' },
-      onClick: () => mutate(() => { const cv = state.cover; cv.pattern = name; const d = patternMM(name); if (d) cv.patternSize = d; else if (cv.patternSize > 150) cv.patternSize = 40; }),
+      onClick: () => mutate(() => { const cv = state.cover; cv.pattern = name; cv.patternOpacity = 100; const d = patternMM(name); if (d) cv.patternSize = d; else if (cv.patternSize > 150) cv.patternSize = 40; }),
     }, el('span', { style: { position: 'absolute', inset: '0', borderRadius: 'inherit', ...thumbPatternStyle(name, c) } }))));
     patternGridCache = { key, grid };
   }
@@ -1412,8 +1412,9 @@ function renderCoverPanel(body) {
   body.append(group('Miasto lub region (opcjonalnie)', placeEditor()));
   body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
+  const cats = PATTERN_CATS.filter(([k]) => media.wzory.some((n) => !patternHidden(n) && patternCat(n) === k));
+  if (patternFilter == null) patternFilter = cats[0]?.[0] || 'all';
   const grid = patternGrid(c);
-  const cats = PATTERN_CATS.filter(([k]) => media.wzory.some((n) => patternCat(n) === k));
   const chips = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Rodzaj wzoru' });
   [['all', 'Wszystkie'], ...cats].forEach(([k, label]) => chips.append(el('button', {
     type: 'button', class: 'chip', 'aria-pressed': String(patternFilter === k), text: label,
@@ -1465,6 +1466,7 @@ function graphicsGrid(active, onPick) {
   const fill = () => {
     cats.innerHTML = ''; cols.innerHTML = ''; grid.innerHTML = '';
     const usedCats = GFX_CATS.filter(([k]) => media.okladki.some((n) => gfxCatOf(n) === k));
+    if (gfxCat == null) gfxCat = usedCats[0]?.[0] || 'all';
     [['all', 'Wszystkie'], ...usedCats].forEach(([k, label]) => cats.append(el('button', {
       type: 'button', class: 'chip', 'aria-pressed': String(gfxCat === k), text: label, onClick: () => { gfxCat = k; fill(); },
     })));
