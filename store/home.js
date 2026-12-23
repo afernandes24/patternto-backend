@@ -391,7 +391,7 @@ window.PT.updateCartBadge();
       <a class="col-card" href="/albumy?kolekcja=${k}">
         <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc(String(c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
         <strong>${esc(C[k].name)}</strong>
-        <span class="small">${esc(C[k].desc)} · ${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
+        <span class="small">${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
       </a>`).join('');
     document.getElementById('homeCols').hidden = false;
   });

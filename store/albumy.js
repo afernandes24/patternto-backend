@@ -48,11 +48,11 @@ function renderCollections() {
     <button type="button" class="col-card" data-col="${k}" aria-pressed="${st.col === k}">
       <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc((st.lang === 'pl' ? c.urlPl || c.url : c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
       <strong>${esc(COLLECTIONS[k].name)}</strong>
-      <span class="small">${esc(COLLECTIONS[k].desc)} · ${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
+      <span class="small">${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>
     </button>`).join('');
   const b = $('#colBanner');
   b.hidden = !st.col;
-  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong> – ${esc(COLLECTIONS[st.col].desc)}</span><span class="small">2 albumy z tej kolekcji −10%, 3 i więcej −15%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
+  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong></span><span class="small">2 albumy z tej kolekcji −10%, 3 i więcej −15%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
 }
 function setCol(k) {
   st.col = st.col === k ? '' : k;
