@@ -362,3 +362,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .proj-cur { font-size: 13px; color: var(--accent-deep, var(--ink-2)); font-weight: 700; padding: 0 6px; }
 .btn-danger { border-color: var(--warn); }
 @media (max-width: 480px) { .modal.projects { padding: 18px 14px; } .proj-list li { gap: 10px; } .proj-actions .btn { padding: 0 10px; } .proj-cur { padding: 0 2px; } }
+/* Grafiki: filtr kolorów */
+.gfx-colors { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+.gfx-dot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); padding: 0; cursor: pointer; box-shadow: inset 0 0 0 2px #fff; }
+.gfx-dot[aria-pressed="true"] { outline: 2px solid #45332E; outline-offset: 2px; }
+.gfx-wrap .graphics:empty { display: none; }

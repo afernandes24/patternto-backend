@@ -292,7 +292,15 @@ async function loadMedia() {
   }
   if (!window.PT_MEDIA) { try { patternSizes = await (await fetch(`${API_BASE}/api/media-rozmiary/wzory`)).json(); } catch { patternSizes = {}; } }
   if (!window.PT_MEDIA) { try { patternCats = await (await fetch(`${API_BASE}/assets/wzory/kategorie.json`, { cache: 'no-cache' })).json(); } catch { patternCats = {}; } }
+  if (!window.PT_MEDIA) { try { gfxInfo = await (await fetch(`${API_BASE}/assets/okladki/kategorie.json`, { cache: 'no-cache' })).json(); } catch { gfxInfo = {}; } }
 }
+// Grafiki: kategoria i kolory (assets/okladki/kategorie.json: plik → { cat, colors })
+let gfxInfo = {};
+let gfxCat = 'all', gfxColor = null;
+const GFX_CATS = [['swieta', 'Święta'], ['wakacje', 'Wakacje'], ['rosliny', 'Rośliny'], ['jedzenie', 'Jedzenie i drinki'], ['zwierzeta', 'Zwierzęta'], ['miejsca', 'Miejsca'], ['ozdoby', 'Ozdoby']];
+const GFX_COLORS = [['rozowy', 'Różowy', '#F2A7BE'], ['czerwony', 'Czerwony', '#C8323C'], ['pomaranczowy', 'Pomarańczowy', '#F08A3C'], ['zolty', 'Żółty', '#F3CF45'], ['zielony', 'Zielony', '#6DA55A'], ['niebieski', 'Niebieski', '#4F86C6'], ['fioletowy', 'Fioletowy', '#9C6BC4'], ['brazowy', 'Brązowy', '#8A5A3C'], ['bialy', 'Biały i beżowy', '#F6EFE6'], ['szary', 'Szary i czarny', '#6B6B6B']];
+const gfxCatOf = (n) => gfxInfo[n]?.cat || null;
+const gfxHidden = (n) => gfxCatOf(n) === 'ukryty' || /^przyklad-/.test(n);
 // Kategorie wzorów (assets/wzory/kategorie.json: plik → kategoria); nowe pliki bez wpisu trafiają do „Inne”
 let patternCats = {};
 let patternFilter = 'all';
@@ -1232,12 +1240,7 @@ function renderElementPanel(body, e) {
       }
     }
     if (current === 'cover' && (e.graphic || e.useGraphic)) {
-      const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki na okładkę' });
-      if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj pliki do folderu assets/okladki na serwerze, a pojawią się tutaj.' }));
-      media.okladki.forEach((name) => grid.append(el('button', {
-        type: 'button', 'aria-pressed': String(e.graphic === name), 'aria-label': `Grafika ${name}`,
-        onClick: () => mutate(() => { e.graphic = name; e.photo = null; }),
-      }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
+      const grid = graphicsGrid(e.graphic, (name) => mutate(() => { e.graphic = name; e.photo = null; }));
       body.append(group('Wybierz grafikę', grid));
     } else if (e.photo) {
       body.append(group('Kadr',
@@ -1454,12 +1457,34 @@ function renderCoverPanel(body) {
 
 // ── Grafiki na okładkę (pliki z assets/okladki) jako swobodne elementy ──────
 function graphicsGrid(active, onPick) {
-  const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki na okładkę' });
-  if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
-  media.okladki.forEach((name) => grid.append(el('button', {
-    type: 'button', 'aria-pressed': String(active === name), 'aria-label': `Grafika ${name}`, onClick: () => onPick(name),
-  }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
-  return grid;
+  const wrap = el('div', { class: 'gfx-wrap' });
+  const grid = el('div', { class: 'graphics', role: 'group', 'aria-label': 'Grafiki' });
+  const cats = el('div', { class: 'chips pattern-cats', role: 'group', 'aria-label': 'Rodzaj grafiki' });
+  const cols = el('div', { class: 'gfx-colors', role: 'group', 'aria-label': 'Kolor grafiki' });
+  const visible = () => media.okladki.filter((n) => n === active || (!gfxHidden(n) && (gfxCat === 'all' || gfxCatOf(n) === gfxCat)));
+  const fill = () => {
+    cats.innerHTML = ''; cols.innerHTML = ''; grid.innerHTML = '';
+    const usedCats = GFX_CATS.filter(([k]) => media.okladki.some((n) => gfxCatOf(n) === k));
+    [['all', 'Wszystkie'], ...usedCats].forEach(([k, label]) => cats.append(el('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(gfxCat === k), text: label, onClick: () => { gfxCat = k; fill(); },
+    })));
+    const base = visible();
+    const avail = GFX_COLORS.filter(([k]) => base.some((n) => gfxInfo[n]?.colors?.includes(k)));
+    if (gfxColor && !avail.some(([k]) => k === gfxColor)) gfxColor = null;
+    avail.forEach(([k, label, hex]) => cols.append(el('button', {
+      type: 'button', class: 'gfx-dot', title: label, 'aria-label': `Kolor: ${label}`, 'aria-pressed': String(gfxColor === k), style: { background: hex },
+      onClick: () => { gfxColor = gfxColor === k ? null : k; fill(); },
+    })));
+    const list = base.filter((n) => !gfxColor || gfxInfo[n]?.colors?.includes(gfxColor));
+    if (!media.okladki.length) grid.append(el('p', { class: 'note', text: 'Brak grafik. Wgraj je w panelu admina (Wzory i grafiki).' }));
+    else if (!list.length) grid.append(el('p', { class: 'note', text: 'Nic tu nie ma w tym kolorze.' }));
+    list.forEach((name) => grid.append(el('button', {
+      type: 'button', 'aria-pressed': String(active === name), 'aria-label': `Grafika ${name}`, onClick: () => onPick(name),
+    }, el('img', { src: lightSrc('okladki', name, 's'), alt: '', loading: 'lazy' }))));
+  };
+  fill();
+  wrap.append(cats, cols, grid);
+  return wrap;
 }
 function imageRatio(src) {
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalHeight / i.naturalWidth || 1); i.onerror = () => res(1); i.src = src; });
