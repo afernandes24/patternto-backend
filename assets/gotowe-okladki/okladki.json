@@ -3848,6 +3848,78 @@
   "collection": "viva"
  },
  {
+  "id": "es-tenerife",
+  "country": "ES",
+  "name": "Teneryfa",
+  "file": "es-tenerife.jpg",
+  "filePl": "es-tenerife-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DEE3D4",
+  "design": {
+   "bg": "#DEE3D4",
+   "pattern": "c-af15684d2b.png",
+   "patternSize": 40,
+   "patternOpacity": 28,
+   "patternColor": "#ADD1C3",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-5c575ff7ad.png",
+     "x": 261.4,
+     "y": 114.1,
+     "w": 180.9,
+     "h": 183.6
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.4,
+     "y": 45.9,
+     "w": 180.1,
+     "h": 54.0,
+     "size": 43.2,
+     "color": "#64AAA2",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 258.4,
+     "y": 94.7,
+     "w": 180.1,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#E6C888",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Tenerife",
+   "pl": "Teneryfa"
+  }
+ },
+ {
   "id": "es-tidal",
   "country": "ES",
   "name": "Tidal",
@@ -9781,7 +9853,7 @@
    "sp": 6
   },
   "place": {
-   "en": "Gdańsk",
+   "en": "Gdansk",
    "pl": "Gdańsk"
   }
  },
@@ -9842,7 +9914,7 @@
    "sp": 6
   },
   "place": {
-   "en": "Gdańsk",
+   "en": "Gdansk",
    "pl": "Gdańsk"
   }
  },
@@ -9914,7 +9986,7 @@
    "sp": 6
   },
   "place": {
-   "en": "Kraków",
+   "en": "Cracow",
    "pl": "Kraków"
   }
  },
@@ -9986,7 +10058,7 @@
    "sp": 6
   },
   "place": {
-   "en": "Kraków",
+   "en": "Cracow",
    "pl": "Kraków"
   }
  },
@@ -10058,7 +10130,7 @@
    "sp": 6
   },
   "place": {
-   "en": "Toruń",
+   "en": "Torun",
    "pl": "Toruń"
   }
  },
@@ -10188,6 +10260,78 @@
      "h": 19.0,
      "size": 15.2,
      "color": "#DBADA5",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Zakopane",
+   "pl": "Zakopane"
+  }
+ },
+ {
+  "id": "pl-zakopane-2",
+  "country": "PL",
+  "name": "Zakopane 2",
+  "file": "pl-zakopane-2.jpg",
+  "filePl": "pl-zakopane-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#E8E3DF",
+  "design": {
+   "bg": "#E8E3DF",
+   "pattern": "c-fa5f619141.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-5ceb4c122f.png",
+     "x": 274.7,
+     "y": 108.9,
+     "w": 148.4,
+     "h": 184.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.7,
+     "y": 45.3,
+     "w": 185.6,
+     "h": 49.0,
+     "size": 39.2,
+     "color": "#69171C",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 255.7,
+     "y": 87.8,
+     "w": 185.6,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#A93940",
      "align": "right",
      "font": "display",
      "type": "text",
@@ -10400,6 +10544,78 @@
   "place": {
    "en": "Lisbon",
    "pl": "Lizbona"
+  }
+ },
+ {
+  "id": "pt-madeira",
+  "country": "PT",
+  "name": "Madera",
+  "file": "pt-madeira.jpg",
+  "filePl": "pt-madeira-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F4E8E1",
+  "design": {
+   "bg": "#F4E8E1",
+   "pattern": "c-767950b6af.png",
+   "patternSize": 40,
+   "patternOpacity": 43,
+   "patternColor": "#F1C9BB",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-49f7115480.png",
+     "x": 249.7,
+     "y": 135.4,
+     "w": 192.6,
+     "h": 144.7
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.6,
+     "y": 43.0,
+     "w": 178.0,
+     "h": 55.0,
+     "size": 44.0,
+     "color": "#D27274",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 260.6,
+     "y": 91.3,
+     "w": 178.0,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#443F43",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Madeira",
+   "pl": "Madera"
   }
  },
  {
@@ -11121,6 +11337,202 @@
   }
  },
  {
+  "id": "th-2",
+  "country": "TH",
+  "name": "Tajlandia 2",
+  "file": "th-2.jpg",
+  "filePl": "th-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2BED7",
+  "design": {
+   "bg": "#F2BED7",
+   "pattern": "c-de895c527d.png",
+   "patternSize": 40,
+   "patternOpacity": 55,
+   "patternColor": "#D39AB3",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-85363d9a92.png",
+     "x": 264.2,
+     "y": 124.9,
+     "w": 168.2,
+     "h": 165.2
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 252.2,
+     "y": 43.2,
+     "w": 192.5,
+     "h": 54.0,
+     "size": 43.2,
+     "color": "#8A4158",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  }
+ },
+ {
+  "id": "th-bangkok",
+  "country": "TH",
+  "name": "Bangkok",
+  "file": "th-bangkok.jpg",
+  "filePl": "th-bangkok-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F5EED8",
+  "design": {
+   "bg": "#F5EED8",
+   "pattern": "c-bd3b20a0cc.png",
+   "patternSize": 40,
+   "patternOpacity": 23,
+   "patternColor": "#BAB47B",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-3240e5796b.png",
+     "x": 276.5,
+     "y": 123.7,
+     "w": 146.9,
+     "h": 168.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.5,
+     "y": 45.0,
+     "w": 177.3,
+     "h": 51.0,
+     "size": 40.8,
+     "color": "#CB9673",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 260.5,
+     "y": 90.0,
+     "w": 177.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#BAB47B",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Bangkok",
+   "pl": "Bangkok"
+  }
+ },
+ {
+  "id": "th-bangkok-2",
+  "country": "TH",
+  "name": "Bangkok 2",
+  "file": "th-bangkok-2.jpg",
+  "filePl": "th-bangkok-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F7E6CF",
+  "design": {
+   "bg": "#F7E6CF",
+   "pattern": "c-7e2b0f3e46.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g3",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-1e59af614d.png",
+     "x": 248.8,
+     "y": 104.6,
+     "w": 198.8,
+     "h": 196.0
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 260.5,
+     "y": 45.0,
+     "w": 177.3,
+     "h": 51.0,
+     "size": 40.8,
+     "color": "#A5B5C4",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.5,
+     "y": 90.0,
+     "w": 177.3,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#EE8C55",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Bangkok",
+   "pl": "Bangkok"
+  }
+ },
+ {
   "id": "tn-1",
   "country": "TN",
   "name": "Tunezja",
@@ -11502,6 +11914,78 @@
   "place": {
    "en": "Istanbul",
    "pl": "Stambuł"
+  }
+ },
+ {
+  "id": "tz-zanzibar",
+  "country": "TZ",
+  "name": "Zanzibar",
+  "file": "tz-zanzibar.jpg",
+  "filePl": "tz-zanzibar-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DEE4EC",
+  "design": {
+   "bg": "#DEE4EC",
+   "pattern": "c-de6bc4b46b.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#A4B8CD",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-4f94542b18.png",
+     "x": 261.7,
+     "y": 127.3,
+     "w": 175.7,
+     "h": 162.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.2,
+     "y": 45.7,
+     "w": 183.5,
+     "h": 51.0,
+     "size": 40.8,
+     "color": "#51678A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.2,
+     "y": 92.1,
+     "w": 183.5,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#768FAC",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Zanzibar",
+   "pl": "Zanzibar"
   }
  },
  {
