@@ -51,7 +51,7 @@ const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── Nagłówek i stopka (te same na każdej stronie) ────────────────────────────
-const NAV = [['/albumy', 'Podróże'], ['/swieta-i-okazje', 'Święta i okazje'], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
+const NAV = [['Albumy', [['/albumy', 'Podróże'], ['/swieta-i-okazje', 'Święta i okazje'], ['/albumy#kolekcje', 'Kolekcje']]], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
 const LEGAL_LINKS = [
   ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Polityka prywatności'], ['/polityka-cookies', 'Polityka cookies'],
   ['/zwroty-i-reklamacje', 'Zwroty i reklamacje'], ['/dostawa', 'Dostawa'], ['/nota-prawna', 'Nota prawna'],
@@ -82,7 +82,13 @@ const LOGO_FOOT = '<img src="/store/img/logo-full-light.png" alt="PatternTo" wid
 function renderChrome() {
   const here = currentPath();
   document.querySelectorAll('#siteHeader, [data-site-header]').forEach((head) => {
-    const links = NAV.map(([href, label]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    const links = NAV.map(([href, label]) => {
+      if (!Array.isArray(label)) return `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`;
+      // grupa z rozwijaną listą (Albumy: Podróże, Święta i okazje, Kolekcje)
+      const on = label.some(([h]) => h === here);
+      return `<div class="s-drop"><button type="button" class="s-drop-btn${on ? ' on' : ''}" aria-expanded="false">${href}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="s-drop-menu">${label.map(([h, l]) => `<a href="${h}"${here === h ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>`;
+    }).join('');
     const account = hasSession() ? '<a href="/konto" class="s-account">Moje konto</a>' : '<a href="/logowanie" class="s-account">Zaloguj się</a>';
     head.className = 's-header';
     head.innerHTML = `<div class="wrap">
@@ -96,6 +102,11 @@ function renderChrome() {
         </a>
       </nav></div>`;
   });
+  document.querySelectorAll('.s-drop').forEach((d) => {
+    const b = d.querySelector('.s-drop-btn');
+    b.addEventListener('click', (e) => { e.stopPropagation(); const open = !d.classList.contains('open'); document.querySelectorAll('.s-drop.open').forEach((x) => { x.classList.remove('open'); x.querySelector('.s-drop-btn').setAttribute('aria-expanded', 'false'); }); d.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); });
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.s-drop.open').forEach((x) => { x.classList.remove('open'); x.querySelector('.s-drop-btn').setAttribute('aria-expanded', 'false'); }));
   // Telefon: menu zwinięte pod przyciskiem ☰
   document.querySelectorAll('.s-burger').forEach((btn) => {
     const head = btn.closest('.s-header');
@@ -172,6 +183,7 @@ const COLLECTIONS = {
   viva: { name: 'Viva España', desc: 'Zabytki słonecznej Hiszpanii' },
   drinks: { name: 'Drinks', desc: 'Drinki z miast, w których się je pije' },
   winter: { name: 'Frost & Peaks', desc: 'Śnieg, góry i zimowe wyjazdy' },
+  greek: { name: 'Greek Islands', desc: 'Greckie wyspy w morskich, niebieskich kolorach' },
 };
 // Święta i okazje: okładki bez kraju (kod ZZ), w kategoriach
 const OCCASIONS = { dziecko: 'Dziecko', urodziny: 'Urodziny', slub: 'Ślub', znajomi: 'Ze znajomymi', zima: 'Zima', swieta: 'Święta' };

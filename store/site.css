@@ -797,3 +797,22 @@ a.col-card { text-decoration: none; }
 .occ-link span:first-child { color: var(--ink-2); font-size: 14px; }
 .occ-go { flex: none; font-weight: 700; color: #C9627D; }
 @media (max-width: 600px) { .occ-link { flex-direction: column; align-items: flex-start; } }
+/* Menu: rozwijana grupa „Albumy” */
+.s-drop { position: relative; }
+.s-drop-btn { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 2px; font: inherit; color: inherit; cursor: pointer; }
+.s-drop-btn.on { border-bottom: 2px dashed var(--ink); font-weight: 700; }
+.s-drop-btn svg { transition: transform .2s; }
+.s-drop-menu { position: absolute; top: 100%; left: -14px; min-width: 190px; padding: 8px; margin-top: 6px; background: #fff; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 14px 30px -12px rgba(69,51,46,.35); display: none; flex-direction: column; z-index: 60; }
+.s-drop-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+.s-drop-menu a { padding: 9px 12px !important; border-radius: 9px; border: 0 !important; white-space: nowrap; }
+.s-drop-menu a:hover, .s-drop-menu a[aria-current="page"] { background: var(--accent-soft, #FBE4EA); }
+.s-drop:hover .s-drop-menu, .s-drop:focus-within .s-drop-menu, .s-drop.open .s-drop-menu { display: flex; }
+.s-drop:hover .s-drop-btn svg, .s-drop.open .s-drop-btn svg { transform: rotate(180deg); }
+@media (max-width: 1000px) {
+  .s-drop-btn { display: none; }
+  .s-drop-menu { position: static; display: flex; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; min-width: 0; }
+  .s-drop-menu::before { display: none; }
+  .s-drop-menu a { padding: 12px 4px !important; border-bottom: 1px dashed rgba(196,122,142,.55) !important; border-radius: 0; }
+  .s-drop-menu a:hover, .s-drop-menu a[aria-current="page"] { background: none; }
+}
+#collections { scroll-margin-top: 96px; }

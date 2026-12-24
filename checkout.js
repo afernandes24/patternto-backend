@@ -58,7 +58,7 @@ async function inspectPdf(file) {
 }
 
 // Kolekcja gotowej okładki (pole „collection” w okladki.json) – po id okładki, nie z przeglądarki
-const COLLECTION_NAMES = { tidal: 'Tidal', lemo: 'Lemonade', viva: 'Viva España', drinks: 'Drinks', winter: 'Frost & Peaks' };
+const COLLECTION_NAMES = { tidal: 'Tidal', lemo: 'Lemonade', viva: 'Viva España', drinks: 'Drinks', winter: 'Frost & Peaks', greek: 'Greek Islands' };
 let seedCols = { at: 0, map: new Map() };
 async function collectionOf(readyId) {
   if (!readyId) return null;

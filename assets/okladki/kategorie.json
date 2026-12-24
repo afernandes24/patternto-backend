@@ -1492,5 +1492,129 @@
 "niebieski",
 "brazowy"
 ]
+},
+"g-67fce67961.png": {
+"cat": "zwierzeta",
+"colors": [
+"bialy"
+]
+},
+"g-fa3c16b5ae.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"szary"
+]
+},
+"g-480968fd96.png": {
+"cat": "zwierzeta",
+"colors": [
+"bialy"
+]
+},
+"g-4bd8c998a9.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"rozowy"
+]
+},
+"g-0df4af1e88.png": {
+"cat": "zwierzeta",
+"colors": [
+"niebieski"
+]
+},
+"g-57e53d264e.png": {
+"cat": "ozdoby",
+"colors": [
+"rozowy",
+"bialy"
+]
+},
+"g-07fe2bc881.png": {
+"cat": "ozdoby",
+"colors": [
+"niebieski"
+]
+},
+"g-9d3cebc1cb.png": {
+"cat": "swieta",
+"colors": [
+"rozowy"
+]
+},
+"g-420ca4e168.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"rozowy"
+]
+},
+"g-33ef955ec2.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"szary"
+]
+},
+"g-8ad9e9b665.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"rozowy"
+]
+},
+"g-dc091d256c.png": {
+"cat": "ozdoby",
+"colors": [
+"brazowy",
+"rozowy"
+]
+},
+"g-572edcccdf.png": {
+"cat": "zwierzeta",
+"colors": [
+"niebieski"
+]
+},
+"g-00518939fb.png": {
+"cat": "ozdoby",
+"colors": [
+"brazowy",
+"rozowy"
+]
+},
+"g-b12beb38b4.png": {
+"cat": "wakacje",
+"colors": [
+"niebieski",
+"bialy"
+]
+},
+"g-429eca3ed3.png": {
+"cat": "ukryty",
+"colors": [
+"niebieski"
+]
+},
+"g-ab4adf2fec.png": {
+"cat": "wakacje",
+"colors": [
+"niebieski"
+]
+},
+"g-166d396460.png": {
+"cat": "jedzenie",
+"colors": [
+"bialy"
+]
+},
+"g-b7a8c7e7d0.png": {
+"cat": "ozdoby",
+"colors": [
+"bialy",
+"rozowy"
+]
 }
 }

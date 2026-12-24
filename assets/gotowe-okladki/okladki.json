@@ -5177,6 +5177,130 @@
   }
  },
  {
+  "id": "gr-corfu-gi",
+  "country": "GR",
+  "name": "Korfu",
+  "file": "gr-corfu-gi.jpg",
+  "filePl": "gr-corfu-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EFE5DC",
+  "design": {
+   "bg": "#EFE5DC",
+   "pattern": "c-aa9319aef4.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 261.2,
+     "y": 39.3,
+     "w": 174.6,
+     "h": 79.0,
+     "size": 63.2,
+     "color": "#5B7399",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.2,
+     "y": 107.8,
+     "w": 174.6,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#889AB7",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Corfu",
+   "pl": "Korfu"
+  },
+  "collection": "greek"
+ },
+ {
+  "id": "gr-crete-gi",
+  "country": "GR",
+  "name": "Kreta",
+  "file": "gr-crete-gi.jpg",
+  "filePl": "gr-crete-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#C6CDC5",
+  "design": {
+   "bg": "#C6CDC5",
+   "pattern": "c-3b6930fecc.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 267.4,
+     "y": 39.3,
+     "w": 162.9,
+     "h": 79.0,
+     "size": 63.2,
+     "color": "#5F766E",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 267.4,
+     "y": 107.8,
+     "w": 162.9,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#8C9C8E",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Crete",
+   "pl": "Kreta"
+  },
+  "collection": "greek"
+ },
+ {
   "id": "gr-crete-lemo",
   "country": "GR",
   "name": "Lemo",
@@ -5250,6 +5374,225 @@
   "collection": "lemo"
  },
  {
+  "id": "gr-mykonos-gi",
+  "country": "GR",
+  "name": "Mykonos",
+  "file": "gr-mykonos-gi.jpg",
+  "filePl": "gr-mykonos-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#ADCAD4",
+  "design": {
+   "bg": "#ADCAD4",
+   "pattern": "c-3207a47c68.png",
+   "patternSize": 40,
+   "patternOpacity": 49,
+   "patternColor": "#729CA9",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-572edcccdf.png",
+     "x": 293.0,
+     "y": 102.6,
+     "w": 111.6,
+     "h": 190.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 46.1,
+     "w": 184.2,
+     "h": 53.0,
+     "size": 42.4,
+     "color": "#45708A",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 257.8,
+     "y": 93.5,
+     "w": 184.2,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#729CA9",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Mykonos",
+   "pl": "Mykonos"
+  },
+  "collection": "greek"
+ },
+ {
+  "id": "gr-rhodes-gi",
+  "country": "GR",
+  "name": "Rodos",
+  "file": "gr-rhodes-gi.jpg",
+  "filePl": "gr-rhodes-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D4E1E7",
+  "design": {
+   "bg": "#D4E1E7",
+   "pattern": "c-551c410927.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#BDD3DC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b12beb38b4.png",
+     "x": 261.7,
+     "y": 105.6,
+     "w": 177.9,
+     "h": 193.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 261.3,
+     "y": 40.4,
+     "w": 176.6,
+     "h": 63.0,
+     "size": 50.4,
+     "color": "#608EA7",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 261.3,
+     "y": 98.3,
+     "w": 176.6,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#87ADC0",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Rhodes",
+   "pl": "Rodos"
+  },
+  "collection": "greek"
+ },
+ {
+  "id": "gr-santorini-gi",
+  "country": "GR",
+  "name": "Santoryn",
+  "file": "gr-santorini-gi.jpg",
+  "filePl": "gr-santorini-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#C9E1E9",
+  "design": {
+   "bg": "#C9E1E9",
+   "pattern": "c-20cad4aad8.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#A3CBE0",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-ab4adf2fec.png",
+     "x": 264.2,
+     "y": 114.4,
+     "w": 170.9,
+     "h": 173.3
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 260.5,
+     "y": 45.5,
+     "w": 177.3,
+     "h": 48.0,
+     "size": 38.4,
+     "color": "#3F8ABB",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 260.5,
+     "y": 86.5,
+     "w": 177.3,
+     "h": 19.0,
+     "size": 15.2,
+     "color": "#67A6CB",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Santorini",
+   "pl": "Santoryn"
+  },
+  "collection": "greek"
+ },
+ {
   "id": "gr-tidal",
   "country": "GR",
   "name": "Tidal",
@@ -5301,6 +5644,79 @@
    "sp": 6
   },
   "collection": "tidal"
+ },
+ {
+  "id": "gr-zakynthos-gi",
+  "country": "GR",
+  "name": "Zakynthos",
+  "file": "gr-zakynthos-gi.jpg",
+  "filePl": "gr-zakynthos-gi-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DBEBF0",
+  "design": {
+   "bg": "#DBEBF0",
+   "pattern": "c-27fca95dd4.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-0df4af1e88.png",
+     "x": 259.9,
+     "y": 133.6,
+     "w": 177.2,
+     "h": 139.0
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 258.5,
+     "y": 49.5,
+     "w": 180.8,
+     "h": 44.0,
+     "size": 35.2,
+     "color": "#89B4D2",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 258.5,
+     "y": 86.6,
+     "w": 180.8,
+     "h": 18.0,
+     "size": 14.4,
+     "color": "#ACCEE2",
+     "align": "right",
+     "font": "display",
+     "type": "text",
+     "text": "",
+     "bold": false,
+     "role": "country"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "Zakynthos",
+   "pl": "Zakynthos"
+  },
+  "collection": "greek"
  },
  {
   "id": "hr-2",

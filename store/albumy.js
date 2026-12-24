@@ -44,6 +44,7 @@ function render() {
 function renderCollections() {
   const groups = Object.keys(COLLECTIONS).map((k) => [k, st.list.filter((c) => c.collection === k)]).filter(([, l]) => l.length);
   $('#collections').hidden = !groups.length;
+  if (location.hash === '#kolekcje' && groups.length && !renderCollections.done) { renderCollections.done = true; requestAnimationFrame(() => $('#collections').scrollIntoView({ block: 'start' })); }
   $('#colRow').innerHTML = groups.map(([k, l]) => `
     <button type="button" class="col-card" data-col="${k}" aria-pressed="${st.col === k}">
       <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc((st.lang === 'pl' ? c.urlPl || c.url : c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
