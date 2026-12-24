@@ -39,8 +39,8 @@ body.site-body { margin: 0; background: var(--bg); }
 .s-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 26px; border: 1px solid var(--line-2); background: var(--white); text-decoration: none; transition: background-color .15s, border-color .15s, transform .15s; }
 .s-btn:hover { border-color: var(--accent); }
 .s-btn:active { transform: translateY(1px); }
-.s-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--ink) !important; font-weight: 700; box-shadow: 0 6px 16px -8px rgba(196,122,142,.75); }
-.s-btn-primary:hover { background: var(--accent-2); }
+.s-btn-primary { background: #C9627D; border-color: #C9627D; color: #fff !important; font-weight: 700; box-shadow: 0 8px 18px -8px rgba(201,98,125,.8); }
+.s-btn-primary:hover { background: #B8556F; border-color: #B8556F; }
 .s-btn-big { min-height: 56px; padding: 0 30px; font-size: 17px; border-radius: 30px; }
 .s-btn:disabled { opacity: .55; cursor: not-allowed; }
 
