@@ -156,7 +156,7 @@ async function viewZamowienia(el) {
   ${list.map((o) => `<tr data-id="${esc(o.id)}">
     <td><strong>${o.number}</strong></td><td>${date(o.created_at)}</td>
     <td>${esc(o.full_name || '')}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a>${o.shipping?.city ? `<br><span class="small">${esc([o.shipping.line1, o.shipping.line2].filter(Boolean).join(', '))}<br>${esc(o.shipping.postal_code)} ${esc(o.shipping.city)}, ${esc(o.shipping.country)}${o.shipping.phone ? `<br>tel. ${esc(o.shipping.phone)}` : ''}</span>` : ''}${o.discount_code ? `<br><span class="small">kod: ${esc(o.discount_code)}</span>` : ''}</td>
-    <td>${(o.items || []).map((i) => `${esc(window.PT.COUNTRIES[i.dest] || i.dest || '')}, ${i.pages} str.`).join('<br>')}</td>
+    <td>${(o.items || []).map((i) => `${esc(i.dest === 'ZZ' ? (i.title || 'Okazja') : window.PT.COUNTRIES[i.dest] || i.dest || '')}, ${i.pages} str.`).join('<br>')}</td>
     <td>${zl(o.total_grosze / 100)}</td>
     <td>${sel(ORDER_STATUS, o.status, 'data-act="status"')}</td>
     <td>${(o.pdf_links || o.pdf_urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">PDF ${i + 1}</a>`).join(' ') || '–'}<br><span class="small">Gelato: ${esc(o.gelato_status || 'nie wysłano')}</span>

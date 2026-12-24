@@ -21,7 +21,7 @@ const mock = (c, big) => {
 
 function render() {
   const q = fold(st.q.trim());
-  let list = st.list.filter((c) => (st.kind === 'all' || (st.kind === 'city' ? !!c.place : !c.place)) && (!st.col || c.collection === st.col));
+  let list = st.list.filter((c) => (c.country !== 'ZZ' || st.col) && (st.kind === 'all' || (st.kind === 'city' ? !!c.place : !c.place)) && (!st.col || c.collection === st.col));
   if (q) list = list.filter((c) => c._search.includes(q));
   const by = (c) => fold(title(c));
   if (st.sort === 'az') list.sort((a, b) => by(a).localeCompare(by(b), 'pl') || a._i - b._i);
@@ -84,7 +84,7 @@ function renderPick() {
   $('#pickKind').hidden = false; $('#pickInfo').hidden = false;
   $('#pickImg').src = mock(c, true);
   $('#pickTitle').textContent = title(c);
-  $('#pickKind').textContent = c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
+  $('#pickKind').textContent = c.country === 'ZZ' ? 'Święta i okazje' : c.place ? `Miasto / region · ${COUNTRIES[c.country]}` : 'Okładka kraju';
   const col = c.collection && COLLECTIONS[c.collection];
   $('#pickCol').hidden = !col;
   if (col) { $('#pickCol').textContent = `Kolekcja ${col.name} – 2 albumy −10%, 3 −15% · zobacz serię`; $('#pickCol').dataset.col = c.collection; }
@@ -121,7 +121,7 @@ if (col0 && COLLECTIONS[col0]) st.col = col0;
 if (q0) { st.q = q0; $('#albumsQ').value = q0; }
 
 fetch('/api/gotowe-okladki?lekko=1').then((r) => r.json()).catch(() => []).then((list) => {
-  st.list = (Array.isArray(list) ? list : []).filter((c) => COUNTRIES[c.country]).map((c, i) => ({
+  st.list = (Array.isArray(list) ? list : []).filter((c) => COUNTRIES[c.country] || (c.country === 'ZZ' && c.collection)).map((c, i) => ({
     ...c, _i: i,
     _search: fold([COUNTRIES[c.country], COUNTRIES_EN[c.country], c.place?.en, c.place?.pl, c.name].filter(Boolean).join(' ')),
   }));

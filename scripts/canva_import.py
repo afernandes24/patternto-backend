@@ -161,6 +161,7 @@ def main():
     ap.add_argument('--podpis', default='', help='tekst drugiego napisu pod nazwą kraju (np. HUNGARORING)')
     ap.add_argument('--miasto', default='', help='nazwa miejsca po angielsku (np. Seville)')
     ap.add_argument('--miasto-pl', default='', help='nazwa miejsca po polsku (np. Sewilla)')
+    ap.add_argument('--okazja', default='', help='okładka okolicznościowa (kraj ZZ): kategoria, np. dziecko; napis = --miasto, dwa wiersze to jeden napis')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     slug = a.slug or re.sub(r'[^a-z0-9]+', '-', os.path.splitext(os.path.basename(a.svg))[0].lower()).strip('-')
@@ -291,7 +292,7 @@ def main():
             d = {'right': abs(ln['x1'] - title_ln['x1']), 'left': abs(ln['x0'] - title_ln['x0']),
                  'center': abs((ln['x0'] + ln['x1']) / 2 - (title_ln['x0'] + title_ln['x1']) / 2)}
             el.update(type='text', text=a.podpis, bold=False, upper=True, align=min(d, key=d.get), x=title_el['x'], w=title_el['w'])
-        elif not a.miasto:
+        elif not a.miasto or a.okazja:
             # Okładka kraju: drugi wiersz to dalsza część nazwy (np. AND HERZEGOVINA) – nazwa w edytorze łamie się sama
             title_el['multiline'] = True
             bottom = to_editor(0, ln['y1'])[1]
@@ -344,6 +345,8 @@ def main():
             'bg': proj['bg'], 'design': cover, 'geom': proj['geom']}
     if a.miasto:
         seed['place'] = {'en': a.miasto, 'pl': a.miasto_pl or a.miasto}
+    if a.okazja:
+        seed['occasion'] = a.okazja
     seeds.append(seed)
     seeds.sort(key=lambda x: (x['country'], x['id']))
     json.dump(seeds, open(seed_path, 'w'), ensure_ascii=False, indent=1)

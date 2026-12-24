@@ -51,7 +51,7 @@ const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── Nagłówek i stopka (te same na każdej stronie) ────────────────────────────
-const NAV = [['/albumy', 'Albumy'], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
+const NAV = [['/albumy', 'Podróże'], ['/swieta-i-okazje', 'Święta i okazje'], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
 const LEGAL_LINKS = [
   ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Polityka prywatności'], ['/polityka-cookies', 'Polityka cookies'],
   ['/zwroty-i-reklamacje', 'Zwroty i reklamacje'], ['/dostawa', 'Dostawa'], ['/nota-prawna', 'Nota prawna'],
@@ -110,7 +110,7 @@ function renderChrome() {
     foot.innerHTML = `<div class="wrap">
       <div class="f-brand"><a class="s-logo" href="/">${LOGO_FOOT}</a>
         <p>Albumy z podróży w twardej oprawie. Projektujesz na stronie, my drukujemy i wysyłamy.</p></div>
-      <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/albumy">Wszystkie okładki</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
+      <nav class="f-col" aria-label="Sklep"><h2>Sklep</h2><a href="/">Zaprojektuj album</a><a href="/albumy">Podróże</a><a href="/swieta-i-okazje">Święta i okazje</a><a href="/jak-to-dziala">Jak to działa</a><a href="/koszyk">Koszyk</a><a href="${hasSession() ? '/konto' : '/logowanie'}">Moje konto</a></nav>
       <nav class="f-col" aria-label="Pomoc"><h2>Pomoc</h2><a href="/faq">FAQ</a><a href="/kontakt">Kontakt</a><a href="/dostawa">Dostawa</a><a href="/zwroty-i-reklamacje">Zwroty i reklamacje</a><a href="/o-nas">O nas</a></nav>
       <nav class="f-col" aria-label="Dokumenty"><h2>Dokumenty</h2>${LEGAL_LINKS.filter(([h]) => !['/dostawa', '/zwroty-i-reklamacje'].includes(h)).map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}</nav>
       <div class="f-news" data-newsletter="stopka"></div>
@@ -173,7 +173,9 @@ const COLLECTIONS = {
   drinks: { name: 'Drinks', desc: 'Drinki z miast, w których się je pije' },
   winter: { name: 'Frost & Peaks', desc: 'Śnieg, góry i zimowe wyjazdy' },
 };
-window.PT = { COLLECTIONS, COUNTRIES, COUNTRIES_EN, KRAJE, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
+// Święta i okazje: okładki bez kraju (kod ZZ), w kategoriach
+const OCCASIONS = { dziecko: 'Dziecko', urodziny: 'Urodziny', slub: 'Ślub', znajomi: 'Ze znajomymi', zima: 'Zima', swieta: 'Święta' };
+window.PT = { OCCASIONS, COLLECTIONS, COUNTRIES, COUNTRIES_EN, KRAJE, coverName, COVER_COLORS, coverColor, PRICE, price, formatPrice, cart, updateCartBadge, norm, esc, renderChrome, getConfig, supabaseClient, getSession, loadPrices, LEGAL_LINKS, postmark };
 
 const start = () => { renderChrome(); loadPrices(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

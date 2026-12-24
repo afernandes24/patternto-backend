@@ -13427,5 +13427,777 @@
    "back": 236.0,
    "sp": 6
   }
+ },
+ {
+  "id": "okz-baby-shower",
+  "country": "ZZ",
+  "name": "BABY SHOWER",
+  "file": "okz-baby-shower.jpg",
+  "filePl": "okz-baby-shower-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DEE2E4",
+  "design": {
+   "bg": "#DEE2E4",
+   "pattern": "c-206bf957e1.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#EBECEC",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-4bd8c998a9.png",
+     "x": 277.4,
+     "y": 81.6,
+     "w": 146.3,
+     "h": 215.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.2,
+     "y": 48.2,
+     "w": 183.5,
+     "h": 35.0,
+     "size": 28.0,
+     "color": "#E3A28D",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "BABY SHOWER",
+   "pl": "BABY SHOWER"
+  },
+  "occasion": "dziecko"
+ },
+ {
+  "id": "okz-baby-shower-2",
+  "country": "ZZ",
+  "name": "BABY SHOWER",
+  "file": "okz-baby-shower-2.jpg",
+  "filePl": "okz-baby-shower-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#ECE0D3",
+  "design": {
+   "bg": "#ECE0D3",
+   "pattern": "c-cefdc11135.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-b7a8c7e7d0.png",
+     "x": 257.5,
+     "y": 124.6,
+     "w": 182.7,
+     "h": 153.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 259.9,
+     "y": 47.3,
+     "w": 182.8,
+     "h": 36.0,
+     "size": 28.8,
+     "color": "#A1A185",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "BABY SHOWER",
+   "pl": "BABY SHOWER"
+  },
+  "occasion": "dziecko"
+ },
+ {
+  "id": "okz-bachelorette",
+  "country": "ZZ",
+  "name": "BACHELORETTE PARTY",
+  "file": "okz-bachelorette.jpg",
+  "filePl": "okz-bachelorette-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FFFAF7",
+  "design": {
+   "bg": "#FFFAF7",
+   "pattern": "c-5b395b55cb.png",
+   "patternSize": 40,
+   "patternOpacity": 19,
+   "patternColor": "#A4814E",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-8ad9e9b665.png",
+     "x": 264.5,
+     "y": 133.3,
+     "w": 172.4,
+     "h": 131.8
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 257.8,
+     "y": 48.7,
+     "w": 184.2,
+     "h": 60.6,
+     "size": 28.8,
+     "color": "#D3AC6F",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true,
+     "wrapW": 184.2
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "BACHELORETTE PARTY",
+   "pl": "BACHELORETTE PARTY"
+  },
+  "occasion": "slub"
+ },
+ {
+  "id": "okz-birthday",
+  "country": "ZZ",
+  "name": "BIRTHDAY PARTY",
+  "file": "okz-birthday.jpg",
+  "filePl": "okz-birthday-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FFFAF7",
+  "design": {
+   "bg": "#FFFAF7",
+   "pattern": "c-5ff6f2a835.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-420ca4e168.png",
+     "x": 279.8,
+     "y": 117.7,
+     "w": 141.1,
+     "h": 180.9
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 281.2,
+     "y": 44.0,
+     "w": 139.5,
+     "h": 66.7,
+     "size": 32.0,
+     "color": "#B0877B",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true,
+     "wrapW": 139.5
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "BIRTHDAY PARTY",
+   "pl": "BIRTHDAY PARTY"
+  },
+  "occasion": "urodziny"
+ },
+ {
+  "id": "okz-girls-trip",
+  "country": "ZZ",
+  "name": "GIRLS TRIP",
+  "file": "okz-girls-trip.jpg",
+  "filePl": "okz-girls-trip-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F2EEE3",
+  "design": {
+   "bg": "#F2EEE3",
+   "pattern": "c-3c6063823f.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#C7C6C2",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-fa3c16b5ae.png",
+     "x": 281.9,
+     "y": 105.0,
+     "w": 136.0,
+     "h": 188.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.0,
+     "y": 45.2,
+     "w": 189.7,
+     "h": 50.0,
+     "size": 40.0,
+     "color": "#677886",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "GIRLS TRIP",
+   "pl": "GIRLS TRIP"
+  },
+  "occasion": "znajomi"
+ },
+ {
+  "id": "okz-girls-trip-2",
+  "country": "ZZ",
+  "name": "GIRLS TRIP",
+  "file": "okz-girls-trip-2.jpg",
+  "filePl": "okz-girls-trip-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F1DADE",
+  "design": {
+   "bg": "#F1DADE",
+   "pattern": "c-3c6063823f.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#FFFAF7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-33ef955ec2.png",
+     "x": 281.9,
+     "y": 105.0,
+     "w": 136.0,
+     "h": 188.1
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 255.0,
+     "y": 45.2,
+     "w": 189.7,
+     "h": 50.0,
+     "size": 40.0,
+     "color": "#E899A5",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "GIRLS TRIP",
+   "pl": "GIRLS TRIP"
+  },
+  "occasion": "znajomi"
+ },
+ {
+  "id": "okz-girls-trip-3",
+  "country": "ZZ",
+  "name": "GIRLS TRIP",
+  "file": "okz-girls-trip-3.jpg",
+  "filePl": "okz-girls-trip-3-pl.jpg",
+  "hasTitle": true,
+  "bg": "#EEE3E4",
+  "design": {
+   "bg": "#EEE3E4",
+   "pattern": "c-f3db468a53.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": "#E3CCCE",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-166d396460.png",
+     "x": 315.0,
+     "y": 96.9,
+     "w": 65.9,
+     "h": 197.4
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 253.7,
+     "y": 44.5,
+     "w": 189.0,
+     "h": 50.0,
+     "size": 40.0,
+     "color": "#6D5355",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "GIRLS TRIP",
+   "pl": "GIRLS TRIP"
+  },
+  "occasion": "znajomi"
+ },
+ {
+  "id": "okz-girls-trip-4",
+  "country": "ZZ",
+  "name": "GIRLS TRIP",
+  "file": "okz-girls-trip-4.jpg",
+  "filePl": "okz-girls-trip-4-pl.jpg",
+  "hasTitle": true,
+  "bg": "#FBDDD5",
+  "design": {
+   "bg": "#FBDDD5",
+   "pattern": "c-224568b221.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 254.4,
+     "y": 45.2,
+     "w": 189.0,
+     "h": 50.0,
+     "size": 40.0,
+     "color": "#B64347",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "GIRLS TRIP",
+   "pl": "GIRLS TRIP"
+  },
+  "occasion": "znajomi"
+ },
+ {
+  "id": "okz-its-a-boy",
+  "country": "ZZ",
+  "name": "IT'S A BOY!",
+  "file": "okz-its-a-boy.jpg",
+  "filePl": "okz-its-a-boy-pl.jpg",
+  "hasTitle": true,
+  "bg": "#DCE7F5",
+  "design": {
+   "bg": "#DCE7F5",
+   "pattern": "c-95b4c458a4.png",
+   "patternSize": 40,
+   "patternOpacity": 21,
+   "patternColor": "#94AFC1",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g4",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-429eca3ed3.png",
+     "x": 291.4,
+     "y": 53.0,
+     "w": 8.3,
+     "h": 13.1
+    },
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-00518939fb.png",
+     "x": 264.5,
+     "y": 110.4,
+     "w": 168.5,
+     "h": 186.9
+    },
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-07fe2bc881.png",
+     "x": 283.4,
+     "y": 115.3,
+     "w": 47.5,
+     "h": 53.9
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 261.2,
+     "y": 45.6,
+     "w": 178.7,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#94AFC1",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "IT'S A BOY!",
+   "pl": "IT'S A BOY!"
+  },
+  "occasion": "dziecko"
+ },
+ {
+  "id": "okz-its-a-girl",
+  "country": "ZZ",
+  "name": "IT'S A GIRL!",
+  "file": "okz-its-a-girl.jpg",
+  "filePl": "okz-its-a-girl-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F6D2CD",
+  "design": {
+   "bg": "#F6D2CD",
+   "pattern": "c-4a403975ec.png",
+   "patternSize": 40,
+   "patternOpacity": 21,
+   "patternColor": "#D38587",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-dc091d256c.png",
+     "x": 264.5,
+     "y": 110.4,
+     "w": 168.5,
+     "h": 186.9
+    },
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-57e53d264e.png",
+     "x": 283.4,
+     "y": 115.3,
+     "w": 47.5,
+     "h": 53.9
+    },
+    {
+     "id": "t3",
+     "rot": 0,
+     "x": 256.5,
+     "y": 45.6,
+     "w": 187.7,
+     "h": 47.0,
+     "size": 37.6,
+     "color": "#D38587",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "IT'S A GIRL!",
+   "pl": "IT'S A GIRL!"
+  },
+  "occasion": "dziecko"
+ },
+ {
+  "id": "okz-ski-trip",
+  "country": "ZZ",
+  "name": "SKI TRIP",
+  "file": "okz-ski-trip.jpg",
+  "filePl": "okz-ski-trip-pl.jpg",
+  "hasTitle": true,
+  "bg": "#F3F1EF",
+  "design": {
+   "bg": "#F3F1EF",
+   "pattern": "c-c6f135adc1.png",
+   "patternSize": 40,
+   "patternOpacity": 40,
+   "patternColor": "#FFCAD7",
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g2",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-9d3cebc1cb.png",
+     "x": 290.1,
+     "y": 108.7,
+     "w": 116.2,
+     "h": 185.0
+    },
+    {
+     "id": "t1",
+     "rot": 0,
+     "x": 264.0,
+     "y": 42.8,
+     "w": 180.1,
+     "h": 61.0,
+     "size": 48.8,
+     "color": "#EFA8B8",
+     "align": "center",
+     "font": "display",
+     "type": "title"
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "SKI TRIP",
+   "pl": "SKI TRIP"
+  },
+  "occasion": "zima",
+  "collection": "winter"
+ },
+ {
+  "id": "okz-wedding",
+  "country": "ZZ",
+  "name": "WEDDING DAY",
+  "file": "okz-wedding.jpg",
+  "filePl": "okz-wedding-pl.jpg",
+  "hasTitle": true,
+  "bg": "#BDB99D",
+  "design": {
+   "bg": "#BDB99D",
+   "pattern": "c-08ca26ef7b.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-480968fd96.png",
+     "x": 265.4,
+     "y": 108.3,
+     "w": 183.9,
+     "h": 184.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 265.4,
+     "y": 44.6,
+     "w": 167.7,
+     "h": 82.6,
+     "size": 39.2,
+     "color": "#F2EFE3",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true,
+     "wrapW": 167.7
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "WEDDING DAY",
+   "pl": "WEDDING DAY"
+  },
+  "occasion": "slub"
+ },
+ {
+  "id": "okz-wedding-2",
+  "country": "ZZ",
+  "name": "WEDDING DAY",
+  "file": "okz-wedding-2.jpg",
+  "filePl": "okz-wedding-2-pl.jpg",
+  "hasTitle": true,
+  "bg": "#D7D1BC",
+  "design": {
+   "bg": "#D7D1BC",
+   "pattern": "c-ed3eb13ae8.png",
+   "patternSize": 40,
+   "patternOpacity": 100,
+   "patternColor": null,
+   "patternZoom": 100,
+   "spine": {
+    "color": null,
+    "font": "display",
+    "pos": "start"
+   },
+   "elements": [
+    {
+     "id": "g1",
+     "rot": 0,
+     "type": "sticker",
+     "lib": "okladki",
+     "src": "g-67fce67961.png",
+     "x": 261.4,
+     "y": 111.9,
+     "w": 183.9,
+     "h": 184.5
+    },
+    {
+     "id": "t2",
+     "rot": 0,
+     "x": 264.7,
+     "y": 46.0,
+     "w": 168.4,
+     "h": 82.6,
+     "size": 39.2,
+     "color": "#958E6B",
+     "align": "center",
+     "font": "display",
+     "type": "title",
+     "multiline": true,
+     "wrapW": 168.4
+    }
+   ]
+  },
+  "geom": {
+   "back": 236.0,
+   "sp": 6
+  },
+  "place": {
+   "en": "WEDDING DAY",
+   "pl": "WEDDING DAY"
+  },
+  "occasion": "slub"
  }
 ]

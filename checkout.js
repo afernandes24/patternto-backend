@@ -23,6 +23,7 @@ import { recordLedger } from './growth/ledger.js';
 // Kraje albumów: baza świata ze store/kraje.json (nazwa PL)
 import { readFileSync } from 'fs';
 const COUNTRIES_PL = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('./store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]]));
+COUNTRIES_PL.ZZ = 'Święta i okazje';   // okładki okolicznościowe (bez kraju)
 // Kraje dostawy (Gelato drukuje i wysyła w całej UE i kilku krajach obok)
 const SHIP_TO = ['PL', 'DE', 'CZ', 'SK', 'AT', 'LT', 'LV', 'EE', 'FR', 'IT', 'ES', 'PT', 'NL', 'BE', 'LU', 'IE', 'DK', 'SE', 'FI', 'HU', 'RO', 'BG', 'HR', 'SI', 'GR', 'CY', 'MT', 'NO', 'CH', 'GB'];
 const MIN_PAGES = 30, MAX_PAGES = 100, MAX_ITEMS = 10;
@@ -101,7 +102,7 @@ export function checkoutApi({ pdfDir, dataDir }) {
       if (info.covers !== 1 || info.inner < pages || info.inner > pages + 4) return res.status(400).json({ error: `Album ${COUNTRIES_PL[dest]} nie zgadza się z liczbą stron. Dodaj go do koszyka jeszcze raz z edytora.` });
       const hasThumb = await fs.access(path.join(pdfDir, pdfFile.replace(/\.pdf$/, '.jpg'))).then(() => true, () => false);
       const collection = await collectionOf(String(it.readyId || '').slice(0, 80));
-      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, thumb_jpg: hasThumb, ...(collection ? { collection } : {}), year: String(it.year || '').slice(0, 9), title: `Album ${COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
+      items.push({ albumId: String(it.albumId || '').slice(0, 64), dest, pages, thumb_jpg: hasThumb, ...(collection ? { collection } : {}), year: String(it.year || '').slice(0, 9), title: `Album ${dest === 'ZZ' && it.title ? String(it.title).slice(0, 60) : COUNTRIES_PL[dest]}${it.year ? ` ${String(it.year).slice(0, 9)}` : ''}`, pdfFile, price_grosze: priceGrosze(prices, pages) });
     }
 
     // Kod rabatowy – liczony na serwerze

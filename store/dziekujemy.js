@@ -24,7 +24,7 @@ async function check() {
     <h1>Zamówienie przyjęte</h1>
     <p class="order-no">Nr ${esc(o.number)}</p>
     <p class="lead">Płatność została zaakceptowana. Potwierdzenie wysłaliśmy na <strong>${esc(o.email)}</strong>. Album trafia teraz do druku – numer przesyłki dostaniesz mailem, gdy zostanie nadany.</p>
-    <div class="card" style="margin:22px 0"><ul style="margin:0;padding-left:20px;line-height:1.8">${o.items.map((i) => `<li>Album ${esc(COUNTRIES[i.dest] || i.dest)}, ${i.pages} stron</li>`).join('')}</ul>
+    <div class="card" style="margin:22px 0"><ul style="margin:0;padding-left:20px;line-height:1.8">${o.items.map((i) => `<li>${esc(i.title || `Album ${COUNTRIES[i.dest] || i.dest}`)}, ${i.pages} stron</li>`).join('')}</ul>
     <p style="margin:12px 0 0"><strong>Razem: ${formatPrice(o.total_grosze / 100)}</strong></p></div>
     <p><a class="s-btn s-btn-primary" href="/">Wróć na stronę główną</a></p>
     ${localStorage.getItem('pt-newsletter') ? '' : '<div class="card nl-card" data-newsletter="po-zakupie"></div>'}`;

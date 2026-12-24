@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/store/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/store/img/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/store/img/apple-touch-icon.png">
+<meta name="theme-color" content="#EADFD5">
+<title>Święta i okazje – okładki albumów – PatternTo</title>
+<meta name="description" content="Okładki albumów na wyjątkowe okazje: baby shower, narodziny dziecka, urodziny, ślub, wieczór panieński, wyjazd z przyjaciółkami, narty.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body" data-mode="okazje">
+<!-- START:page -->
+<div class="site">
+  <header id="siteHeader"></header>
+  <main class="wrap page albums-page">
+    <div class="stamp-deco" data-stamp="Okazje|PatternTo"></div>
+    <h1>Święta i okazje</h1>
+    <p class="lead">Albumy nie tylko z podróży: narodziny dziecka, urodziny, ślub, wyjazd z przyjaciółkami. Napis na okładce zmienisz w edytorze, np. na imię albo datę.</p>
+
+    <div class="albums-bar" role="search">
+      <label class="albums-search">
+        <span class="sr-only">Szukaj okładki</span>
+        <input id="albumsQ" type="search" placeholder="Szukaj, np. urodziny, baby shower…" autocomplete="off">
+      </label>
+      <div class="albums-tools">
+        <div class="chips" role="group" aria-label="Okazja" id="occKind"></div>
+        <label class="albums-sort">Sortuj
+          <select id="albumsSort">
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+            <option value="new">Najnowsze</option>
+          </select>
+        </label>
+      </div>
+      <div class="albums-foot"><p class="small" id="albumsCount" aria-live="polite"></p></div>
+    </div>
+
+    <div class="albums-grid" id="albumsGrid"><p class="small">Wczytuję okładki…</p></div>
+  </main>
+  <footer id="siteFooter"></footer>
+</div>
+
+<dialog class="album-pick" id="albumPick" aria-labelledby="pickTitle">
+  <form method="dialog" class="album-pick-close"><button type="submit" aria-label="Zamknij">×</button></form>
+  <div class="album-pick-body">
+    <img id="pickImg" alt="">
+    <div class="album-pick-info">
+      <p class="small" id="pickKind"></p>
+      <button type="button" class="col-badge col-link" id="pickCol" hidden></button>
+      <h2 id="pickTitle"></h2>
+      <p class="small" id="pickInfo">Twarda oprawa 21 × 28 cm. W edytorze zmienisz napis, kolory, wzór i grafiki.</p>
+      <div class="pages-row">
+        <label for="pickPages">Liczba stron: <strong id="pickPagesNum">30</strong></label>
+        <input id="pickPages" type="range" min="30" max="100" step="2" value="30">
+      </div>
+      <p class="album-pick-price" id="pickPrice"></p>
+      <a class="s-btn s-btn-primary" id="pickStart" href="/edytor">Zacznij album</a>
+    </div>
+  </div>
+</dialog>
+<!-- END:page -->
+<script src="/store/kraje.js"></script>
+<script src="/store/common.js"></script>
+<script src="/store/okazje.js"></script>
+</body>
+</html>

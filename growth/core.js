@@ -12,7 +12,7 @@ export const H = 36e5;
 
 import { readFileSync } from 'fs';
 // Nazwy krajów (PL) – baza świata ze store/kraje.json
-export const COUNTRIES_PL = { ...Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('../store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]])), US: 'USA' };
+export const COUNTRIES_PL = { ...Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('../store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]])), US: 'USA', ZZ: 'Święta i okazje' };
 // Kraje w dopełniaczu – „Album z Włoch”
 export const COUNTRY_GEN = { AL: 'Albanii', AD: 'Andory', AT: 'Austrii', BE: 'Belgii', BA: 'Bośni i Hercegowiny', BG: 'Bułgarii', HR: 'Chorwacji', CY: 'Cypru', ME: 'Czarnogóry', CZ: 'Czech', DK: 'Danii', EE: 'Estonii', FI: 'Finlandii', FR: 'Francji', GR: 'Grecji', ES: 'Hiszpanii', NL: 'Holandii', IE: 'Irlandii', IS: 'Islandii', LT: 'Litwy', LU: 'Luksemburga', LV: 'Łotwy', MK: 'Macedonii Północnej', MT: 'Malty', MC: 'Monako', DE: 'Niemiec', NO: 'Norwegii', PL: 'Polski', PT: 'Portugalii', RO: 'Rumunii', RS: 'Serbii', SK: 'Słowacji', SI: 'Słowenii', CH: 'Szwajcarii', SE: 'Szwecji', TR: 'Turcji', HU: 'Węgier', GB: 'Wielkiej Brytanii', IT: 'Włoch' };
 

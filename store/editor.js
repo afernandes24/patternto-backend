@@ -82,6 +82,10 @@ const coverName = (dest = state.dest, lang = state.lang) => (lang === 'pl' ? COU
 // Miasto / region (np. Seville / Sewilla): duży napis na okładce i grzbiecie; nazwa kraju idzie do podpisu pod nim
 const placeName = () => (state.place ? (state.lang === 'pl' ? state.place.pl : state.place.en) || state.place.en || state.place.pl : '');
 const titleText = () => placeName() || coverName();
+// Święta i okazje: okładki bez kraju (kod ZZ) – napis na okładce wpisuje klient
+COUNTRIES.ZZ = 'Święta i okazje'; COUNTRIES_EN.ZZ = 'Occasion';
+const isOcc = () => !!state && state.dest === 'ZZ';
+const albumLabel = () => (isOcc() ? titleText() : COUNTRIES[state.dest]);
 const COVER_COLORS = ['#F2BCC9', '#CFE0C8', '#F8D5BE', '#CFE4F2', '#E3D3EE', '#F7EBB5', '#F2C4C4', '#E9DCCB'];
 const PALETTE = ['#FFFFFF', '#FBF6EF', '#F6D1DA', '#F2C4C4', '#F8D5BE', '#F7EBB5', '#D3EBD5', '#CFE0C8', '#CFE4F2', '#D6D8F2', '#E3D3EE', '#E9DCCB', '#8A7F7A', '#45332E'];
 // Pełna paleta: 12 odcieni × 5 jasności + szarości
@@ -1229,7 +1233,7 @@ function duplicateSelected() {
 }
 
 function renderElementPanel(body, e) {
-  const titles = { photo: e.graphic || e.useGraphic ? 'Grafika' : 'Zdjęcie', text: e.role === 'year' ? 'Rok' : e.role === 'country' ? 'Nazwa kraju' : 'Tekst', title: 'Nazwa kierunku', shape: `Kształt: ${SHAPES[e.shape]?.name || ''}`, sticker: e.lib === 'okladki' ? 'Grafika' : 'Naklejka' };
+  const titles = { photo: e.graphic || e.useGraphic ? 'Grafika' : 'Zdjęcie', text: e.role === 'year' ? 'Rok' : e.role === 'country' ? 'Nazwa kraju' : 'Tekst', title: isOcc() ? 'Napis' : 'Nazwa kierunku', shape: `Kształt: ${SHAPES[e.shape]?.name || ''}`, sticker: e.lib === 'okladki' ? 'Grafika' : 'Naklejka' };
   body.append(el('div', { class: 'panel-head' },
     el('h2', { text: titles[e.type] }),
     el('button', { type: 'button', class: 'btn btn-small', text: 'Gotowe', onClick: () => { if (editingText) finishTextEdit(); selected = null; cropMode = null; renderStage(); renderPanel(); } })));
@@ -1279,7 +1283,8 @@ function renderElementPanel(body, e) {
       else body.append(group('', el('p', { class: 'note', text: 'Piszesz na stronie. Kliknij obok albo naciśnij Esc, żeby skończyć.' })));
       body.append(group('Czcionka', fontPicker(e.font, (k) => mutate(() => { e.font = k; }))));
     } else {
-      body.append(group('', el('p', { class: 'note', text: `Napis pochodzi z wybranego kierunku (${titleText()}). Możesz zmienić jej czcionkę, kolor, wielkość i położenie.` })));
+      if (isOcc()) body.append(group('Napis', placeEditor()));
+      else body.append(group('', el('p', { class: 'note', text: `Napis pochodzi z wybranego kierunku (${titleText()}). Możesz zmienić jej czcionkę, kolor, wielkość i położenie.` })));
       body.append(group('Czcionka', fontPicker(e.font || 'display', (k) => mutate(() => { e.font = k; fitTitleBox(e); }))));
       body.append(group('', seg([[true, 'WIELKIE LITERY'], [false, 'Zwykłe litery']], e.upper !== false, (k) => mutate(() => { e.upper = k; fitTitleBox(e); }), 'Wielkość liter')));
     }
@@ -1410,7 +1415,7 @@ function patternGrid(c) {
 
 function renderCoverPanel(body) {
   const c = state.cover;
-  body.append(group('', el('p', { class: 'note', text: `Album: ${COUNTRIES[state.dest]}, ${state.pages.length} stron. Kliknij nazwę, rok albo pole na środku, żeby je zmienić.` })));
+  body.append(group('', el('p', { class: 'note', text: `Album: ${albumLabel()}, ${state.pages.length} stron. Kliknij ${isOcc() ? 'napis' : 'nazwę'}, rok albo pole na środku, żeby je zmienić.` })));
   if (c.template) {
     const t = c.elements.find((e) => e.type === 'title'), y = c.elements.find((e) => e.role === 'year');
     body.append(group('Gotowa okładka',
@@ -1418,10 +1423,10 @@ function renderCoverPanel(body) {
       seg([[false, 'Pokaż nazwę i rok'], [true, 'Ukryj nazwę i rok']], !!t?.hidden, (k) => mutate(() => { if (t) t.hidden = k; if (y) y.hidden = k; }), 'Napis na okładce'),
       el('button', { type: 'button', class: 'btn btn-small', text: 'Zamiast tego zaprojektuj własną okładkę', onClick: () => mutate(() => { delete c.template; if (t) t.hidden = false; if (y) y.hidden = false; }, { full: true }) })));
   }
-  body.append(group('Okładka od zera', el('p', { class: 'note', text: 'Jasne tło, wzór, nazwa i rok, a na środku puste pole na zdjęcie albo grafikę. (Cofniesz to strzałką w górnym pasku.)' }),
+  if (!isOcc()) body.append(group('Okładka od zera', el('p', { class: 'note', text: 'Jasne tło, wzór, nazwa i rok, a na środku puste pole na zdjęcie albo grafikę. (Cofniesz to strzałką w górnym pasku.)' }),
     el('button', { type: 'button', class: 'btn btn-small', text: 'Zacznij okładkę od zera', onClick: () => startBlankCover() })));
-  body.append(group('Miasto lub region (opcjonalnie)', placeEditor()));
-  body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
+  body.append(group(isOcc() ? 'Napis na okładce' : 'Miasto lub region (opcjonalnie)', placeEditor()));
+  if (!isOcc()) body.append(group('Napis na okładce', seg([['en', `Angielski (${COUNTRIES_EN[state.dest]})`], ['pl', `Polski (${COUNTRIES[state.dest]})`]], state.lang === 'pl' ? 'pl' : 'en', (k) => setLang(k), 'Język nazwy kraju')));
   body.append(group('Kolor okładki', swatches(c.bg, (v) => mutate(() => { c.bg = v; }), 'Kolor okładki', [...COVER_COLORS, '#FFFFFF', '#45332E'])));
   const cats = PATTERN_CATS.filter(([k]) => media.wzory.some((n) => !patternHidden(n) && patternCat(n) === k));
   if (patternFilter == null) patternFilter = cats[0]?.[0] || 'all';
@@ -1783,7 +1788,7 @@ function openPreview() {
   const body = el('div', { class: 'preview-body' });
   const closeBtn = el('button', { type: 'button', class: 'btn', text: 'Zamknij podgląd' });
   const wrap = el('div', { class: 'preview-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Podgląd albumu' },
-    el('div', { class: 'preview-head' }, el('h2', { text: `Podgląd: ${COUNTRIES[state.dest]}` }), closeBtn), body);
+    el('div', { class: 'preview-head' }, el('h2', { text: `Podgląd: ${albumLabel()}` }), closeBtn), body);
   const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); prevFocus?.focus?.(); };
   const onKey = (ev) => { if (ev.key === 'Escape') close(); };
   closeBtn.addEventListener('click', close);
@@ -1966,7 +1971,7 @@ async function addToCart() {
     modal((box, close) => {
       box.setAttribute('aria-label', 'Dodano do koszyka');
       box.append(el('h2', { text: 'Dodano do koszyka' }),
-        el('p', { text: `Album ${COUNTRIES[state.dest]} ${year}, ${state.pages.length} stron. Jeśli coś jeszcze zmienisz w projekcie, kliknij ponownie „Dodaj do koszyka”, żeby zamówić nową wersję.` }),
+        el('p', { text: `Album ${albumLabel()} ${year}, ${state.pages.length} stron. Jeśli coś jeszcze zmienisz w projekcie, kliknij ponownie „Dodaj do koszyka”, żeby zamówić nową wersję.` }),
         el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', text: 'Wróć do edycji', onClick: close }),
           el('a', { class: 'btn btn-primary', href: '/koszyk', text: 'Przejdź do koszyka' })));
     });
@@ -1983,7 +1988,7 @@ async function addToCart() {
 
 // ── Nagłówek, klawiatura, start ──────────────────────────────────────────────
 function updateHeader() {
-  $('#albumTitle').textContent = `Album: ${COUNTRIES[state.dest]}`;
+  $('#albumTitle').textContent = `Album: ${albumLabel()}`;
   $('#albumInfo').textContent = `${state.pages.length} stron, twarda oprawa 21 × 28 cm`;
 }
 
@@ -2025,8 +2030,8 @@ function boot() {
 
 // Dopasowuje szerokość nazwy kraju na okładce do tekstu, żeby rok stał równo pod jej końcem
 // Dopasuj pole tytułu do szerokości napisu (dla wybranej czcionki); środek pola zostaje w miejscu
-function measureTitle(t) {
-  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: fontOf(t.font || 'display').css, fontWeight: String(fontOf(t.font || 'display').weight), fontSize: mm(t.size), textTransform: t.upper !== false ? 'uppercase' : '', lineHeight: '1.1' }, text: titleText() });
+function measureTitle(t, txt = titleText()) {
+  const probe = el('span', { style: { position: 'fixed', left: '-9999px', top: '0', whiteSpace: 'nowrap', fontFamily: fontOf(t.font || 'display').css, fontWeight: String(fontOf(t.font || 'display').weight), fontSize: mm(t.size), textTransform: t.upper !== false ? 'uppercase' : '', lineHeight: '1.1' }, text: txt });
   document.body.append(probe);
   const w = probe.getBoundingClientRect().width / MM_PX;
   probe.remove();
@@ -2036,11 +2041,24 @@ function fitTitleBox(t, center = false) {
   const y = state.cover.elements.find((e) => e.role === 'year');
   const g = coverGeom(state.pages.length);
   const w = measureTitle(t);
-  const maxW = g.visW - 24;
+  // wrapW: napis w kilku wierszach łamie się na szerokości z projektu (np. BIRTHDAY / PARTY)
+  const maxW = t.wrapW ? Math.min(g.visW - 24, t.wrapW) : g.visW - 24;
   const cx = center ? g.frontX + g.visW / 2 : t.x + t.w / 2;
-  t.w = r1(Math.min(maxW, w + 2));
+  let lines = w + 2 > maxW ? Math.ceil((w + 2) / maxW) : 1;
+  if (t.wrapW) {
+    // łamanie po słowach jak w przeglądarce; za dużo wierszy (np. długie imię) → mniejsza czcionka
+    const words = titleText().split(/\s+/).filter(Boolean);
+    const wrap = () => {
+      let n = 1, cur = '';
+      for (const wd of words) { const tryS = cur ? `${cur} ${wd}` : wd; if (cur && measureTitle(t, tryS) + 2 > maxW) { n++; cur = wd; } else cur = tryS; }
+      return n;
+    };
+    const most = t.maxLines || 2;
+    lines = wrap();
+    while ((lines > most || words.some((wd) => measureTitle(t, wd) + 2 > maxW)) && t.size > 8) { t.size = r1(t.size * 0.93); lines = wrap(); }
+    t.w = r1(Math.min(maxW, measureTitle(t) + 2));
+  } else t.w = r1(Math.min(maxW, w + 2));
   t.x = r1(cx - t.w / 2);
-  const lines = w + 2 > maxW ? Math.ceil((w + 2) / maxW) : 1;
   t.h = r1(t.size * 1.25 * lines);
   if (y) { y.x = t.x; y.w = t.w; if (y.y >= t.y) y.y = r1(t.y + t.h + 1); }   // rok nad nazwą zostaje tam, gdzie był
   const cl = state.cover.elements.find((e) => e.role === 'country');
@@ -2249,8 +2267,14 @@ function ensureCountryLine() {
 }
 function setPlace(name) {
   const v = String(name || '').trim().slice(0, 40);
+  if (isOcc() && !v) { renderPanel(); return; }   // okazja zawsze ma napis
   mutate(() => {
-    if (v) { state.place = { en: v, pl: v }; ensureCountryLine(); }
+    if (v && isOcc()) {
+      state.place = { en: v, pl: v };
+      const tt = state.cover.elements.find((e) => e.type === 'title');
+      if (tt?.wrapW) { tt.baseSize = tt.baseSize || tt.size; tt.size = tt.baseSize; }   // po skróceniu napisu wraca pierwotna wielkość
+    }
+    else if (v) { state.place = { en: v, pl: v }; ensureCountryLine(); }
     else { delete state.place; state.cover.elements = state.cover.elements.filter((e) => e.role !== 'country'); }
     const t = state.cover.elements.find((e) => e.type === 'title');
     if (t) { shrinkTitleToFront(t); fitTitleBox(t, false); }
@@ -2264,6 +2288,11 @@ function shrinkTitleToFront(t) {
   if (w + 3 > maxW) t.size = Math.floor(t.size * (maxW - 3) / w * 10) / 10;
 }
 function placeEditor() {
+  if (isOcc()) {
+    const inp = el('input', { class: 'field', maxlength: '40', placeholder: 'np. Zosia, 30. urodziny Kasi', value: placeName() });
+    inp.addEventListener('change', () => setPlace(inp.value));
+    return el('div', { style: { display: 'grid', gap: '8px' } }, el('p', { class: 'note', text: 'Wpisz własny napis, np. imię, datę albo „Girls trip 2026”. Możesz też kliknąć napis na okładce.' }), inp);
+  }
   const inp = el('input', { class: 'field', maxlength: '40', placeholder: 'np. Sewilla, Kreta, Majorka', value: state.place ? placeName() : '' });
   inp.addEventListener('change', () => setPlace(inp.value));
   return el('div', { style: { display: 'grid', gap: '8px' } },

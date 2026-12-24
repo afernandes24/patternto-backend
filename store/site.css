@@ -790,3 +790,10 @@ a.col-card { text-decoration: none; }
 .trust { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); }
 .trust li { display: flex; align-items: center; gap: 8px; }
 .trust svg { flex: none; color: var(--accent-deep); }
+/* Strona główna: link do działu Święta i okazje */
+.occ-link { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-radius: 18px; background: #fff; border: 1px solid var(--line-2); box-shadow: var(--shadow); text-decoration: none; color: var(--ink); transition: transform .2s; }
+.occ-link:hover { transform: translateY(-2px); }
+.occ-link strong { display: block; font-size: 18px; margin-bottom: 2px; }
+.occ-link span:first-child { color: var(--ink-2); font-size: 14px; }
+.occ-go { flex: none; font-weight: 700; color: #C9627D; }
+@media (max-width: 600px) { .occ-link { flex-direction: column; align-items: flex-start; } }
