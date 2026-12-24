@@ -2059,10 +2059,20 @@ function fitTitleBox(t, center = false) {
     t.w = r1(Math.min(maxW, measureTitle(t) + 2));
   } else t.w = r1(Math.min(maxW, w + 2));
   t.x = r1(cx - t.w / 2);
+  const oldBottom = t.y + t.h;
   t.h = r1(t.size * 1.25 * lines);
   if (y) { y.x = t.x; y.w = t.w; if (y.y >= t.y) y.y = r1(t.y + t.h + 1); }   // rok nad nazwą zostaje tam, gdzie był
   const cl = state.cover.elements.find((e) => e.role === 'country');
-  if (cl) { cl.x = t.x; cl.w = t.w; }
+  // podpis z krajem idzie za nazwą: gdy nazwa się zmniejszy (np. dłuższa po polsku), podpis podjeżdża bliżej
+  if (cl) {
+    cl.x = t.x; cl.w = t.w;
+    if (cl.y > t.y) cl.y = r1(cl.y + (t.y + t.h - oldBottom));
+    // długa nazwa kraju (np. Zjednoczone Emiraty Arabskie) – mniejsza, żeby zmieściła się w jednym wierszu
+    cl.baseSize = cl.baseSize || cl.size;
+    cl.size = cl.baseSize;
+    const cw = measureTitle({ font: cl.font || 'display', size: cl.size, upper: cl.upper }, coverName());
+    if (cw + 2 > cl.w) cl.size = Math.floor(cl.size * (cl.w - 2) / cw * 10) / 10;
+  }
 }
 function fitCoverTitle() {
   const t = state.cover.elements.find((e) => e.type === 'title');

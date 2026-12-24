@@ -3,9 +3,9 @@
 'use strict';
 const { COLLECTIONS = {}, COUNTRIES, COUNTRIES_EN, coverName, esc, price, formatPrice, norm } = window.PT;
 const $ = (s) => document.querySelector(s);
-const st = { col: '', q: '', kind: 'all', sort: 'az', lang: 'en', list: [], pick: null, pages: 30 };
-try { const s = JSON.parse(localStorage.getItem('pt-albumy') || '{}'); if (s.lang === 'pl') st.lang = 'pl'; if (s.pages) st.pages = s.pages; } catch {}
-const keep = () => { try { localStorage.setItem('pt-albumy', JSON.stringify({ lang: st.lang, pages: st.pages })); } catch {} };
+const st = { col: '', q: '', kind: 'all', sort: 'az', lang: 'pl', list: [], pick: null, pages: 30 };
+try { const s = JSON.parse(localStorage.getItem('pt-albumy') || '{}'); if (s.lang === 'en' && s.langPicked) st.lang = 'en'; if (s.pages) st.pages = s.pages; } catch {}
+const keep = () => { try { localStorage.setItem('pt-albumy', JSON.stringify({ lang: st.lang, langPicked: true, pages: st.pages })); } catch {} };
 const fold = (s) => (norm ? norm(s) : String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l'));
 
 // Nazwa na karcie: miasto/region albo kraj – zawsze po polsku (język napisu na okładce widać na samej okładce)
