@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/store/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/store/img/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/store/img/apple-touch-icon.png">
+<meta name="theme-color" content="#EADFD5">
+<title>Kolekcje okładek – PatternTo</title>
+<meta name="description" content="Wszystkie gotowe okładki albumów ze zdjęciami z podróży: kraje i miasta Europy. Wybierz okładkę, liczbę stron i zacznij swój album.">
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body" data-mode="kolekcje">
+<!-- START:page -->
+<div class="site">
+  <header id="siteHeader"></header>
+  <main class="wrap page albums-page">
+    <div class="stamp-deco" data-stamp="Kolekcje|PatternTo"></div>
+    <h1>Kolekcje</h1>
+
+    <section class="collections" id="collections" aria-labelledby="colHead" hidden>
+      <h2 id="colHead" class="sr-only">Kolekcje</h2>
+      <p class="small">Serie okładek w jednym stylu – ładnie wyglądają razem na półce. <strong class="col-deal">2 albumy z jednej kolekcji −10%, 3 i więcej −15%</strong> – rabat naliczy się sam w koszyku.</p>
+      <div class="col-row" id="colRow"></div>
+    </section>
+    <div class="albums-bar" role="search">
+      <label class="albums-search">
+        <span class="sr-only">Szukaj kraju lub miasta</span>
+        <input id="albumsQ" type="search" placeholder="Szukaj kraju lub miasta, np. Hiszpania, Lizbona…" autocomplete="off">
+      </label>
+      <div class="albums-tools">
+        <div class="chips" role="group" aria-label="Rodzaj okładki" id="albumsKind">
+          <button type="button" class="chip" data-kind="all" aria-pressed="true">Wszystkie</button>
+          <button type="button" class="chip" data-kind="country" aria-pressed="false">Kraje</button>
+          <button type="button" class="chip" data-kind="city" aria-pressed="false">Miasta i regiony</button>
+        </div>
+        <label class="albums-sort">Sortuj
+          <select id="albumsSort">
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+            <option value="new">Najnowsze</option>
+          </select>
+        </label>
+        <div class="chips lang-pick" role="group" aria-label="Napis na okładce" id="albumsLang">
+          <button type="button" class="chip" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="chip" data-lang="pl" aria-pressed="true">PL</button>
+        </div>
+      </div>
+      <div class="albums-foot"><p class="small" id="albumsCount" aria-live="polite"></p>
+        <button type="button" class="s-btn own-btn" id="ownStart">Okładka od zera</button></div>
+    </div>
+
+    <div class="col-banner" id="colBanner" hidden></div>
+    <div class="albums-grid" id="albumsGrid"><p class="small">Wczytuję okładki…</p></div>
+  </main>
+  <footer id="siteFooter"></footer>
+</div>
+
+<dialog class="album-pick" id="albumPick" aria-labelledby="pickTitle">
+  <form method="dialog" class="album-pick-close"><button type="submit" aria-label="Zamknij">×</button></form>
+  <div class="album-pick-body">
+    <img id="pickImg" alt="">
+    <div class="album-pick-info">
+      <p class="small" id="pickKind"></p>
+      <button type="button" class="col-badge col-link" id="pickCol" hidden></button>
+      <h2 id="pickTitle"></h2>
+      <label class="pick-country" id="pickCountryRow" hidden>Kraj albumu <select id="pickCountry"></select></label>
+      <label class="pick-country" id="pickPlaceRow" hidden><span>Miasto lub region <span class="small">(opcjonalnie)</span></span> <input id="pickPlace" type="text" maxlength="40" placeholder="np. Kreta, Sewilla, Zakopane" autocomplete="off"></label>
+      <p class="small" id="pickInfo">Twarda oprawa 21 × 28 cm. W edytorze zmienisz napis, kolory, wzór i grafiki.</p>
+      <div class="pages-row">
+        <label for="pickPages">Liczba stron: <strong id="pickPagesNum">30</strong></label>
+        <input id="pickPages" type="range" min="30" max="100" step="2" value="30">
+      </div>
+      <p class="album-pick-price" id="pickPrice"></p>
+      <a class="s-btn s-btn-primary" id="pickStart" href="/edytor">Zacznij album</a>
+    </div>
+  </div>
+</dialog>
+<!-- END:page -->
+<script src="/store/kraje.js"></script>
+<script src="/store/common.js"></script>
+<script src="/store/albumy.js"></script>
+</body>
+</html>

@@ -3,6 +3,9 @@
 'use strict';
 const { COLLECTIONS = {}, COUNTRIES, COUNTRIES_EN, coverName, esc, price, formatPrice, norm } = window.PT;
 const $ = (s) => document.querySelector(s);
+// Ta sama strona służy też jako „Kolekcje” (/kolekcje): kafelki kolekcji, a po wyborze okładki z tej serii
+const KOL = document.body.dataset.mode === 'kolekcje';
+if (!KOL && new URLSearchParams(location.search).get('kolekcja')) location.replace(`/kolekcje${location.search}`);
 const st = { col: '', q: '', kind: 'all', sort: 'az', lang: 'pl', list: [], pick: null, pages: 30 };
 try { const s = JSON.parse(localStorage.getItem('pt-albumy') || '{}'); if (s.lang === 'en' && s.langPicked) st.lang = 'en'; if (s.pages) st.pages = s.pages; } catch {}
 const keep = () => { try { localStorage.setItem('pt-albumy', JSON.stringify({ lang: st.lang, langPicked: true, pages: st.pages })); } catch {} };
@@ -37,14 +40,15 @@ function render() {
     </button>`).join('') : `<p class="small">Nic nie znaleźliśmy dla „${esc(st.q)}”. Spróbuj nazwy kraju albo <a href="/">zaprojektuj własną okładkę</a>.</p>`;
   document.querySelectorAll('#albumsKind [data-kind]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === st.kind)));
   renderCollections();
+  if (KOL) { const show = !!st.col; document.querySelector('.albums-bar').hidden = !show; $('#albumsGrid').hidden = !show; }
   document.querySelectorAll('#albumsLang [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === st.lang)));
 }
 
 // Kafelki kolekcji nad listą: nazwa, opis, liczba okładek i trzy okładki obok siebie
 function renderCollections() {
+  if (!KOL) { $('#collections').hidden = true; return; }
   const groups = Object.keys(COLLECTIONS).map((k) => [k, st.list.filter((c) => c.collection === k)]).filter(([, l]) => l.length);
   $('#collections').hidden = !groups.length;
-  if (location.hash === '#kolekcje' && groups.length && !renderCollections.done) { renderCollections.done = true; requestAnimationFrame(() => $('#collections').scrollIntoView({ block: 'start' })); }
   $('#colRow').innerHTML = groups.map(([k, l]) => `
     <button type="button" class="col-card" data-col="${k}" aria-pressed="${st.col === k}">
       <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc((st.lang === 'pl' ? c.urlPl || c.url : c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
@@ -53,7 +57,7 @@ function renderCollections() {
     </button>`).join('');
   const b = $('#colBanner');
   b.hidden = !st.col;
-  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong></span><span class="small">2 albumy z tej kolekcji −10%, 3 i więcej −15%</span><button type="button" class="s-btn" id="colAll">Pokaż wszystkie okładki</button>`;
+  if (st.col) b.innerHTML = `<span>Kolekcja <strong>${esc(COLLECTIONS[st.col].name)}</strong></span><span class="small">2 albumy z tej kolekcji −10%, 3 i więcej −15%</span><button type="button" class="s-btn" id="colAll">Wszystkie kolekcje</button>`;
 }
 function setCol(k) {
   st.col = st.col === k ? '' : k;
@@ -103,7 +107,7 @@ $('#albumsGrid').addEventListener('click', (e) => {
 });
 $('#ownStart').addEventListener('click', () => { st.pick = { id: '__own' }; renderPick(); $('#albumPick').showModal(); });
 $('#albumPick').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('#pickCol').addEventListener('click', (e) => { $('#albumPick').close(); st.col = ''; setCol(e.currentTarget.dataset.col); });
+$('#pickCol').addEventListener('click', (e) => { if (!KOL) { location.href = `/kolekcje?kolekcja=${encodeURIComponent(e.currentTarget.dataset.col)}`; return; } $('#albumPick').close(); st.col = ''; setCol(e.currentTarget.dataset.col); });
 // Lista krajów do okładki od zera (po polsku, alfabetycznie)
 $('#pickCountry').innerHTML = Object.entries(COUNTRIES).sort((a, b) => a[1].localeCompare(b[1], 'pl')).map(([k, v]) => `<option value="${k}"${k === 'GR' ? ' selected' : ''}>${esc(v)}</option>`).join('');
 $('#pickCountry').addEventListener('change', renderPick);

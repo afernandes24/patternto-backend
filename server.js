@@ -134,6 +134,7 @@ PAGES['/auth/callback'] = 'auth.html';
 PAGES['/okladka'] = 'okladka.html';
 PAGES['/albumy'] = 'albumy.html';
 PAGES['/swieta-i-okazje'] = 'okazje.html';
+PAGES['/kolekcje'] = 'kolekcje.html';
 PAGES['/zamowienie/dziekujemy'] = 'dziekujemy.html';
 app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(STORE_DIR, 'img', 'favicon-32.png'), { maxAge: '7d' }));
 app.get('/wiadomosc/:token', (_req, res) => res.sendFile(path.join(STORE_DIR, 'wiadomosc.html')));

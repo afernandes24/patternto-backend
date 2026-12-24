@@ -352,7 +352,7 @@ async function showReady() {
   // Okładka z kolekcji: link do całej serii na stronie Albumy
   const col = c.collection && window.PT.COLLECTIONS?.[c.collection];
   $('#bookCol').hidden = !col;
-  if (col) { $('#bookCol').innerHTML = `Kolekcja ${window.PT.esc(col.name)}<span class="col-more"> – zobacz całą serię</span> →`; $('#bookCol').href = `/albumy?kolekcja=${c.collection}`; }
+  if (col) { $('#bookCol').innerHTML = `Kolekcja ${window.PT.esc(col.name)}<span class="col-more"> – zobacz całą serię</span> →`; $('#bookCol').href = `/kolekcje?kolekcja=${c.collection}`; }
   // Makieta 3D (książka pod kątem, widać grzbiet), a jeśli jej nie ma – płaski podgląd przodu
   const mock = st.lang === 'pl' ? (c.mockupPl || c.mockup) : c.mockup;
   img.src = mock || (st.lang === 'pl' ? (c.urlPl || c.url) : c.url); img.hidden = false;
@@ -400,7 +400,7 @@ window.PT.updateCartBadge();
     const groups = Object.keys(C).map((k) => [k, list.filter((c) => c.collection === k)]).filter(([, l]) => l.length);
     if (!groups.length) return;
     box.innerHTML = groups.map(([k, l]) => `
-      <a class="col-card" href="/albumy?kolekcja=${k}">
+      <a class="col-card" href="/kolekcje?kolekcja=${k}">
         <span class="col-imgs">${l.slice(0, 3).map((c) => `<img src="${esc(String(c.url).replace('/assets/gotowe-okladki/', '/assets/min/gotowe-okladki/s/'))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
         <strong>${esc(C[k].name)}</strong>
         <span class="small">${l.length} ${l.length < 5 ? 'okładki' : 'okładek'}</span>

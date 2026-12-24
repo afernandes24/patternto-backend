@@ -816,3 +816,4 @@ a.col-card { text-decoration: none; }
   .s-drop-menu a:hover, .s-drop-menu a[aria-current="page"] { background: none; }
 }
 #collections { scroll-margin-top: 96px; }
+.albums-bar[hidden], .albums-grid[hidden], #albumsGrid[hidden] { display: none !important; }

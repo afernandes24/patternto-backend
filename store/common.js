@@ -51,7 +51,7 @@ const norm = (x) => x.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── Nagłówek i stopka (te same na każdej stronie) ────────────────────────────
-const NAV = [['Albumy', [['/albumy', 'Podróże'], ['/swieta-i-okazje', 'Święta i okazje'], ['/albumy#kolekcje', 'Kolekcje']]], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
+const NAV = [['Albumy', [['/albumy', 'Podróże'], ['/swieta-i-okazje', 'Święta i okazje'], ['/kolekcje', 'Kolekcje']]], ['/jak-to-dziala', 'Jak to działa'], ['/o-nas', 'O nas'], ['/faq', 'FAQ'], ['/kontakt', 'Kontakt']];
 const LEGAL_LINKS = [
   ['/regulamin', 'Regulamin'], ['/polityka-prywatnosci', 'Polityka prywatności'], ['/polityka-cookies', 'Polityka cookies'],
   ['/zwroty-i-reklamacje', 'Zwroty i reklamacje'], ['/dostawa', 'Dostawa'], ['/nota-prawna', 'Nota prawna'],

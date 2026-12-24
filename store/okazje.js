@@ -68,7 +68,7 @@ $('#albumsGrid').addEventListener('click', (e) => {
   $('#albumPick').showModal();
 });
 $('#albumPick').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
-$('#pickCol').addEventListener('click', (e) => { location.href = `/albumy?kolekcja=${encodeURIComponent(e.currentTarget.dataset.col)}`; });
+$('#pickCol').addEventListener('click', (e) => { location.href = `/kolekcje?kolekcja=${encodeURIComponent(e.currentTarget.dataset.col)}`; });
 $('#pickPages').addEventListener('input', (e) => { st.pages = parseInt(e.target.value, 10); keep(); renderPick(); });
 $('#albumsQ').addEventListener('input', (e) => { st.q = e.target.value; render(); });
 $('#albumsSort').addEventListener('change', (e) => { st.sort = e.target.value; render(); });
