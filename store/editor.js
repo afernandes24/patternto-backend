@@ -19,7 +19,8 @@
 const PAGE_W = 216;
 const PAGE_H = 286;
 const COVER_H = 326;
-const COVER_WRAP = 20;          // zawinięcie okładki na każdej krawędzi (mm)
+const COVER_WRAP = 20;
+const YEAR_SIZE = 20;            // rozmiar roku na gotowych okładkach          // zawinięcie okładki na każdej krawędzi (mm)
 const MIN_PAGES = 30; // minimum Gelato dla twardej oprawy
 const MAX_PAGES = 100;
 const ENDPAPER_PAGES = 1;       // puste wyklejki na początku i na końcu PDF – zgodnie ze specyfikacją Gelato (okładka, wyklejka, środek, wyklejka)
@@ -2189,7 +2190,8 @@ async function applyReadyCover(id) {
         // Nazwa kraju zostaje na swoim miejscu; gdy nad nią mało miejsca, rok jest mniejszy.
         // (Anton: górna krawędź liter ≈ 0,11 rozmiaru od góry pola; DM Serif: linia bazowa ≈ 0,90, wysokość cyfr ≈ 0,68.)
         const T = tt.size, minTop = COVER_WRAP + 6;
-        const ys = r1(Math.max(T * 0.25, Math.min(T * 0.5, (tt.y + 0.01 * T - minTop) / 0.68)));
+        // Rok ma na każdej okładce ten sam rozmiar; gdy nad nazwą za mało miejsca, mniejszy (ale nigdy nie wchodzi na zawinięcie)
+        const ys = r1(Math.max(10, Math.min(YEAR_SIZE, (tt.y + 0.01 * T - minTop) / 0.68)));
         state.cover.elements.push(makeEl({ type: 'text', role: 'year', text: String(new Date().getFullYear()), x: tt.x, y: r1(tt.y + 0.01 * T - 0.9 * ys), w: tt.w, h: r1(ys * 1.15), size: ys, font: 'dmserif', align: 'center', color: tt.color }));
       }
       if (tt) {
