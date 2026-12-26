@@ -241,22 +241,38 @@ async function decodeImage(file) {
 }
 async function processFile(file) {
   const bmp = await decodeImage(file);
-  const resize = async (max, q) => {
-    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const w = Math.round(bmp.width * s), h = Math.round(bmp.height * s);
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
-    return { blob, w, h };
+  // Najpierw duża wersja (do druku), potem podgląd liczony z niej – mniej pracy niż dwa razy z oryginału
+  const draw = (src, sw, sh, max) => {
+    const s = Math.min(1, max / Math.max(sw, sh));
+    const w = Math.round(sw * s), h = Math.round(sh * s);
+    const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, 0, 0, w, h);
+    return { c, w, h };
   };
-  const full = await resize(3000, 0.9);
-  const view = await resize(1200, 0.82);
-  bmp.close?.();
+  const enc = (c, q) => (c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: q }) : new Promise((r) => c.toBlob(r, 'image/jpeg', q)));
+  // Zwykły JPG z aparatu/telefonu (do ~4100 px, do 12 MB) zapisujemy bez przeliczania – to najwolniejszy krok.
+  // Do druku i tak idzie wersja max 3000 px (zmniejszana dopiero przy robieniu PDF).
+  const keepOriginal = /^image\/jpe?g$/i.test(file.type) && file.size <= 12e6 && Math.max(bmp.width, bmp.height) <= 4100;
+  const s3 = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+  const W = Math.round(bmp.width * s3), H = Math.round(bmp.height * s3);
+  let fullBlob, V;
+  if (keepOriginal) {
+    V = draw(bmp, bmp.width, bmp.height, 1200);
+    bmp.close?.();
+    fullBlob = file;
+  } else {
+    const F = draw(bmp, bmp.width, bmp.height, 3000);
+    bmp.close?.();
+    V = draw(F.c, F.w, F.h, 1200);
+    fullBlob = await enc(F.c, 0.9);
+  }
+  const viewBlob = await enc(V.c, 0.82);
   const id = uid();
-  await db.put(id, { full: full.blob, view: view.blob });
-  viewUrls.set(id, URL.createObjectURL(view.blob));
-  return { id, w: full.w, h: full.h, name: file.name };
+  await db.put(id, { full: fullBlob, view: viewBlob });
+  viewUrls.set(id, URL.createObjectURL(viewBlob));
+  return { id, w: W, h: H, name: file.name };
 }
 
 // ── Pliki sklepu: naklejki, wzory, grafiki okładki ───────────────────────────
@@ -1661,19 +1677,36 @@ function renderExtras() {
 async function uploadFiles(files, onProgress) {
   const status = $('#uploadStatus');
   const added = [];
-  let i = 0;
-  for (const f of files) {
-    status.textContent = `Przetwarzam ${++i} z ${files.length}…`;
-    onProgress?.(i, files.length);
-    try { added.push(await processFile(f)); } catch (err) {
-      console.error(err);
-      toast(`Nie udało się wczytać pliku ${f.name}. Spróbuj zapisać go jako JPG.`);
+  if (!files.length) return added;
+  const before = JSON.stringify(state);
+  // Kilka zdjęć naraz (szybciej), a w zasobniku pojawiają się od razu, w kolejności wyboru
+  const slots = new Array(files.length);
+  let next = 0, done = 0, flushed = 0, trayTimer = null;
+  const flush = () => {
+    while (flushed < slots.length && slots[flushed] !== undefined) {
+      if (slots[flushed]) { added.push(slots[flushed]); state.photos.push(slots[flushed]); }
+      flushed++;
     }
-  }
+    clearTimeout(trayTimer); trayTimer = setTimeout(renderTray, 120);
+  };
+  const workers = Math.min(files.length, /iPhone|iPad|Android/i.test(navigator.userAgent) ? 2 : 3);
+  status.textContent = `Wczytuję 0 z ${files.length}…`;
+  await Promise.all(Array.from({ length: workers }, async () => {
+    while (next < files.length) {
+      const k = next++; const f = files[k];
+      try { slots[k] = await processFile(f); } catch (err) {
+        console.error(err); slots[k] = null;
+        toast(`Nie udało się wczytać pliku ${f.name}. Spróbuj zapisać go jako JPG.`);
+      }
+      done++;
+      status.textContent = `Wczytuję ${done} z ${files.length}…`;
+      onProgress?.(done, files.length);
+      flush();
+    }
+  }));
+  clearTimeout(trayTimer);
   status.textContent = added.length ? `Dodano ${added.length} zdj.` : '';
   if (added.length) {
-    const before = JSON.stringify(state);
-    state.photos.push(...added);
     pushUndo(before);
     save();
     renderTray();
@@ -1818,7 +1851,7 @@ function openPreview() {
 // ── PDF do druku ─────────────────────────────────────────────────────────────
 async function cropForPrint(e, cache) {
   const pl = placement(e);
-  if (!cache.has(e.photo)) cache.set(e.photo, await createImageBitmap((await db.get(e.photo)).full));
+  if (!cache.has(e.photo)) cache.set(e.photo, await createImageBitmap((await db.get(e.photo)).full, { imageOrientation: 'from-image' }));
   const bmp = cache.get(e.photo);
   const f = bmp.width / pl.meta.w;
   const sx = (-pl.left / pl.s) * f, sy = (-pl.top / pl.s) * f, sw = (e.w / pl.s) * f, sh = (e.h / pl.s) * f;
