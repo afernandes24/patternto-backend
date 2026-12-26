@@ -427,6 +427,99 @@ export function shopApi({ dataDir, assetsDir }) {
     const lekko = req.query.lekko === '1';
     res.set('Cache-Control', 'no-store').json(list.map((c) => { const o = pub(c); if (lekko) { delete o.design; delete o.geom; } return o; }));
   });
+  // ── Strony kierunków dla Google: /album/grecja, /album/barcelona … ─────────
+  // Treść renderuje serwer (wyszukiwarki widzą okładki i opis bez JavaScriptu).
+  const KRAJE_PL = (() => { try { return Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('./store/kraje.json', import.meta.url)))).map(([k, v]) => [k, v[0]])); } catch { return {}; } })();
+  const slugify = (t) => String(t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const h = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function destinations() {
+    const list = (await readReady()).filter((c) => !c.deleted && c.active !== false && c.country !== 'ZZ' && KRAJE_PL[c.country]).sort((x, y) => (x.order || 0) - (y.order || 0));
+    const map = new Map();
+    for (const c of list) {
+      const ck = slugify(KRAJE_PL[c.country]);
+      if (!map.has(ck)) map.set(ck, { slug: ck, name: KRAJE_PL[c.country], country: c.country, covers: [], places: new Map() });
+      map.get(ck).covers.push(c);
+      if (c.place?.pl) {
+        const pk = slugify(c.place.pl);
+        map.get(ck).places.set(pk, c.place.pl);
+        if (pk !== ck) {
+          if (!map.has(pk)) map.set(pk, { slug: pk, name: c.place.pl, country: c.country, parent: ck, covers: [], places: new Map() });
+          if (map.get(pk).parent) map.get(pk).covers.push(c);
+        }
+      }
+    }
+    return map;
+  }
+  r.get('/album/:slug', async (req, res, next) => {
+    const map = await destinations();
+    const d = map.get(String(req.params.slug));
+    if (!d) return next();
+    const pr = await getPrices().catch(() => DEFAULT_PRICES);
+    const from = `${String(Math.round((pr.basePLN ?? 139) * 100) / 100).replace('.', ',')} zł`;
+    const base = siteUrl() || `https://${req.get('host')}`;
+    const n = d.covers.length;
+    const nWord = n === 1 ? 'gotowa okładka' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'gotowe okładki' : 'gotowych okładek';
+    const parent = d.parent ? map.get(d.parent) : null;
+    const cards = d.covers.map((c) => {
+      const m = mockups(c);
+      const img = m.flatPl || m.flat || gUrl(c.filePl || c.file);
+      const label = c.place?.pl || KRAJE_PL[c.country];
+      return `<a class="album-card" href="/edytor?kraj=${c.country}&amp;strony=30&amp;okladka=${encodeURIComponent(c.id)}&amp;jezyk=pl"><span class="album-img"><img src="${h(img)}" alt="Okładka albumu ${h(label)}" loading="lazy" decoding="async"></span><strong>${h(label)}</strong></a>`;
+    }).join('');
+    const places = [...d.places].filter(([k]) => k !== d.slug && map.has(k));
+    const title = `${d.name} – album ze zdjęciami z podróży | PatternTo`;
+    const desc = `Album ze zdjęciami z podróży: ${d.name}. ${n} ${nWord} z nazwą miejsca i rokiem. Twarda oprawa 21 × 28 cm, od ${from}, darmowa dostawa.`;
+    const ld = { '@context': 'https://schema.org', '@type': 'Product', name: `Album ze zdjęciami – ${d.name}`, description: desc, brand: { '@type': 'Brand', name: 'PatternTo' }, image: d.covers.slice(0, 3).map((c) => base + gUrl(c.filePl || c.file)), offers: { '@type': 'Offer', priceCurrency: 'PLN', price: String(pr.basePLN ?? 139), availability: 'https://schema.org/InStock', url: `${base}/album/${d.slug}` } };
+    res.set('Cache-Control', 'no-cache').type('html').send(`<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/store/img/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/store/img/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/store/img/apple-touch-icon.png">
+<meta name="theme-color" content="#EADFD5">
+<title>${h(title)}</title>
+<meta name="description" content="${h(desc)}">
+<link rel="canonical" href="${h(`${base}/album/${d.slug}`)}">
+<meta property="og:title" content="${h(title)}">
+<meta property="og:description" content="${h(desc)}">
+<meta property="og:image" content="${h(base + gUrl(d.covers[0].filePl || d.covers[0].file))}">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<link rel="stylesheet" href="/store/fonts.css">
+<link rel="stylesheet" href="/store/site.css">
+</head>
+<body class="site-body">
+<div class="site">
+  <header id="siteHeader"></header>
+  <main class="wrap page albums-page dest-page">
+    <nav class="dest-crumbs" aria-label="Okruszki"><a href="/albumy">Podróże</a>${parent ? ` › <a href="/album/${h(parent.slug)}">${h(parent.name)}</a>` : ''} › <span>${h(d.name)}</span></nav>
+    <p class="dest-kicker">Album ze zdjęciami z podróży</p>
+    <h1>${h(d.name)}</h1>
+    <p class="lead">Wybierz okładkę, dodaj zdjęcia z wyjazdu i zamów album w twardej oprawie. Napis, kolory i grafikę zmienisz w edytorze.</p>
+    <ul class="dest-facts"><li>Twarda oprawa 21 × 28 cm</li><li>Od 30 do 100 stron</li><li>Od ${h(from)}, dostawa gratis</li><li>Zwykle 5–7 dni roboczych</li></ul>
+    ${places.length ? `<p class="dest-places"><span>Miasta i regiony:</span> ${places.map(([k, v]) => `<a class="chip" href="/album/${h(k)}">${h(v)}</a>`).join(' ')}</p>` : ''}
+    <h2 class="dest-h2">${n} ${nWord}</h2>
+    <div class="albums-grid">${cards}</div>
+    <p class="dest-more">Nie ma tu Twojego miejsca? <a href="/albumy">Zobacz wszystkie okładki</a> albo zrób okładkę od zera.</p>
+  </main>
+  <footer id="siteFooter"></footer>
+</div>
+<script src="/store/kraje.js"></script>
+<script src="/store/common.js"></script>
+</body>
+</html>`);
+  });
+  r.get('/sitemap.xml', async (req, res) => {
+    const base = (process.env.PUBLIC_BASE_URL || `https://${req.get('host')}`).replace(/\/$/, '');
+    const pages = ['/', '/albumy', '/kolekcje', '/swieta-i-okazje', '/jak-to-dziala', '/o-nas', '/faq', '/kontakt', '/dostawa', '/regulamin', '/polityka-prywatnosci', '/zwroty-i-reklamacje'];
+    const dest = [...(await destinations()).keys()].map((k) => `/album/${k}`);
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...pages, ...dest].map((u) => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
+  });
+  r.get('/api/kierunki', async (_req, res) => {
+    const map = await destinations();
+    res.json([...map.values()].map((d) => ({ slug: d.slug, name: d.name, n: d.covers.length, parent: d.parent || null })));
+  });
   a.get('/gotowe-okladki', async (_req, res) => res.json((await readReady()).filter((c) => !c.deleted).map((c) => ({ ...pub(c), active: c.active !== false }))));
   a.post('/gotowe-okladki', express.raw({ type: () => true, limit: '25mb' }), async (req, res) => {
     const country = String(req.query.kraj || '').toUpperCase();

@@ -132,4 +132,11 @@ fetch('/api/gotowe-okladki?lekko=1').then((r) => r.json()).catch(() => []).then(
   }));
   render();
 });
+// Lista linków do stron kierunków (/album/…) – dla Google i do szybkiego przejścia
+if (!KOL) fetch('/api/kierunki').then((r) => r.json()).then((l) => {
+  const top = l.filter((d) => !d.parent).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+  if (!top.length) return;
+  document.querySelector('#destList p').innerHTML = top.map((d) => `<a href="/album/${esc(d.slug)}">${esc(d.name)}</a>`).join('');
+  $('#destList').hidden = false;
+}).catch(() => {});
 })();

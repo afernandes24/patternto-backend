@@ -817,3 +817,21 @@ a.col-card { text-decoration: none; }
 }
 #collections { scroll-margin-top: 96px; }
 .albums-bar[hidden], .albums-grid[hidden], #albumsGrid[hidden] { display: none !important; }
+/* Strony kierunków (/album/…) */
+.dest-crumbs { font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
+.dest-crumbs a { color: inherit; }
+.dest-kicker { font-family: Caveat, cursive; font-size: 24px; color: #C9627D; margin: 0 0 -4px; }
+.dest-page h1 { margin-top: 0; }
+.dest-facts { list-style: none; padding: 0; margin: 16px 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.dest-facts li { background: var(--paper); border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 14px; font-size: 14px; }
+.dest-places { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 26px; }
+.dest-places span { font-weight: 700; margin-right: 4px; }
+.dest-places .chip { text-decoration: none; }
+.dest-h2 { font-family: Anton, sans-serif; font-weight: 400; font-size: 22px; text-transform: uppercase; margin: 10px 0 18px; }
+.dest-page .album-card { text-decoration: none; }
+.dest-more { margin: 40px 0 10px; text-align: center; color: var(--ink-2); }
+.dest-list { margin: 56px 0 0; padding-top: 24px; border-top: 1px dashed var(--line-2); }
+.dest-list h2 { font-size: 18px; margin: 0 0 12px; }
+.dest-list p { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 14px; }
+.dest-list a { color: var(--ink-2); }
+.dest-places .chip { display: inline-flex; align-items: center; }

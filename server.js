@@ -103,11 +103,7 @@ app.get('/robots.txt', (req, res) => {
     ? `User-agent: *\nDisallow: /admin\nDisallow: /konto\nDisallow: /koszyk\nDisallow: /api/\nDisallow: /wiadomosc/\nSitemap: ${base}/sitemap.xml\n`
     : 'User-agent: *\nDisallow: /\n');
 });
-app.get('/sitemap.xml', (req, res) => {
-  const base = (process.env.PUBLIC_BASE_URL || `https://${req.get('host')}`).replace(/\/$/, '');
-  const urls = ['/', '/jak-to-dziala', '/o-nas', '/faq', '/kontakt', '/regulamin', '/polityka-prywatnosci', '/zwroty-i-reklamacje', '/dostawa'];
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
-});
+// /sitemap.xml – w shop-api.js (z listą stron kierunków /album/…)
 
 // ── GET /health ───────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
