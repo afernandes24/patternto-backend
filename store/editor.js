@@ -231,11 +231,14 @@ function loadHeic() {
   });
   return heicLib;
 }
+let heicQueue = Promise.resolve();
 async function decodeImage(file) {
   try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (err) {
     if (!isHeicFile(file)) throw err;
     const heicTo = await loadHeic();
-    const jpg = await heicTo({ blob: file, type: 'image/jpeg', quality: 0.92 });
+    const prev = heicQueue; let release; heicQueue = new Promise((r) => { release = r; });
+    await prev;   // HEIC zamieniamy po jednym – to ciężkie i na telefonie potrafi zabić kartę
+    let jpg; try { jpg = await heicTo({ blob: file, type: 'image/jpeg', quality: 0.92 }); } finally { release(); }
     return createImageBitmap(jpg, { imageOrientation: 'from-image' });
   }
 }
@@ -252,9 +255,9 @@ async function processFile(file) {
     return { c, w, h };
   };
   const enc = (c, q) => (c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: q }) : new Promise((r) => c.toBlob(r, 'image/jpeg', q)));
-  // Zwykły JPG z aparatu/telefonu (do ~4100 px, do 12 MB) zapisujemy bez przeliczania – to najwolniejszy krok.
+  // Zwykły JPG z aparatu/telefonu (do ~4100 px, do 6 MB) zapisujemy bez przeliczania – to najwolniejszy krok.
   // Do druku i tak idzie wersja max 3000 px (zmniejszana dopiero przy robieniu PDF).
-  const keepOriginal = /^image\/jpe?g$/i.test(file.type) && file.size <= 12e6 && Math.max(bmp.width, bmp.height) <= 4100;
+  const keepOriginal = /^image\/jpe?g$/i.test(file.type) && file.size <= 6e6 && Math.max(bmp.width, bmp.height) <= 4100;
   const s3 = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
   const W = Math.round(bmp.width * s3), H = Math.round(bmp.height * s3);
   let fullBlob, V;
@@ -1678,39 +1681,51 @@ async function uploadFiles(files, onProgress) {
   const status = $('#uploadStatus');
   const added = [];
   if (!files.length) return added;
-  const before = JSON.stringify(state);
-  // Kilka zdjęć naraz (szybciej), a w zasobniku pojawiają się od razu, w kolejności wyboru
+  // Przy setkach zdjęć prosimy przeglądarkę, żeby nie kasowała ich przy braku miejsca
+  navigator.storage?.persist?.().catch(() => {});
+  // Kilka zdjęć naraz, a w zasobniku pojawiają się od razu, w kolejności wyboru – można układać, zanim reszta się wczyta
   const slots = new Array(files.length);
   let next = 0, done = 0, flushed = 0, trayTimer = null;
   const flush = () => {
+    let any = false;
     while (flushed < slots.length && slots[flushed] !== undefined) {
-      if (slots[flushed]) { added.push(slots[flushed]); state.photos.push(slots[flushed]); }
+      if (slots[flushed]) { added.push(slots[flushed]); state.photos.push(slots[flushed]); any = true; }
       flushed++;
     }
-    clearTimeout(trayTimer); trayTimer = setTimeout(renderTray, 120);
+    if (!any) return;
+    save();
+    if (!trayTimer) trayTimer = setTimeout(() => { trayTimer = null; renderTray(); }, files.length > 50 ? 700 : 150);
   };
-  const workers = Math.min(files.length, /iPhone|iPad|Android/i.test(navigator.userAgent) ? 2 : 3);
-  status.textContent = `Wczytuję 0 z ${files.length}…`;
+  const phone = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  const workers = Math.min(files.length, phone ? 2 : Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)));
+  const t0 = Date.now();
+  const show = () => {
+    let t = `Wczytuję ${done} z ${files.length}…`;
+    if (files.length > 30 && done >= 5) {
+      const left = Math.round(((Date.now() - t0) / done) * (files.length - done) / 1000);
+      t += left > 90 ? ` (ok. ${Math.round(left / 60)} min)` : left > 5 ? ` (ok. ${left} s)` : '';
+      t += ' · możesz już układać';
+    }
+    status.textContent = t;
+  };
+  show();
+  let failed = 0;
   await Promise.all(Array.from({ length: workers }, async () => {
     while (next < files.length) {
       const k = next++; const f = files[k];
       try { slots[k] = await processFile(f); } catch (err) {
-        console.error(err); slots[k] = null;
-        toast(`Nie udało się wczytać pliku ${f.name}. Spróbuj zapisać go jako JPG.`);
+        console.error(err); slots[k] = null; failed++;
+        if (failed <= 3) toast(`Nie udało się wczytać pliku ${f.name}. Spróbuj zapisać go jako JPG.`);
       }
       done++;
-      status.textContent = `Wczytuję ${done} z ${files.length}…`;
+      show();
       onProgress?.(done, files.length);
       flush();
     }
   }));
-  clearTimeout(trayTimer);
-  status.textContent = added.length ? `Dodano ${added.length} zdj.` : '';
-  if (added.length) {
-    pushUndo(before);
-    save();
-    renderTray();
-  }
+  clearTimeout(trayTimer); trayTimer = null;
+  status.textContent = (added.length ? `Dodano ${added.length} zdj.` : '') + (failed > 3 ? ` Nie udało się wczytać ${failed} plików.` : '');
+  if (added.length) { save(); renderTray(); }
   return added;
 }
 
@@ -1728,7 +1743,7 @@ function renderTray() {
     const b = el('button', {
       type: 'button', class: 'tray-item', draggable: 'true', 'aria-label': `Zdjęcie ${idx + 1}${n ? ', użyte' : ''}`, title: p.name,
       onClick: () => placeFromTray(p.id),
-    }, viewUrls.get(p.id) ? el('img', { src: viewUrls.get(p.id), alt: '' }) : null, n ? el('span', { class: 'used', text: n > 1 ? `użyte ×${n}` : 'użyte' }) : null);
+    }, viewUrls.get(p.id) ? el('img', { src: viewUrls.get(p.id), alt: '', loading: 'lazy', decoding: 'async' }) : null, n ? el('span', { class: 'used', text: n > 1 ? `użyte ×${n}` : 'użyte' }) : null);
     b.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/pt-photo', p.id); ev.dataTransfer.effectAllowed = 'copy'; });
     tray.append(b);
   });
