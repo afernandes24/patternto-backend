@@ -275,7 +275,7 @@ async function processFile(file) {
   const id = uid();
   await db.put(id, { full: fullBlob, view: viewBlob });
   viewUrls.set(id, URL.createObjectURL(viewBlob));
-  return { id, w: W, h: H, name: file.name };
+  return { id, w: W, h: H, name: file.name, size: file.size };
 }
 
 // ── Pliki sklepu: naklejki, wzory, grafiki okładki ───────────────────────────
@@ -1729,6 +1729,40 @@ async function uploadFiles(files, onProgress) {
   return added;
 }
 
+// Te same zdjęcia wgrane kilka razy: ta sama nazwa pliku i wymiary (i rozmiar, jeśli znamy). Zostawiamy to użyte w albumie albo pierwsze.
+function duplicatePhotos(used) {
+  const groups = new Map();
+  state.photos.forEach((p) => { const k = `${p.name}|${p.w}|${p.h}|${p.size ?? ''}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+  const out = [];
+  groups.forEach((g) => { if (g.length < 2) return; const keep = g.find((p) => used.has(p.id)) || g[0]; g.forEach((p) => { if (p !== keep && !used.has(p.id)) out.push(p.id); }); });
+  return out;
+}
+function askRemovePhotos(ids, what) {
+  if (!ids.length) return;
+  const set = new Set(ids);
+  const inAlbum = [state.cover, ...state.pages].reduce((n, p) => n + p.elements.filter((e) => e.type === 'photo' && set.has(e.photo)).length, 0);
+  modal((box, close) => {
+    box.setAttribute('aria-label', 'Usuwanie zdjęć');
+    box.append(
+      el('h2', { text: ids.length === 1 ? 'Usunąć to zdjęcie?' : `Usunąć ${what ? what + ' ' : ''}zdjęcia (${ids.length})?` }),
+      el('p', { text: (inAlbum ? `${inAlbum === 1 ? 'Jedno z nich jest' : `${inAlbum} z nich jest`} już w albumie – te miejsca zostaną puste. ` : '') + 'Tego nie da się cofnąć.' }),
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'btn', text: 'Anuluj', onClick: close }),
+        el('button', { type: 'button', class: 'btn btn-primary', text: 'Usuń', onClick: () => { close(); removePhotos(ids); } })));
+  });
+}
+function removePhotos(ids) {
+  const set = new Set(ids);
+  state.photos = state.photos.filter((p) => !set.has(p.id));
+  [state.cover, ...state.pages].forEach((p) => p.elements.forEach((e) => { if (e.type === 'photo' && set.has(e.photo)) e.photo = null; }));
+  // Cofanie po usunięciu zdjęć wskazywałoby na pliki, których już nie ma
+  undoStack.length = 0; redoStack = []; updateUndoButtons();
+  ids.forEach((id) => { const u = viewUrls.get(id); if (u) URL.revokeObjectURL(u); viewUrls.delete(id); db.del(id).catch(() => {}); });
+  save();
+  renderStage(); renderStrip(); renderTray();
+  toast(ids.length === 1 ? 'Usunięto zdjęcie.' : `Usunięto ${ids.length} zdj.`);
+}
+
 function renderTray() {
   const tray = $('#tray');
   tray.innerHTML = '';
@@ -1738,12 +1772,22 @@ function renderTray() {
   }
   const used = new Map();
   [state.cover, ...state.pages].forEach((p) => p.elements.forEach((e) => { if (e.type === 'photo' && e.photo) used.set(e.photo, (used.get(e.photo) || 0) + 1); }));
+  const dups = duplicatePhotos(used);
+  const unused = state.photos.filter((p) => !used.has(p.id)).map((p) => p.id);
+  tray.append(el('div', { class: 'tray-tools' },
+    el('span', { text: `${state.photos.length} zdj.` }),
+    dups.length ? el('button', { type: 'button', class: 'btn btn-small', text: `Usuń powtórzone (${dups.length})`, onClick: () => askRemovePhotos(dups, 'powtórzone') }) : null,
+    unused.length && unused.length < state.photos.length ? el('button', { type: 'button', class: 'btn btn-small', text: `Usuń nieużyte (${unused.length})`, onClick: () => askRemovePhotos(unused, 'nieużyte') }) : null,
+    el('button', { type: 'button', class: 'btn btn-small tray-all', text: 'Usuń wszystkie', onClick: () => askRemovePhotos(state.photos.map((p) => p.id), 'wszystkie') })));
   state.photos.forEach((p, idx) => {
     const n = used.get(p.id) || 0;
     const b = el('button', {
       type: 'button', class: 'tray-item', draggable: 'true', 'aria-label': `Zdjęcie ${idx + 1}${n ? ', użyte' : ''}`, title: p.name,
       onClick: () => placeFromTray(p.id),
-    }, viewUrls.get(p.id) ? el('img', { src: viewUrls.get(p.id), alt: '', loading: 'lazy', decoding: 'async' }) : null, n ? el('span', { class: 'used', text: n > 1 ? `użyte ×${n}` : 'użyte' }) : null);
+    }, viewUrls.get(p.id) ? el('img', { src: viewUrls.get(p.id), alt: '', loading: 'lazy', decoding: 'async' }) : null, n ? el('span', { class: 'used', text: n > 1 ? `użyte ×${n}` : 'użyte' }) : null,
+      el('span', { class: 'tray-del', role: 'button', tabindex: '0', title: 'Usuń zdjęcie', 'aria-label': 'Usuń zdjęcie', text: '×',
+        onClick: (ev) => { ev.stopPropagation(); ev.preventDefault(); askRemovePhotos([p.id]); },
+        onKeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.stopPropagation(); ev.preventDefault(); askRemovePhotos([p.id]); } } }));
     b.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/pt-photo', p.id); ev.dataTransfer.effectAllowed = 'copy'; });
     tray.append(b);
   });
@@ -1877,7 +1921,10 @@ async function cropForPrint(e, cache) {
   const ctx = c.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, outW, outH);
-  return c.toDataURL('image/jpeg', 0.88);
+  // toBlob zamiast toDataURL – nie blokuje strony przy setkach zdjęć
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+  c.width = c.height = 0;
+  return toDataUrl(blob);
 }
 
 async function mediaDataUrl(kind, name) {
@@ -1922,8 +1969,28 @@ async function buildPrintHtml(progress) {
   const cache = new Map();
   const all = [state.cover, ...state.pages];
   const photos = all.flatMap((p) => p.elements.filter((e) => e.type === 'photo' && e.photo && photoMeta(e.photo)));
-  let done = 0;
-  for (const e of photos) { printImgs.set(e.id, await cropForPrint(e, cache)); progress(`Przygotowuję zdjęcia: ${++done} z ${photos.length}`); }
+  // Kilka zdjęć naraz; każde duże zdjęcie zwalniamy z pamięci zaraz po ostatnim użyciu
+  // (wcześniej trzymaliśmy wszystkie naraz – przy setkach zdjęć to zapychało pamięć i strasznie zwalniało)
+  const left = new Map();
+  photos.forEach((e) => left.set(e.photo, (left.get(e.photo) || 0) + 1));
+  const order = [...photos].sort((a, b) => (a.photo < b.photo ? -1 : a.photo > b.photo ? 1 : 0));
+  const loading = new Map();
+  const getBmp = (id) => {
+    if (!loading.has(id)) loading.set(id, db.get(id).then((r) => createImageBitmap(r.full, { imageOrientation: 'from-image' })).then((b) => { cache.set(id, b); return b; }));
+    return loading.get(id);
+  };
+  let done = 0, next = 0;
+  const workers = /iPhone|iPad|Android/i.test(navigator.userAgent) ? 2 : 3;
+  await Promise.all(Array.from({ length: Math.min(workers, order.length) }, async () => {
+    while (next < order.length) {
+      const e = order[next++];
+      await getBmp(e.photo);
+      printImgs.set(e.id, await cropForPrint(e, cache));
+      const n = left.get(e.photo) - 1; left.set(e.photo, n);
+      if (!n) { cache.get(e.photo)?.close?.(); cache.delete(e.photo); loading.delete(e.photo); }
+      progress(`Przygotowuję zdjęcia: ${++done} z ${photos.length}`);
+    }
+  }));
   cache.forEach((b) => b.close?.());
   for (const p of all) for (const e of p.elements) {
     if (e.type === 'sticker') { const lib = e.lib === 'okladki' ? 'okladki' : 'naklejki'; if (!printMedia.has(lib + '/' + e.src)) printMedia.set(lib + '/' + e.src, await mediaDataUrl(lib, e.src)); }
@@ -1992,7 +2059,7 @@ async function addToCart() {
   try {
     const html = await buildPrintHtml((t) => { msg.textContent = t; });
     const mb = html.length / 1024 / 1024;
-    if (mb > 49) throw new Error(`Album ma ${mb.toFixed(0)} MB, a limit to 50 MB. Usuń kilka bardzo dużych zdjęć i spróbuj ponownie.`);
+    if (mb > 195) throw new Error(`Album ma ${mb.toFixed(0)} MB, a limit to 200 MB. Usuń kilka bardzo dużych zdjęć i spróbuj ponownie.`);
     msg.textContent = 'Składam album w plik do druku…';
     const res = await fetch(API_BASE + '/api/generate-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
     const json = await res.json().catch(() => ({}));

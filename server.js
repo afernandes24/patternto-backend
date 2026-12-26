@@ -86,7 +86,7 @@ const app = express();
 // Parse JSON bodies — Railway/Express doesn't have Vercel's automatic parsing.
 // 50 MB limit to accommodate base64-encoded photos embedded in HTML.
 // Webhook Stripe potrzebuje surowego body (podpis), więc omija parser JSON
-const jsonBody = express.json({ limit: '50mb' });
+const jsonBody = express.json({ limit: '200mb' });
 app.use((req, res, next) => (req.path === '/api/stripe/webhook' ? next() : jsonBody(req, res, next)));
 
 // CORS — tylko domeny sklepu (lista w security.js / ALLOWED_ORIGINS)

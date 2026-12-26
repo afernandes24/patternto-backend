@@ -381,3 +381,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   #projectsBtn, #previewBtn { width: 38px; padding: 0; }
   #cartBtn { padding: 0 14px; }
 }
+/* Usuwanie zdjęć z zasobnika */
+.tray-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 13px; color: var(--ink-2); }
+.tray-tools > span { margin-right: auto; }
+.tray-tools .tray-all { color: #a33; }
+.tray-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(59,42,46,.75); color: #fff; font-size: 16px; line-height: 21px; text-align: center; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.tray-item:hover .tray-del, .tray-item:focus-within .tray-del, .tray-del:focus { opacity: 1; }
+@media (hover: none) { .tray-del { opacity: 1; width: 26px; height: 26px; line-height: 25px; } }
+.tray-del:hover { background: #C9627D; }
