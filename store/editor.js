@@ -2027,7 +2027,7 @@ async function generatePdf() {
   try {
     const html = await buildPrintHtml((t) => { msg.textContent = t; });
     const mb = html.length / 1024 / 1024;
-    if (mb > 49) throw new Error(`Album ma ${mb.toFixed(0)} MB, a limit serwera to 50 MB.`);
+    if (mb > 195) throw new Error(`Album ma ${mb.toFixed(0)} MB, a limit serwera to 200 MB.`);
     msg.textContent = `Wysyłam do serwera (${mb.toFixed(1)} MB) i składam PDF… to może potrwać do minuty.`;
     const res = await fetch(API_BASE + '/api/generate-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html }) });
     const json = await res.json().catch(() => ({}));
